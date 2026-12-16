@@ -1,0 +1,1215 @@
+import { FEATURES_CATALOG, PROFILES_CATALOG } from "./features_data.js";
+import { SITE_CONFIG } from "./config.js";
+
+const PIECE_UNICODE = {
+  K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙",
+  k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟",
+};
+
+const POSITIONS = [
+  {
+    id: "berlin",
+    label: "Испанская · Берлин",
+    eco: "C65 · Берлинская защита",
+    phase: "Миттельшпиль",
+    tactic: "Давление на f7 и e5",
+    tension: 24,
+    eval: 1.35,
+    evalText: "+1.35",
+    fen: "r1bqkb1r/pppp1ppp/2n2n2/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R",
+    lastMove: ["f6", "e4"],
+    arrows: [
+      { from: "b5", to: "c6", san: "Bxc6", level: 1 },
+      { from: "d2", to: "d4", san: "d4", level: 2 },
+      { from: "b1", to: "c3", san: "Nc3", level: 3 },
+      { from: "e1", to: "g1", san: "O-O", level: 4 },
+    ],
+    byMode: {
+      stockfish: {
+        tactic: "Точный расчёт: O-O и Bxc6",
+        arrows: [
+          { from: "e1", to: "g1", san: "O-O" },
+          { from: "b5", to: "c6", san: "Bxc6" },
+          { from: "d2", to: "d4", san: "d4" },
+          { from: "b1", to: "c3", san: "Nc3" },
+        ],
+      },
+      maia: {
+        tactic: "Человечное развитие и рокировка",
+        arrows: [
+          { from: "e1", to: "g1", san: "O-O" },
+          { from: "b1", to: "c3", san: "Nc3" },
+          { from: "d2", to: "d3", san: "d3" },
+          { from: "b5", to: "c6", san: "Bxc6" },
+        ],
+      },
+      lc0: {
+        tactic: "Позиционный план и удержание центра",
+        arrows: [
+          { from: "d2", to: "d3", san: "d3" },
+          { from: "c2", to: "c3", san: "c3" },
+          { from: "b5", to: "a4", san: "Ba4" },
+          { from: "e1", to: "g1", san: "O-O" },
+        ],
+      },
+      rodent: {
+        tactic: "Динамическая игра фигурами",
+        arrows: [
+          { from: "b1", to: "c3", san: "Nc3" },
+          { from: "b5", to: "a4", san: "Ba4" },
+          { from: "d2", to: "d4", san: "d4" },
+          { from: "d1", to: "e2", san: "Qe2" },
+        ],
+      },
+      patricia: {
+        tactic: "Острое вскрытие центра и давление на f7",
+        arrows: [
+          { from: "d2", to: "d4", san: "d4" },
+          { from: "b5", to: "c6", san: "Bxc6" },
+          { from: "f3", to: "g5", san: "Ng5" },
+          { from: "b5", to: "c4", san: "Bc4" },
+        ],
+      },
+      tri_engine: {
+        tactic: "Гибрид 3-в-1: баланс темпа и давления",
+        arrows: [
+          { from: "b5", to: "c6", san: "Bxc6" },
+          { from: "e1", to: "g1", san: "O-O" },
+          { from: "d2", to: "d4", san: "d4" },
+          { from: "b5", to: "a4", san: "Ba4" },
+        ],
+      },
+    },
+    ponder: { from: "d7", to: "c6" },
+    threat: { from: "f6", to: "e4" },
+  },
+  {
+    id: "sicilian",
+    label: "Сицилианка · Найдорф",
+    eco: "B90 · Сицилианская защита",
+    phase: "Миттельшпиль",
+    tactic: "Атака на королевском",
+    tension: 52,
+    eval: 0.85,
+    evalText: "+0.85",
+    fen: "r2qkb1r/1p1bpp1p/p2p1np1/8/3NP3/2N1BP2/PPPQ2PP/2KR1B1R",
+    lastMove: ["g7", "g6"],
+    arrows: [
+      { from: "g2", to: "g4", san: "g4", level: 1 },
+      { from: "h2", to: "h4", san: "h4", level: 2 },
+      { from: "f1", to: "c4", san: "Bc4", level: 3 },
+      { from: "c1", to: "b1", san: "Kb1", level: 4 },
+    ],
+    byMode: {
+      stockfish: {
+        tactic: "Форсированный штурм на королевском",
+        arrows: [
+          { from: "g2", to: "g4", san: "g4" },
+          { from: "h2", to: "h4", san: "h4" },
+          { from: "f1", to: "c4", san: "Bc4" },
+          { from: "c1", to: "b1", san: "Kb1" },
+        ],
+      },
+      maia: {
+        tactic: "Естественное укрепление и атака",
+        arrows: [
+          { from: "f1", to: "c4", san: "Bc4" },
+          { from: "c1", to: "b1", san: "Kb1" },
+          { from: "f1", to: "e2", san: "Be2" },
+          { from: "g2", to: "g4", san: "g4" },
+        ],
+      },
+      lc0: {
+        tactic: "Профилактика Kb1 перед штурмом",
+        arrows: [
+          { from: "c1", to: "b1", san: "Kb1" },
+          { from: "f1", to: "e2", san: "Be2" },
+          { from: "d4", to: "b3", san: "Nb3" },
+          { from: "g2", to: "g4", san: "g4" },
+        ],
+      },
+      rodent: {
+        tactic: "Агрессивный накат по флангу Таля",
+        arrows: [
+          { from: "h2", to: "h4", san: "h4" },
+          { from: "g2", to: "g4", san: "g4" },
+          { from: "e3", to: "h6", san: "Bh6" },
+          { from: "c3", to: "d5", san: "Nd5" },
+        ],
+      },
+      patricia: {
+        tactic: "Тотальный берсерк-штурм h4–g4",
+        arrows: [
+          { from: "h2", to: "h4", san: "h4" },
+          { from: "g2", to: "g4", san: "g4" },
+          { from: "f3", to: "f4", san: "f4" },
+          { from: "c3", to: "d5", san: "Nd5" },
+        ],
+      },
+      tri_engine: {
+        tactic: "Смешанный стиль: штурм + защита",
+        arrows: [
+          { from: "g2", to: "g4", san: "g4" },
+          { from: "c1", to: "b1", san: "Kb1" },
+          { from: "f1", to: "c4", san: "Bc4" },
+          { from: "h2", to: "h4", san: "h4" },
+        ],
+      },
+    },
+    ponder: { from: "f8", to: "g7" },
+    threat: { from: "b7", to: "b5" },
+  },
+  {
+    id: "fork",
+    label: "Тактика · Двойной удар",
+    eco: "Тактический радар",
+    phase: "Миттельшпиль",
+    tactic: "Вилка конём на c7",
+    tension: 78,
+    eval: 3.9,
+    evalText: "+3.90",
+    fen: "r2q1rk1/pp2bppp/2n1bn2/3pN3/3P4/2NB4/PP3PPP/R1BQ1RK1",
+    lastMove: ["f6", "e4"],
+    arrows: [
+      { from: "e5", to: "c6", san: "Nxc6", level: 1 },
+      { from: "c1", to: "g5", san: "Bg5", level: 2 },
+      { from: "f1", to: "e1", san: "Re1", level: 3 },
+      { from: "d1", to: "f3", san: "Qf3", level: 4 },
+    ],
+    byMode: {
+      stockfish: {
+        tactic: "Точный расчёт: тактика на c6",
+        arrows: [
+          { from: "e5", to: "c6", san: "Nxc6" },
+          { from: "c1", to: "g5", san: "Bg5" },
+          { from: "f1", to: "e1", san: "Re1" },
+          { from: "d1", to: "f3", san: "Qf3" },
+        ],
+      },
+      maia: {
+        tactic: "Человечная связка и развитие",
+        arrows: [
+          { from: "c1", to: "g5", san: "Bg5" },
+          { from: "f1", to: "e1", san: "Re1" },
+          { from: "e5", to: "c6", san: "Nxc6" },
+          { from: "c1", to: "f4", san: "Bf4" },
+        ],
+      },
+      lc0: {
+        tactic: "Позиционная концентрация по центру",
+        arrows: [
+          { from: "f1", to: "e1", san: "Re1" },
+          { from: "c1", to: "f4", san: "Bf4" },
+          { from: "c1", to: "g5", san: "Bg5" },
+          { from: "d1", to: "e2", san: "Qe2" },
+        ],
+      },
+      rodent: {
+        tactic: "Давление на короля в стиле Таля",
+        arrows: [
+          { from: "d1", to: "h5", san: "Qh5" },
+          { from: "e5", to: "c6", san: "Nxc6" },
+          { from: "f2", to: "f4", san: "f4" },
+          { from: "c1", to: "g5", san: "Bg5" },
+        ],
+      },
+      patricia: {
+        tactic: "Атакующая жертва на h7",
+        arrows: [
+          { from: "d3", to: "h7", san: "Bxh7+" },
+          { from: "d1", to: "h5", san: "Qh5" },
+          { from: "e5", to: "c6", san: "Nxc6" },
+          { from: "f2", to: "f4", san: "f4" },
+        ],
+      },
+      tri_engine: {
+        tactic: "Тактика + давление на фланг",
+        arrows: [
+          { from: "e5", to: "c6", san: "Nxc6" },
+          { from: "d1", to: "h5", san: "Qh5" },
+          { from: "c1", to: "g5", san: "Bg5" },
+          { from: "f1", to: "e1", san: "Re1" },
+        ],
+      },
+    },
+    ponder: { from: "b7", to: "c6" },
+    threat: { from: "c6", to: "d4" },
+  },
+  {
+    id: "mate",
+    label: "Атака · Мат в 3 хода",
+    eco: "Матовый радар",
+    phase: "Атака на короля",
+    tactic: "Жертва на h7 · #3",
+    tension: 94,
+    eval: 9.5,
+    evalText: "#3",
+    fen: "r4rk1/ppp2ppp/2n1b3/3q4/3P4/2PB1N2/PP3PPP/R2Q1RK1",
+    lastMove: ["d8", "d5"],
+    arrows: [
+      { from: "d3", to: "h7", san: "Bxh7+", level: 1 },
+      { from: "f3", to: "g5", san: "Ng5", level: 2 },
+      { from: "f1", to: "e1", san: "Re1", level: 3 },
+      { from: "c3", to: "c4", san: "c4", level: 4 },
+    ],
+    byMode: {
+      stockfish: {
+        tactic: "Форсированная атака на h7 · #3",
+        arrows: [
+          { from: "d3", to: "h7", san: "Bxh7+" },
+          { from: "f3", to: "g5", san: "Ng5" },
+          { from: "f1", to: "e1", san: "Re1" },
+          { from: "d1", to: "c2", san: "Qc2" },
+        ],
+      },
+      maia: {
+        tactic: "Осторожная подготовка атаки",
+        arrows: [
+          { from: "f1", to: "e1", san: "Re1" },
+          { from: "c3", to: "c4", san: "c4" },
+          { from: "d3", to: "h7", san: "Bxh7+" },
+          { from: "c1", to: "f4", san: "Bf4" },
+        ],
+      },
+      lc0: {
+        tactic: "Накопление угроз по диагонали b1–h7",
+        arrows: [
+          { from: "f1", to: "e1", san: "Re1" },
+          { from: "d1", to: "c2", san: "Qc2" },
+          { from: "c1", to: "f4", san: "Bf4" },
+          { from: "d3", to: "h7", san: "Bxh7+" },
+        ],
+      },
+      rodent: {
+        tactic: "Жертва на короля в стиле Таля",
+        arrows: [
+          { from: "d3", to: "h7", san: "Bxh7+" },
+          { from: "f3", to: "g5", san: "Ng5" },
+          { from: "h2", to: "h4", san: "h4" },
+          { from: "c1", to: "g5", san: "Bg5" },
+        ],
+      },
+      patricia: {
+        tactic: "Максимальный натиск на короля",
+        arrows: [
+          { from: "d3", to: "h7", san: "Bxh7+" },
+          { from: "f3", to: "g5", san: "Ng5" },
+          { from: "h2", to: "h4", san: "h4" },
+          { from: "c3", to: "c4", san: "c4" },
+        ],
+      },
+      tri_engine: {
+        tactic: "Атакующая ветка 3-в-1",
+        arrows: [
+          { from: "d3", to: "h7", san: "Bxh7+" },
+          { from: "f1", to: "e1", san: "Re1" },
+          { from: "f3", to: "g5", san: "Ng5" },
+          { from: "d1", to: "c2", san: "Qc2" },
+        ],
+      },
+    },
+    ponder: { from: "g8", to: "h7" },
+    threat: { from: "d5", to: "g2" },
+  },
+];
+
+const HUD_THEMES = {
+  cyberpunk: {
+    name: "CYBERPUNK",
+    bg: "rgba(9, 13, 24, 0.92)",
+    border: "rgba(6, 182, 212, 0.55)",
+    a1: "#10b981",
+    a2: "#38bdf8",
+    a3: "#a78bfa",
+    a4: "#64748b",
+  },
+  dracula: {
+    name: "DRACULA",
+    bg: "rgba(32, 24, 48, 0.92)",
+    border: "rgba(189, 147, 249, 0.55)",
+    a1: "#50fa7b",
+    a2: "#bd93f9",
+    a3: "#ff79c6",
+    a4: "#8be9fd",
+  },
+  emerald: {
+    name: "EMERALD",
+    bg: "rgba(6, 24, 18, 0.92)",
+    border: "rgba(16, 185, 129, 0.58)",
+    a1: "#34d399",
+    a2: "#2dd4bf",
+    a3: "#a3e635",
+    a4: "#6ee7b7",
+  },
+  gold: {
+    name: "ROYAL GOLD",
+    bg: "rgba(24, 19, 10, 0.92)",
+    border: "rgba(245, 158, 11, 0.58)",
+    a1: "#fbbf24",
+    a2: "#38bdf8",
+    a3: "#f97316",
+    a4: "#fde047",
+  },
+  ice: {
+    name: "ARCTIC ICE",
+    bg: "rgba(11, 22, 36, 0.92)",
+    border: "rgba(125, 211, 252, 0.55)",
+    a1: "#38bdf8",
+    a2: "#818cf8",
+    a3: "#22d3ee",
+    a4: "#bae6fd",
+  },
+  stealth: {
+    name: "STEALTH",
+    bg: "rgba(15, 17, 22, 0.9)",
+    border: "rgba(148, 163, 184, 0.3)",
+    a1: "#94a3b8",
+    a2: "#64748b",
+    a3: "#475569",
+    a4: "#334155",
+  },
+  material3: {
+    name: "MATERIAL YOU",
+    bg: "rgba(18, 5, 26, 0.95)",
+    border: "rgba(213, 155, 255, 0.65)",
+    a1: "#d59bff",
+    a2: "#ffa3a8",
+    a3: "#86efac",
+    a4: "#9e3ec0",
+  },
+  fluent: {
+    name: "FLUENT DESIGN",
+    bg: "rgba(32, 32, 36, 0.90)",
+    border: "rgba(96, 205, 255, 0.55)",
+    a1: "#60cdff",
+    a2: "#6ccb5f",
+    a3: "#99ebff",
+    a4: "#a1a1aa",
+  },
+  liquidglass: {
+    name: "LIQUID GLASS",
+    bg: "rgba(18, 30, 54, 0.78)",
+    border: "rgba(186, 230, 253, 0.65)",
+    a1: "#38bdf8",
+    a2: "#a78bfa",
+    a3: "#34d399",
+    a4: "#e0f2fe",
+  },
+  linear: {
+    name: "LINEAR STYLE",
+    bg: "rgba(12, 12, 15, 0.95)",
+    border: "rgba(129, 140, 248, 0.55)",
+    a1: "#818cf8",
+    a2: "#e4e4e7",
+    a3: "#4ade80",
+    a4: "#71717a",
+  },
+  neumorphism: {
+    name: "NEUMORPHISM",
+    bg: "rgba(224, 229, 236, 0.96)",
+    border: "rgba(79, 70, 229, 0.52)",
+    a1: "#4f46e5",
+    a2: "#0ea5e9",
+    a3: "#16a34a",
+    a4: "#64748b",
+  },
+};
+
+const state = {
+  posId: "berlin",
+  mode: "hybrid",
+  speed: "rapid",
+  accuracy: 85,
+  arrows: 2,
+  theme: "cyberpunk",
+  stealthDot: false,
+  showPonder: true,
+  showThreat: true,
+  showCoords: true,
+  activeProfile: "balanced",
+};
+
+function parseFenBoard(placement) {
+  const rows = placement.split("/");
+  const board = [];
+  for (let r = 0; r < 8; r++) {
+    const row = [];
+    const str = rows[r] || "";
+    for (const ch of str) {
+      if (ch >= "1" && ch <= "8") {
+        const count = Number(ch);
+        for (let k = 0; k < count; k++) row.push("");
+      } else {
+        row.push(ch);
+      }
+    }
+    while (row.length < 8) row.push("");
+    board.push(row);
+  }
+  return board;
+}
+
+function squareToCoords(sq) {
+  const files = "abcdefgh";
+  const file = files.indexOf(sq[0]);
+  const rank = 8 - Number(sq[1]);
+  return {
+    x: file * 12.5 + 6.25,
+    y: rank * 12.5 + 6.25,
+  };
+}
+
+function accuracyToMaiaElo(acc) {
+  if (acc <= 50) return 1200;
+  if (acc <= 58) return 1300;
+  if (acc <= 66) return 1400;
+  if (acc <= 74) return 1500;
+  if (acc <= 80) return 1600;
+  if (acc <= 86) return 1700;
+  if (acc <= 92) return 1800;
+  return 1900;
+}
+
+function accuracyToApproxElo(acc) {
+  return Math.round(1150 + ((acc - 40) / 60) * 1650);
+}
+
+function computeRisk(acc, mode, stealthDot) {
+  let base = Math.max(8, Math.round((acc - 45) * 0.85));
+  if (mode === "stockfish") base += 18;
+  if (mode === "maia") base -= 10;
+  if (mode === "lc0") base -= 4;
+  if (mode === "rodent" || mode === "patricia") base -= 6;
+  if (mode === "tri_engine") base -= 7;
+  if (stealthDot) base -= 4;
+  return Math.max(6, Math.min(95, base));
+}
+
+function getTensionMeta(score) {
+  if (score >= 70) return { level: "critical", label: "КРИТИЧНО", color: "#f43f5e" };
+  if (score >= 35) return { level: "medium", label: "СРЕДНЯЯ", color: "#facc15" };
+  return { level: "normal", label: "НОРМ", color: "#22c55e" };
+}
+
+function formatThinkingAdvice(score, speed) {
+  if (speed === "rapid") {
+    if (score >= 70) return "🚨 Думай больше 15 секунд, критическая позиция, иначе можно улететь в бан!";
+    if (score >= 35) return "Рекомендация: думай 6–12 сек — сложная позиция";
+    return "Рекомендация: думай 2–5 сек — спокойная позиция";
+  }
+  if (speed === "blitz") {
+    if (score >= 70) return "Рекомендация: думай 6–12 сек — критический момент";
+    if (score >= 35) return "Рекомендация: думай 3–6 сек — средняя сложность";
+    return "Рекомендация: думай 1–3 сек — обычный ход";
+  }
+  if (speed === "bullet") {
+    if (score >= 70) return "Рекомендация: думай 2.5–4.5 сек — важная тактика";
+    if (score >= 35) return "Рекомендация: думай 1–2.5 сек — вдумчивый ход";
+    return "Рекомендация: думай 0.3–1.0 сек — быстрый ход";
+  }
+  if (speed === "ultrabullet") {
+    if (score >= 70) return "Рекомендация: пауза 1–2 сек — резкий момент";
+    if (score >= 35) return "Рекомендация: 0.4–1.0 сек — контроль позиции";
+    return "Рекомендация: 0.1–0.4 сек — мгновенный темп";
+  }
+  if (score >= 70) return "Рекомендация: думай 10–15+ сек — критическая позиция";
+  if (score >= 35) return "Рекомендация: думай 4–8 сек — средняя сложность";
+  return "Рекомендация: думай 2–4 сек — спокойная позиция";
+}
+
+function getModePositionView(pos, mode) {
+  const ov = pos.byMode && pos.byMode[mode];
+  return {
+    ...pos,
+    arrows: (ov && ov.arrows) || pos.arrows,
+    tactic: (ov && ov.tactic) || pos.tactic,
+  };
+}
+
+function buildArrowSvg(pos, themeCfg, uidPrefix) {
+  const arrowsToDraw = pos.arrows.slice(0, state.arrows);
+  const colors = [themeCfg.a1, themeCfg.a2, themeCfg.a3, themeCfg.a4];
+
+  let defs = "";
+  let shapes = "";
+
+  if (!state.stealthDot) {
+    arrowsToDraw.forEach((a, idx) => {
+      const col = colors[idx] || themeCfg.a1;
+      defs += `
+        <marker id="${uidPrefix}-arr-${idx}" viewBox="0 0 10 10" refX="7.2" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="${col}" />
+        </marker>
+      `;
+    });
+
+    if (state.showPonder && pos.ponder) {
+      defs += `
+        <marker id="${uidPrefix}-ponder" viewBox="0 0 10 10" refX="7.2" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#facc15" />
+        </marker>
+      `;
+    }
+    if (state.showThreat && pos.threat) {
+      defs += `
+        <marker id="${uidPrefix}-threat" viewBox="0 0 10 10" refX="7.2" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#ef4444" />
+        </marker>
+      `;
+    }
+  }
+
+  for (let i = arrowsToDraw.length - 1; i >= 0; i--) {
+    const a = arrowsToDraw[i];
+    const col = colors[i] || themeCfg.a1;
+    const p1 = squareToCoords(a.from);
+    const p2 = squareToCoords(a.to);
+
+    if (state.stealthDot) {
+      const r = i === 0 ? 2.4 : 1.7;
+      const op = i === 0 ? 0.95 : 0.7;
+      shapes += `
+        <circle cx="${p1.x}" cy="${p1.y}" r="1.4" fill="${col}" opacity="0.55" />
+        <circle cx="${p2.x}" cy="${p2.y}" r="${r}" fill="${col}" opacity="${op}" />
+        <circle cx="${p2.x}" cy="${p2.y}" r="${r + 1.3}" fill="none" stroke="${col}" stroke-width="0.5" opacity="0.5" />
+      `;
+    } else {
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const trim = 2.6;
+      const ex = p2.x - (dx / len) * trim;
+      const ey = p2.y - (dy / len) * trim;
+      const sw = i === 0 ? 2.15 : 1.55;
+      const op = i === 0 ? 0.92 : 0.72;
+      shapes += `
+        <line x1="${p1.x}" y1="${p1.y}" x2="${ex}" y2="${ey}"
+          stroke="${col}" stroke-width="${sw}" stroke-linecap="round"
+          stroke-opacity="${op}" marker-end="url(#${uidPrefix}-arr-${i})" />
+      `;
+    }
+  }
+
+  if (!state.stealthDot && state.showPonder && pos.ponder) {
+    const p1 = squareToCoords(pos.ponder.from);
+    const p2 = squareToCoords(pos.ponder.to);
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    shapes += `
+      <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x - (dx / len) * 2.5}" y2="${p2.y - (dy / len) * 2.5}"
+        stroke="#facc15" stroke-width="1.25" stroke-dasharray="2.1 1.6"
+        stroke-opacity="0.78" marker-end="url(#${uidPrefix}-ponder)" />
+    `;
+  }
+
+  if (!state.stealthDot && state.showThreat && pos.threat) {
+    const p1 = squareToCoords(pos.threat.from);
+    const p2 = squareToCoords(pos.threat.to);
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    shapes += `
+      <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x - (dx / len) * 2.5}" y2="${p2.y - (dy / len) * 2.5}"
+        stroke="#ef4444" stroke-width="1.25" stroke-dasharray="1.8 1.5"
+        stroke-opacity="0.78" marker-end="url(#${uidPrefix}-threat)" />
+    `;
+  }
+
+  return `<svg class="overlay-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><defs>${defs}</defs>${shapes}</svg>`;
+}
+
+function renderBoardStage(containerId, pos, themeCfg, uidPrefix) {
+  const stage = document.getElementById(containerId);
+  if (!stage) return;
+
+  const board = parseFenBoard(pos.fen);
+  const files = "abcdefgh";
+  let gridHtml = '<div class="board-grid">';
+
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const sqName = files[c] + String(8 - r);
+      const isLight = (r + c) % 2 === 0;
+      const isLast = pos.lastMove && pos.lastMove.includes(sqName);
+      const piece = board[r][c];
+
+      let coordHtml = "";
+      if (state.showCoords) {
+        if (c === 0) coordHtml += `<span class="sq-coord rank">${8 - r}</span>`;
+        if (r === 7) coordHtml += `<span class="sq-coord file">${files[c]}</span>`;
+      }
+
+      let pieceHtml = "";
+      if (piece && PIECE_UNICODE[piece]) {
+        const isWhite = piece === piece.toUpperCase();
+        pieceHtml = `<span class="piece ${isWhite ? "white" : "black"}">${PIECE_UNICODE[piece]}</span>`;
+      }
+
+      gridHtml += `<div class="sq ${isLight ? "light" : "dark"} ${isLast ? "last-move" : ""}">${coordHtml}${pieceHtml}</div>`;
+    }
+  }
+  gridHtml += "</div>";
+  stage.innerHTML = gridHtml + buildArrowSvg(pos, themeCfg, uidPrefix);
+}
+
+function syncWorkstations() {
+  const basePos = POSITIONS.find((p) => p.id === state.posId) || POSITIONS[0];
+  const pos = getModePositionView(basePos, state.mode);
+  const themeCfg = HUD_THEMES[state.theme] || HUD_THEMES.cyberpunk;
+  const maiaElo = accuracyToMaiaElo(state.accuracy);
+  const approxElo = accuracyToApproxElo(state.accuracy);
+  const risk = computeRisk(state.accuracy, state.mode, state.stealthDot);
+
+  let engineLabel = `Hybrid (SF16 + Maia-${maiaElo})`;
+  if (state.mode === "stockfish") engineLabel = "Stockfish 16 Pro";
+  if (state.mode === "maia") engineLabel = `Maia-${maiaElo} (Human)`;
+  if (state.mode === "lc0") engineLabel = "Lc0 (Интуиция · Нейросеть)";
+  if (state.mode === "rodent") engineLabel = "Rodent IV (Персоналии Таля/Карпова)";
+  if (state.mode === "patricia") engineLabel = "Patricia (Агрессивная атака)";
+  if (state.mode === "tri_engine") engineLabel = "3-в-1 (Maia/Lc0 + Patricia + Rodent)";
+
+  const evalPct = Math.max(12, Math.min(92, Math.round(50 + pos.eval * 8)));
+  const riskColor = risk <= 35 ? "#34d399" : risk <= 65 ? "#fbbf24" : "#f87171";
+  const riskWord = risk <= 35 ? "Низкий" : risk <= 65 ? "Средний" : "Высокий";
+
+  const heroHud = document.getElementById("hero-hud-bar");
+  if (heroHud) {
+    heroHud.style.background = themeCfg.bg;
+    heroHud.style.borderColor = themeCfg.border;
+  }
+  const demoHud = document.getElementById("demo-hud-bar");
+  if (demoHud) {
+    demoHud.style.background = themeCfg.bg;
+    demoHud.style.borderColor = themeCfg.border;
+  }
+
+  document.getElementById("hero-engine-lbl").textContent = engineLabel;
+  document.getElementById("hero-acc-chip").textContent = `ACC ${state.accuracy}%`;
+  document.getElementById("hero-risk-chip").textContent = `RISK ${risk}%`;
+  document.getElementById("hero-risk-chip").style.color = riskColor;
+  document.getElementById("hero-eval-fill").style.height = `${evalPct}%`;
+  document.getElementById("hero-eval-lbl").textContent = pos.evalText;
+  document.getElementById("hero-best-move").textContent = pos.arrows[0].san;
+  document.getElementById("hero-alt-move").textContent = pos.arrows[1].san;
+  document.getElementById("hero-phase").textContent = pos.phase;
+
+  document.getElementById("demo-engine-lbl").textContent = engineLabel;
+  document.getElementById("demo-theme-chip").textContent = themeCfg.name;
+  document.getElementById("demo-risk-chip").textContent = `RISK ${risk}%`;
+  document.getElementById("demo-risk-chip").style.color = riskColor;
+  document.getElementById("demo-eval-fill").style.height = `${evalPct}%`;
+  document.getElementById("demo-eval-lbl").textContent = pos.evalText;
+  document.getElementById("demo-best-move").textContent = pos.arrows[0].san;
+  document.getElementById("demo-alt-move").textContent = pos.arrows[1].san;
+  document.getElementById("demo-tactic").textContent = pos.tactic;
+  const riskLabelEl = document.getElementById("demo-risk-label");
+  riskLabelEl.textContent = `${riskWord} (${risk}%)`;
+  riskLabelEl.style.color = riskColor;
+
+  const tScore = typeof pos.tension === "number" ? pos.tension : 24;
+  const tMeta = getTensionMeta(tScore);
+  const tBar = document.getElementById("demo-tension-bar");
+  const tBadge = document.getElementById("demo-tension-badge");
+  const tFill = document.getElementById("demo-tension-fill");
+  const tPct = document.getElementById("demo-tension-pct");
+  const tAdv = document.getElementById("demo-tension-advice");
+  if (tBar && tBadge && tFill && tPct && tAdv) {
+    tBar.classList.toggle("critical-rapid", state.speed === "rapid" && tScore >= 70);
+    tBadge.className = `tension-badge ${tMeta.level}`;
+    tBadge.textContent = tMeta.label;
+    tFill.style.width = `${tScore}%`;
+    tFill.style.background = tMeta.color;
+    tPct.textContent = `${tScore}%`;
+    tPct.style.color = state.speed === "rapid" && tScore >= 70 ? "#ffffff" : tMeta.color;
+    tAdv.textContent = formatThinkingAdvice(tScore, state.speed);
+  }
+
+  document.getElementById("pos-eco").textContent = pos.eco;
+  document.getElementById("acc-val-label").textContent = `${state.accuracy}% (~${approxElo} Elo)`;
+  document.getElementById("arrows-val-label").textContent = `${state.arrows} ${state.arrows === 1 ? "линия" : "линии"}`;
+
+  renderBoardStage("hero-board-stage", pos, themeCfg, "hero");
+  renderBoardStage("demo-board-stage", pos, themeCfg, "demo");
+}
+
+function initSandboxControls() {
+  const posRow = document.getElementById("position-pills");
+  posRow.innerHTML = POSITIONS.map(
+    (p) => `<button class="pill ${p.id === state.posId ? "active" : ""}" data-pos="${p.id}" type="button">${p.label}</button>`
+  ).join("");
+
+  posRow.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-pos]");
+    if (!btn) return;
+    state.posId = btn.dataset.pos;
+    posRow.querySelectorAll(".pill").forEach((el) => el.classList.toggle("active", el === btn));
+    syncWorkstations();
+  });
+
+  const modeRow = document.getElementById("mode-pills");
+  modeRow.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-mode]");
+    if (!btn) return;
+    state.mode = btn.dataset.mode;
+    modeRow.querySelectorAll(".pill").forEach((el) => el.classList.toggle("active", el === btn));
+    syncWorkstations();
+  });
+
+  const speedRow = document.getElementById("speed-pills");
+  if (speedRow) {
+    speedRow.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-speed]");
+      if (!btn) return;
+      state.speed = btn.dataset.speed;
+      speedRow.querySelectorAll(".pill").forEach((el) => el.classList.toggle("active", el === btn));
+      syncWorkstations();
+    });
+  }
+
+  const accSlider = document.getElementById("acc-slider");
+  accSlider.addEventListener("input", () => {
+    state.accuracy = Number(accSlider.value);
+    syncWorkstations();
+  });
+
+  const arrowsSlider = document.getElementById("arrows-slider");
+  arrowsSlider.addEventListener("input", () => {
+    state.arrows = Number(arrowsSlider.value);
+    syncWorkstations();
+  });
+
+  const themeRow = document.getElementById("theme-pills");
+  themeRow.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-theme]");
+    if (!btn) return;
+    state.theme = btn.dataset.theme;
+    themeRow.querySelectorAll(".pill").forEach((el) => el.classList.toggle("active", el === btn));
+    syncWorkstations();
+  });
+
+  const bindToggle = (id, key) => {
+    const btn = document.getElementById(id);
+    btn.classList.toggle("on", Boolean(state[key]));
+    btn.addEventListener("click", () => {
+      state[key] = !state[key];
+      btn.classList.toggle("on", Boolean(state[key]));
+      syncWorkstations();
+    });
+  };
+  bindToggle("tog-stealth-dot", "stealthDot");
+  bindToggle("tog-ponder", "showPonder");
+  bindToggle("tog-threat", "showThreat");
+  bindToggle("tog-coords", "showCoords");
+
+  const profGrid = document.getElementById("profiles-grid");
+  profGrid.innerHTML = PROFILES_CATALOG.map(
+    (pr) => `
+      <button class="profile-card ${pr.id === state.activeProfile ? "active" : ""}" data-profile="${pr.id}" type="button">
+        <strong>${pr.name}</strong>
+        <small>${pr.desc}</small>
+      </button>
+    `
+  ).join("");
+
+  profGrid.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-profile]");
+    if (!btn) return;
+    const pr = PROFILES_CATALOG.find((x) => x.id === btn.dataset.profile);
+    if (!pr) return;
+
+    state.activeProfile = pr.id;
+    state.accuracy = pr.accuracy;
+    state.mode = pr.mode;
+    state.theme = pr.theme;
+    state.arrows = Math.max(1, Math.min(4, pr.arrows));
+    state.stealthDot = pr.stealthDot;
+
+    accSlider.value = String(state.accuracy);
+    arrowsSlider.value = String(state.arrows);
+    modeRow.querySelectorAll(".pill").forEach((el) => el.classList.toggle("active", el.dataset.mode === state.mode));
+    themeRow.querySelectorAll(".pill").forEach((el) => el.classList.toggle("active", el.dataset.theme === state.theme));
+    document.getElementById("tog-stealth-dot").classList.toggle("on", state.stealthDot);
+    profGrid.querySelectorAll(".profile-card").forEach((el) => el.classList.toggle("active", el === btn));
+
+    syncWorkstations();
+  });
+}
+
+function initFeaturesExplorer() {
+  const catCounts = {};
+  const catNames = { all: `Все ${FEATURES_CATALOG.length}` };
+  for (const f of FEATURES_CATALOG) {
+    catCounts[f.cat] = (catCounts[f.cat] || 0) + 1;
+    catNames[f.cat] = f.catTitle;
+  }
+
+  let activeCat = "all";
+  let searchQuery = "";
+
+  const catRow = document.getElementById("category-pills");
+  const cats = ["all", ...Object.keys(catCounts)];
+  catRow.innerHTML = cats
+    .map((c) => {
+      const count = c === "all" ? FEATURES_CATALOG.length : catCounts[c];
+      return `<button class="pill ${c === "all" ? "active" : ""}" data-cat="${c}" type="button">${catNames[c]} (${count})</button>`;
+    })
+    .join("");
+
+  const grid = document.getElementById("features-grid");
+  const countEl = document.getElementById("features-count");
+
+  function render() {
+    const q = searchQuery.trim().toLowerCase();
+    const list = FEATURES_CATALOG.filter((f) => {
+      if (activeCat !== "all" && f.cat !== activeCat) return false;
+      if (!q) return true;
+      return (
+        f.title.toLowerCase().includes(q) ||
+        f.desc.toLowerCase().includes(q) ||
+        f.catTitle.toLowerCase().includes(q) ||
+        (f.hotkey && f.hotkey.toLowerCase().includes(q)) ||
+        f.key.toLowerCase().includes(q)
+      );
+    });
+
+    countEl.textContent = String(list.length);
+    grid.innerHTML = list
+      .map(
+        (f) => `
+        <article class="f-item">
+          <div class="f-head">
+            <span class="f-num">#${String(f.num).padStart(3, "0")}</span>
+            <span class="f-cat">${f.catTitle}</span>
+          </div>
+          <div class="f-title">${f.title}</div>
+          <div class="f-desc">${f.desc}</div>
+          <div class="f-meta">
+            <span>Модуль #${String(f.num).padStart(3, "0")}</span>
+            ${f.hotkey ? `<span class="hotkey-badge">${f.hotkey}</span>` : ""}
+          </div>
+        </article>
+      `
+      )
+      .join("");
+  }
+
+  catRow.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-cat]");
+    if (!btn) return;
+    activeCat = btn.dataset.cat;
+    catRow.querySelectorAll(".pill").forEach((el) => el.classList.toggle("active", el === btn));
+    render();
+  });
+
+  document.getElementById("feature-search").addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    render();
+  });
+
+  render();
+}
+
+function initLoaderDownload() {
+  const keyInput = document.getElementById("loader-key");
+  const btn = document.getElementById("btn-download-loader");
+  const btnBetaLoader = document.getElementById("btn-download-beta-loader");
+  const btnBetaExt = document.getElementById("btn-download-beta-ext");
+  const btnAndroid = document.getElementById("btn-download-android");
+  const statusEl = document.getElementById("loader-status");
+  const buyBtn = document.getElementById("btn-buy-funpay");
+
+  if (buyBtn && SITE_CONFIG.funpayUrl) {
+    buyBtn.href = SITE_CONFIG.funpayUrl;
+  }
+
+  const base = (SITE_CONFIG.workerBaseUrl || "").replace(/\/+$/, "");
+  const allBtns = [btn, btnBetaLoader, btnBetaExt, btnAndroid].filter(Boolean);
+
+  function showStatus(msg, kind) {
+    statusEl.textContent = msg;
+    statusEl.className = `loader-status show ${kind || ""}`;
+  }
+
+  async function requestDownload(endpoint, fallbackName) {
+    const key = keyInput.value.trim();
+    if (!key) {
+      showStatus("Введите ключ, который вы получили от бота FunPay или администратора.", "err");
+      keyInput.focus();
+      return;
+    }
+
+    allBtns.forEach((b) => (b.disabled = true));
+    showStatus("Проверка ключа на сервере...", "");
+
+    try {
+      const res = await fetch(`${base}${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key }),
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.ok || !data.downloadPath) {
+        const errText =
+          data.err === "revoked_key"
+            ? "Этот ключ отозван администратором."
+            : data.err === "expired_key"
+            ? "Срок действия этого ключа истёк. Обратитесь к администратору для продления."
+            : data.err === "beta_access_required"
+            ? "Доступ к бета-версии открыт только по ключам с припиской BETA (CH-BETA-XXXX-XXXX)."
+            : data.err === "loader_not_uploaded" ||
+              data.err === "android_ext_not_uploaded" ||
+              data.err === "beta_loader_not_uploaded" ||
+              data.err === "beta_ext_not_uploaded"
+            ? "Файл ещё загружается на сервер. Попробуйте через минуту."
+            : "Неверный ключ. Убедитесь, что ввели ключ без лишних пробелов.";
+        showStatus(errText, "err");
+        return;
+      }
+
+      const fname = data.filename || fallbackName;
+      showStatus(`Ключ подтверждён! Загрузка ${fname} началась...`, "ok");
+      const downloadUrl = `${base}${data.downloadPath}`;
+      const a = document.createElement("a");
+      a.href = downloadUrl;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch {
+      showStatus("Не удалось связаться с сервером проверки ключей. Попробуйте позже.", "err");
+    } finally {
+      allBtns.forEach((b) => (b.disabled = false));
+    }
+  }
+
+  if (btn) {
+    btn.addEventListener("click", () => requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.1.exe"));
+  }
+  if (btnBetaLoader) {
+    btnBetaLoader.addEventListener("click", () => requestDownload("/api/download-beta-loader", "ChessHelperProBeta_Loader_v0.7.1-beta.1.exe"));
+  }
+  if (btnBetaExt) {
+    btnBetaExt.addEventListener("click", () => requestDownload("/api/download-beta-ext", "ChessHelperProBeta_Ext_v0.7.1-beta.1.zip"));
+  }
+  if (btnAndroid) {
+    btnAndroid.addEventListener("click", () => requestDownload("/api/download-android-ext", "ChessHelper_Android_Ext_v0.7.1.zip"));
+  }
+  keyInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && btn) requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.1.exe");
+  });
+}
+
+const GUIDE_CATEGORIES = [
+  { id: "all", label: "Все разделы" },
+  { id: "overlay", label: "Оверлей и Паника" },
+  { id: "bridge", label: "Мост браузера" },
+  { id: "engine", label: "Движок и Точность" },
+  { id: "automove", label: "Автоход" },
+  { id: "stealth", label: "Скрытие (Anti-OBS)" },
+  { id: "system", label: "Обновления и Ключ" }
+];
+
+const GUIDES_FAQ_DATA = [
+  {
+    id: "overlay-not-working",
+    category: "overlay",
+    badge: "Частая проблема",
+    hot: true,
+    featured: true,
+    title: "Как включить оверлей? Что делать, если стрелки и оверлей не отображаются?",
+    summary: "В 90% случаев оверлей скрыт режимом Паники (Alt+H), отключена кнопка «Оверлей: ВКЛ» или браузер ещё не подключился к мосту :8765.",
+    image: "./guides/guide_overlay_panic.png",
+    imageCaption: "Проверьте 3 индикатора в шапке ChessHelper Pro: 1) Паника (Alt+H), 2) Оверлей: ВКЛ, 3) Статус моста :8765",
+    steps: [
+      "<strong>Проверьте режим Паники (стрелка 1):</strong> если в шапке окна горит жёлтая кнопка <code>Показать (Alt+H)</code> — значит включена Паника и оверлей скрыт. Нажмите на неё или нажмите <code>Alt+H</code> на клавиатуре.",
+      "<strong>Включите оверлей (стрелка 2):</strong> кнопка <code>Оверлей: ВКЛ</code> должна гореть зелёным. Если там написано «ВЫКЛ» — нажмите на неё один раз.",
+      "<strong>Проверьте подключение браузера (стрелка 3):</strong> откройте партию на Chess.com или Lichess в браузере с установленным расширением-мостом — статус <code>Ожидание браузера :8765</code> сменится на зелёный «Подключён».",
+      "Если стрелки смещены относительно доски — перейдите во вкладку <strong>«Оверлей и Стили»</strong> и включите <code>Авто-рамка браузера</code> или выделите доску мышью вручную."
+    ],
+    keywords: "оверлей не работает нет стрелок паника alt+h показать включить оверлей скрыт пропал не видно"
+  },
+  {
+    id: "browser-bridge-only",
+    category: "bridge",
+    badge: "Важно в 0.7.1",
+    hot: true,
+    title: "Почему в расширении Chrome / Edge / Firefox написано «ТОЛЬКО КАК МОСТ»?",
+    summary: "В версии 0.7.1 браузерные расширения временно отправлены на доработку и переведены в облегчённый режим чистого моста к ChessHelperPro.exe.",
+    image: "./guides/guide_system.png",
+    imageCaption: "Вкладка «Система и Логи» — здесь можно перезапустить порт :8765 и проверить подключение браузерного моста",
+    steps: [
+      "<strong>Это нормальное поведение версии 0.7.1:</strong> расширение больше не рисует лишние панели в браузере, а мгновенно передаёт позицию доски и координаты в <code>ChessHelperPro.exe</code>.",
+      "<strong>Все функции работают через программу:</strong> оверлей, стрелки, 5 движков, Anti-OBS и автоход управляются напрямую в окне ChessHelper Pro.",
+      "<strong>После обновления перезагрузите расширение:</strong> откройте <code>chrome://extensions</code> (или <code>edge://extensions</code> / <code>about:debugging</code> в Firefox) и нажмите «Обновить» на расширении из папки <code>chrome_extension</code> / <code>edge_extension</code> / <code>firefox_extension</code>.",
+      "Если мост не подключается — откройте вкладку <strong>«Система и Логи»</strong> и нажмите <code>Перезапуск :8765</code>."
+    ],
+    keywords: "расширение мост chrome edge firefox доработка только как мост 8765 не подключается браузер"
+  },
+  {
+    id: "engine-accuracy",
+    category: "engine",
+    badge: "Настройка игры",
+    title: "Какой движок и точность выбрать, чтобы играть естественно и без банов?",
+    summary: "Для большинства игроков оптимален режим «Гибрид: SF16 + Maia» с точностью 75–88% и включённой защитой от зевков Anti-Blunder.",
+    image: "./guides/guide_engine.png",
+    imageCaption: "Вкладка «Движок» — выбор движка, ползунок точности и защита от зевков Anti-Blunder",
+    steps: [
+      "<strong>Выберите движок (стрелка 1):</strong> <code>Гибрид: SF16 + Maia</code> сочетает человеческий стиль нейросети Maia и контроль тактики от Stockfish 16.",
+      "<strong>Настройте точность (стрелка 2):</strong> держите <code>75–88%</code> для рейтингов 1200–2000. Не ставьте 100% на постоянной основе, чтобы не вызывать подозрений античита.",
+      "<strong>Оставьте Anti-Blunder включённым (стрелка 3):</strong> даже при живой игре программа перехватит грубый зевок ферзя или мата в 1–2 хода."
+    ],
+    keywords: "движок точность stockfish maia lc0 rodent patricia гибрид зевки anti-blunder бан рейтинг"
+  },
+  {
+    id: "automove-setup",
+    category: "automove",
+    badge: "Автоход",
+    title: "Как включить Автоход и безопасно настроить скорость ходов?",
+    summary: "Автоход двигает фигуры нативной мышью Windows по человеческим траекториям (кривая Безье) без вмешательства в код сайта.",
+    image: "./guides/guide_automove.png",
+    imageCaption: "Вкладка «Автоход» — включение (Alt+A), пресеты скорости, способ ввода и стоп-кран Risk Auto-Brake",
+    steps: [
+      "<strong>Включение (стрелка 1):</strong> нажмите <code>ВКЛ (Alt+A)</code> или горячую клавишу <code>Alt+A</code>. Для одного хода используйте <code>Alt+X</code>, для экстренной остановки — <code>Esc</code>.",
+      "<strong>Скорость (стрелка 2):</strong> выбирайте <code>Human</code> (0.75–2.6с) или <code>Blitz</code> (0.28–0.95с). Режим <code>UltraBullet</code> подходит только для пули 1+0.",
+      "<strong>Защита (стрелка 3):</strong> держите включённым <code>Risk Auto-Brake</code> — он автоматически поставит автоход на паузу, если риск детекта вырастет."
+    ],
+    keywords: "автоход automove alt+a alt+x esc скорость мышь drag click human blitz risk auto-brake"
+  },
+  {
+    id: "antiobs-styles",
+    category: "stealth",
+    badge: "Стримы и OBS",
+    title: "Как скрыть оверлей от OBS, Discord и записи экрана (Anti-OBS) + выровнять рамку?",
+    summary: "Встроенная защита Windows WDA_EXCLUDEFROMCAPTURE полностью скрывает оверлей и окно программы от захвата экрана.",
+    image: "./guides/guide_styles_antiobs.png",
+    imageCaption: "Вкладка «Оверлей и Стили» — включение Anti-OBS, переключатель Паники и калибровка рамки доски",
+    steps: [
+      "<strong>Включите Anti-OBS (стрелка 1):</strong> активируйте тумблер <code>Скрыть от OBS / Discord (Anti-Capture)</code> — на записи и демке экрана будет видна только чистая доска.",
+      "<strong>Паника в 1 клик (стрелка 2):</strong> если нужно мгновенно убрать стрелки с собственного экрана — нажмите <code>Alt+H</code> или тумблер <code>Паника</code>.",
+      "<strong>Если стрелки съехали (стрелка 3):</strong> убедитесь, что включена <code>Авто-рамка браузера: ВКЛ</code>, либо нажмите <code>Выделить доску мышью</code> и обведите доску вручную."
+    ],
+    keywords: "anti-obs obs discord запись экрана скрыть невидимый стрим рамка съехали стрелки выделить доску стили"
+  },
+  {
+    id: "updates-and-key",
+    category: "system",
+    badge: "Покупка и обновления",
+    title: "Как купить ключ на FunPay и как обновлять ChessHelper Pro?",
+    summary: "Ключ выдаётся автоматически ботом FunPay сразу после оплаты, а обновления устанавливаются одной кнопкой через встроенный апдейтер.",
+    image: "./guides/guide_system.png",
+    imageCaption: "Кнопка «Проверить обновления» запускает ChessHelperUpdate.exe и автоматически обновляет все файлы",
+    steps: [
+      "<strong>Покупка ключа:</strong> оплатите заказ на <a href='https://funpay.com/lots/offer?id=84319718' target='_blank' rel='noopener noreferrer'>FunPay</a> — бот пришлёт ваш ключ в чат за пару секунд 24/7.",
+      "<strong>Загрузка:</strong> вставьте ключ в разделе <a href='#downloads'>«Скачать установщик»</a> выше на этой странице и запустите <code>ChessHelper_Loader.exe</code>.",
+      "<strong>Обновления (стрелка 1 на скриншоте):</strong> откройте вкладку <strong>«Система и Логи»</strong> и нажмите <code>Проверить обновления</code> — апдейтер сам скачает свежую версию, очистит старые файлы расширений и перезапустит программу."
+    ],
+    keywords: "купить ключ funpay скачать лоадер обновить апдейтер ChessHelperUpdate 0.7.1 лицензия"
+  }
+];
+
+function initGuidesAndFaq() {
+  const tabsEl = document.getElementById("guide-tabs");
+  const searchEl = document.getElementById("guide-search");
+  const listEl = document.getElementById("guides-list");
+  const countEl = document.getElementById("guides-count");
+  const lb = document.getElementById("guide-lightbox");
+  const lbImg = document.getElementById("guide-lightbox-img");
+  const lbCap = document.getElementById("guide-lightbox-caption");
+  const lbClose = document.getElementById("guide-lightbox-close");
+  if (!tabsEl || !listEl) return;
+
+  let activeCat = "all";
+
+  function openLightbox(src, caption) {
+    if (!lb || !lbImg) return;
+    lbImg.src = src;
+    lbImg.alt = caption || "";
+    if (lbCap) lbCap.textContent = caption || "";
+    lb.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeLightbox() {
+    if (!lb) return;
+    lb.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  if (lbClose) lbClose.addEventListener("click", closeLightbox);
+  if (lb) {
+    lb.addEventListener("click", (e) => {
+      if (e.target === lb) closeLightbox();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && lb && !lb.hidden) closeLightbox();
+  });
+
+  function renderTabs() {
+    tabsEl.innerHTML = GUIDE_CATEGORIES.map((c) => {
+      const cls = c.id === activeCat ? "pill active" : "pill";
+      return `<button type="button" class="${cls}" data-guide-cat="${c.id}">${c.label}</button>`;
+    }).join("");
+    tabsEl.querySelectorAll("[data-guide-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCat = btn.dataset.guideCat;
+        renderTabs();
+        renderList();
+      });
+    });
+  }
+
+  function renderList() {
+    const q = (searchEl?.value || "").trim().toLowerCase();
+    const items = GUIDES_FAQ_DATA.filter((item) => {
+      if (activeCat !== "all" && item.category !== activeCat) return false;
+      if (!q) return true;
+      const hay = `${item.title} ${item.summary} ${item.keywords} ${item.steps.join(" ")}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (countEl) countEl.textContent = String(items.length);
+
+    if (items.length === 0) {
+      listEl.innerHTML = `<div class="guide-empty">По запросу «${q.replace(/</g, "&lt;")}» ничего не найдено. Попробуйте слова: <strong>оверлей</strong>, <strong>паника</strong>, <strong>мост</strong>, <strong>автоход</strong>, <strong>OBS</strong>.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = items.map((item) => `
+      <article class="guide-card${item.featured ? " guide-featured" : ""}">
+        <div class="guide-card-head">
+          <span class="guide-badge${item.hot ? " hot" : ""}">${item.badge}</span>
+        </div>
+        <h3>${item.title}</h3>
+        <p class="guide-summary">${item.summary}</p>
+        <div class="guide-body-split">
+          <ol class="guide-steps">
+            ${item.steps.map((s) => `<li>${s}</li>`).join("")}
+          </ol>
+          <div class="guide-shot-wrap" data-zoom-src="${item.image}" data-zoom-cap="${item.imageCaption.replace(/"/g, "&quot;")}">
+            <img class="guide-shot" src="${item.image}" alt="${item.title.replace(/"/g, "&quot;")}" loading="lazy" />
+            <span class="guide-shot-hint">🔍 Увеличить скриншот</span>
+          </div>
+        </div>
+      </article>
+    `).join("");
+
+    listEl.querySelectorAll(".guide-shot-wrap").forEach((wrap) => {
+      wrap.addEventListener("click", () => openLightbox(wrap.dataset.zoomSrc, wrap.dataset.zoomCap));
+    });
+  }
+
+  if (searchEl) {
+    searchEl.addEventListener("input", renderList);
+  }
+  renderTabs();
+  renderList();
+}
+
+initSandboxControls();
+initFeaturesExplorer();
+initGuidesAndFaq();
+initLoaderDownload();
+syncWorkstations();

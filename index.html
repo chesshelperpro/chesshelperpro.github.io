@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChessHelper Pro (Чессхелпер Про) — Шахматный ИИ-оверлей для Chess.com и Lichess</title>
+  <meta name="description" content="ChessHelper Pro (Чессхелпер Про) 0.7.1 — удобный шахматный помощник для Chess.com и Lichess на Windows, Chrome, Edge, Firefox и Android. Естественная игра, защита от записи экрана, 11 стилей оформления с анимациями и мгновенная выдача ключа на FunPay." />
+  <meta name="keywords" content="ChessHelper Pro, Чессхелпер Про, чесс хелпер про, шахматный оверлей, шахматный подсказчик, Stockfish 16, Maia Chess, Lc0, Rodent IV, Patricia, Chess.com подсказчик, Lichess оверлей, Anti-OBS chess overlay, шахматный бот, автоход шахматы, купить ChessHelper Pro FunPay" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="theme-color" content="#07090f" />
+  <link rel="canonical" href="https://chesshelperpro.github.io/" />
+  <link rel="alternate" hreflang="ru" href="https://chesshelperpro.github.io/" />
+  <link rel="alternate" hreflang="x-default" href="https://chesshelperpro.github.io/" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ChessHelper Pro" />
+  <meta property="og:url" content="https://chesshelperpro.github.io/" />
+  <meta property="og:title" content="ChessHelper Pro — Шахматный ИИ-оверлей для Chess.com и Lichess" />
+  <meta property="og:description" content="5 движков (Stockfish 16, Maia, Lc0, Rodent IV, Patricia), 123 функции, Anti-OBS защита, Chrome/Edge/Firefox + Windows и Android. Автовыдача ключа на FunPay 24/7." />
+  <meta property="og:image" content="https://chesshelperpro.github.io/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="ChessHelper Pro — мульти-движковый шахматный ИИ-оверлей" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ChessHelper Pro — Шахматный ИИ-оверлей для Chess.com и Lichess" />
+  <meta name="twitter:description" content="5 движков, 123 функции, Anti-OBS оверлей для Windows, Chrome, Edge, Firefox и Android." />
+  <meta name="twitter:image" content="https://chesshelperpro.github.io/og-image.png" />
+  <meta name="google-site-verification" content="naItuySG00wHMYlylwMW-fgCGe1uycjG_VHPwjYBe-4" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "ChessHelper Pro",
+        "alternateName": ["Чессхелпер Про", "ChessHelper Pro 0.7.1"],
+        "softwareVersion": "0.7.1",
+        "operatingSystem": "Windows 10, Windows 11, Android",
+        "applicationCategory": "UtilitiesApplication",
+        "inLanguage": "ru",
+        "url": "https://chesshelperpro.github.io/",
+        "downloadUrl": "https://chesshelperpro.github.io/#downloads",
+        "image": "https://chesshelperpro.github.io/og-image.png",
+        "description": "ChessHelper Pro (Чессхелпер Про) — мульти-движковый шахматный ИИ-оверлей для Chess.com и Lichess с 5 движками (Stockfish 16, Maia, Lc0, Rodent IV, Patricia), 123 функциями, защитой Anti-OBS и поддержкой Chrome, Edge, Firefox и Android.",
+        "featureList": [
+          "5 шахматных движков: Stockfish 16, Maia, Lc0, Rodent IV, Patricia",
+          "123 модуля анализа, тактики и контроля точности",
+          "Полная невидимость для OBS, Discord и захвата экрана (Anti-OBS)",
+          "Двусторонняя синхронизация с расширением Google Chrome, Microsoft Edge и Mozilla Firefox",
+          "Версия для Android (APK и расширение для Kiwi/Mises/Lemur Browser)"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "На каких платформах и браузерах работает ChessHelper Pro?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "На ПК поддерживается Windows 10/11 в связке с браузерами Google Chrome, Microsoft Edge и Mozilla Firefox (а также LibreWolf, Zen, Waterfox, Floorp) на сайтах Chess.com и Lichess.org. Также доступна автономная версия для Android (приложение APK и расширение .zip для Kiwi, Mises и Lemur Browser)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как купить и получить лицензионный ключ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Оплатите заказ на странице товара на FunPay — бот мгновенно проверит оплату и отправит уникальный ключ прямо в чат. Затем введите ключ в разделе «Скачать лоадер» на сайте, чтобы загрузить установщик."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Виден ли оверлей в OBS, Discord или при записи экрана?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Нет. В ChessHelper Pro встроен режим Anti-OBS — прозрачный оверлей полностью скрыт от OBS Studio, Discord и системного захвата экрана."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Какие шахматные движки входят в комплект?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "В пакет включены 5 движков: Stockfish 16, нейросетевой Maia (человеческий стиль игры), Lc0 (Leela Chess Zero), Rodent IV (персоналии Таля, Карпова, Петросяна) и атакующий Patricia, а также гибридные режимы."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-mesh"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark">♞</span>
+        <span>ChessHelper Pro</span>
+        <span class="brand-badge">0.7.1</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#demo">Песочница HUD</a>
+        <a href="#platforms">Платформы</a>
+        <a href="#whats-new">Новые функции</a>
+        <a href="#features">123 функции</a>
+        <a href="#demo-version">Демо версия</a>
+        <a href="#downloads">Скачать</a>
+        <a href="#guides">Инструкции и FAQ</a>
+        <a href="https://t.me/+7M68UG9wMeM3YjFi" target="_blank" rel="noopener noreferrer">Telegram</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer">Купить на FunPay</a>
+        <a class="btn btn-primary btn-sm" href="#downloads">Скачать лоадер</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            <span>Windows · Chrome, Edge и Firefox · Android · Невидим на записи экрана</span>
+          </div>
+          <h1>
+            Умный шахматный<br />
+            <span class="grad-text">помощник поверх доски</span><br />
+            с живой игрой
+          </h1>
+          <p class="hero-sub">
+            Показывает подсказки прямо поверх доски на Chess.com и Lichess, играет естественно под ваш уровень,
+            страхует от грубых зевков, выглядит красиво с 11 стилями оформления и остаётся полностью невидимым при записи экрана и стримах.
+          </p>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer">Купить ключ на FunPay</a>
+            <a class="btn btn-secondary btn-lg" href="#demo-version">Демо версия (Бесплатно)</a>
+            <a class="btn btn-secondary btn-lg" href="#downloads">Скачать · 0.7.1</a>
+            <a class="btn btn-secondary btn-lg" href="#demo">Попробовать на сайте</a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-card">
+              <div class="metric-val">123</div>
+              <div class="metric-lbl">полезные функции для игры и анализа</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">11 стилей</div>
+              <div class="metric-lbl">оформления с плавными анимациями</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">Невидим</div>
+              <div class="metric-lbl">для OBS, Discord и записи экрана</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="workstation" id="hero-workstation">
+          <div class="ws-topbar" id="hero-hud-bar">
+            <div class="ws-status">
+              <span class="pulse-dot"></span>
+              <span id="hero-engine-lbl">Hybrid (SF16 + Maia-1700)</span>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="ws-chip" id="hero-acc-chip">ACC 85%</span>
+              <span class="ws-chip" id="hero-risk-chip">RISK 18%</span>
+            </div>
+          </div>
+
+          <div class="ws-board-wrap">
+            <div class="evalbar">
+              <div class="evalbar-fill" id="hero-eval-fill"></div>
+              <span class="evalbar-label" id="hero-eval-lbl">+1.35</span>
+            </div>
+            <div class="chess-stage" id="hero-board-stage"></div>
+          </div>
+
+          <div class="ws-hud-footer">
+            <div class="hud-stat">
+              <span>Лучший ход</span>
+              <strong id="hero-best-move">Nf3 → g5</strong>
+            </div>
+            <div class="hud-stat">
+              <span>2-я линия</span>
+              <strong id="hero-alt-move">Bc4 → b3</strong>
+            </div>
+            <div class="hud-stat">
+              <span>Дебют / Фаза</span>
+              <strong id="hero-phase">Миттельшпиль</strong>
+            </div>
+            <div class="hud-stat">
+              <span>Выдача</span>
+              <strong>FunPay Бот</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE SANDBOX -->
+    <section class="section" id="demo">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Интерактивная демонстрация</div>
+          <h2 class="section-title">Настрой оверлей и проверь в реальном времени</h2>
+          <p class="section-desc">
+            Выбирай готовые профили, переключай позиции на доске, контроль времени, точность, число стрелок,
+            тему HUD и режим скрытной точки — все изменения и шкала напряжённости мгновенно обновляются на доске.
+          </p>
+        </div>
+
+        <div class="sandbox-layout">
+          <div class="panel">
+            <div class="control-group">
+              <div class="control-label"><span>Позиция на доске</span><span id="pos-eco" style="font-family:var(--font-mono);color:var(--accent-2);font-size:0.78rem;">C65 · Берлин</span></div>
+              <div class="pill-row" id="position-pills"></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Режим движка (5 движков + гибриды)</span></div>
+              <div class="pill-row" id="mode-pills">
+                <button class="pill active" data-mode="hybrid">Гибрид (SF16 + Maia)</button>
+                <button class="pill" data-mode="stockfish">Stockfish 16 Pro</button>
+                <button class="pill" data-mode="maia">Maia (Человек)</button>
+                <button class="pill" data-mode="lc0">Lc0 (Нейросеть)</button>
+                <button class="pill" data-mode="rodent">Rodent IV (Персоналии)</button>
+                <button class="pill" data-mode="patricia">Patricia (Атака)</button>
+                <button class="pill" data-mode="tri_engine">3-в-1 Контент</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Контроль времени (Советник задержки)</span></div>
+              <div class="pill-row" id="speed-pills">
+                <button class="pill active" data-speed="rapid">Рапид</button>
+                <button class="pill" data-speed="blitz">Блиц</button>
+                <button class="pill" data-speed="bullet">Пуля</button>
+                <button class="pill" data-speed="ultrabullet">Ультрапуля</button>
+                <button class="pill" data-speed="human">Человек</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Целевая точность</span>
+                <span id="acc-val-label" style="font-family:var(--font-mono);color:#34d399;">85% (~2150 Elo)</span>
+              </div>
+              <input type="range" id="acc-slider" min="40" max="100" value="85" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Количество стрелок</span>
+                <span id="arrows-val-label" style="font-family:var(--font-mono);">2 линии</span>
+              </div>
+              <input type="range" id="arrows-slider" min="1" max="4" value="2" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Стиль оформления</span></div>
+              <div class="pill-row" id="theme-pills">
+                <button class="pill active" data-theme="cyberpunk">Cyberpunk</button>
+                <button class="pill" data-theme="material3">Material You</button>
+                <button class="pill" data-theme="fluent">Fluent Design</button>
+                <button class="pill" data-theme="liquidglass">Liquid Glass</button>
+                <button class="pill" data-theme="linear">Linear Style</button>
+                <button class="pill" data-theme="neumorphism">Neumorphism</button>
+                <button class="pill" data-theme="dracula">Dracula</button>
+                <button class="pill" data-theme="gold">Royal Gold</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Опции отображения</span></div>
+              <div class="toggle-grid">
+                <button class="toggle-btn" id="tog-stealth-dot" type="button">
+                  <span>Stealth Dot (точка)</span><span class="dot-ind"></span>
+                </button>
+                <button class="toggle-btn on" id="tog-ponder" type="button">
+                  <span>Стрелка ответа (Ponder)</span><span class="dot-ind"></span>
+                </button>
+                <button class="toggle-btn on" id="tog-threat" type="button">
+                  <span>Угроза врага (Threat)</span><span class="dot-ind"></span>
+                </button>
+                <button class="toggle-btn on" id="tog-coords" type="button">
+                  <span>Координаты a–h / 1–8</span><span class="dot-ind"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>11 готовых профилей (классические + мульти-движковые)</span></div>
+              <div class="profiles-grid" id="profiles-grid"></div>
+            </div>
+          </div>
+
+          <div class="workstation" id="demo-workstation">
+            <div class="ws-topbar" id="demo-hud-bar">
+              <div class="ws-status">
+                <span class="pulse-dot"></span>
+                <span id="demo-engine-lbl">Hybrid (SF16 + Maia-1700)</span>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="ws-chip" id="demo-theme-chip">CYBERPUNK</span>
+                <span class="ws-chip" id="demo-risk-chip">RISK 18%</span>
+              </div>
+            </div>
+
+            <div class="ws-tension-bar" id="demo-tension-bar">
+              <div class="ws-tension-top">
+                <span class="tension-badge normal" id="demo-tension-badge">НОРМ</span>
+                <div class="tension-track">
+                  <div class="tension-fill" id="demo-tension-fill" style="width:24%;background:#22c55e;"></div>
+                </div>
+                <span class="tension-pct" id="demo-tension-pct">24%</span>
+              </div>
+              <div class="tension-advice" id="demo-tension-advice">Рекомендация: думайте 2–5 сек — спокойная позиция</div>
+            </div>
+
+            <div class="ws-board-wrap">
+              <div class="evalbar">
+                <div class="evalbar-fill" id="demo-eval-fill"></div>
+                <span class="evalbar-label" id="demo-eval-lbl">+1.35</span>
+              </div>
+              <div class="chess-stage" id="demo-board-stage"></div>
+            </div>
+
+            <div class="ws-hud-footer">
+              <div class="hud-stat">
+                <span>Топ-1 (Основной)</span>
+                <strong id="demo-best-move">Nf3 → g5</strong>
+              </div>
+              <div class="hud-stat">
+                <span>Топ-2 (Анти-бан)</span>
+                <strong id="demo-alt-move">Bc4 → b3</strong>
+              </div>
+              <div class="hud-stat">
+                <span>Оценка / Мотив</span>
+                <strong id="demo-tactic">Атака на f7</strong>
+              </div>
+              <div class="hud-stat">
+                <span>Риск-профиль</span>
+                <strong id="demo-risk-label" style="color:#34d399;">Низкий (18%)</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLATFORMS -->
+    <section class="section" id="platforms">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Состав пакета</div>
+          <h2 class="section-title">Настольный оверлей + расширение Chrome, Edge и Firefox</h2>
+          <p class="section-desc">
+            Приложение и браузерное расширение работают в единой связке с мгновенной двусторонней синхронизацией.
+            Для ПК поддерживаются браузеры <strong>Google Chrome</strong>, <strong>Microsoft Edge</strong> и <strong>Mozilla Firefox</strong>.
+          </p>
+        </div>
+
+        <div class="cards-3">
+          <article class="feature-card">
+            <div class="card-icon">🖥</div>
+            <h3>Программа для Windows</h3>
+            <p>Аккуратные подсказки поверх доски без задержек — вы видите их на экране, а зрители и запись экрана нет.</p>
+            <ul class="check-list">
+              <li>5 стилей игры на выбор: от спокойного человеческого до острой атаки и гроссмейстера</li>
+              <li>Умная страховка от случайных зевков и уверенный дожим выигранных партий</li>
+              <li>11 стилей оформления окна и оверлея с плавными анимациями</li>
+              <li>Полная невидимость в OBS, Discord и при записи экрана</li>
+              <li>Естественный автоход с паузами под сложность позиции и учётом времени</li>
+              <li>Голосовые подсказки и гибкий режим планового проигрыша каждые 1–12 партий</li>
+            </ul>
+          </article>
+
+          <article class="feature-card">
+            <div class="card-icon">🧩</div>
+            <h3>Расширение (Chrome, Edge и Firefox)</h3>
+            <p>Мгновенно связывается с программой на Chess.com и Lichess.org — ничего не нужно настраивать вручную.</p>
+            <ul class="check-list">
+              <li>Работает в Google Chrome, Microsoft Edge и Mozilla Firefox (и браузерах на их основе)</li>
+              <li>Все настройки, стили и профили сразу синхронизируются между браузером и программой</li>
+              <li>Быстрая проверка соперника и оценка безопасности вашей игры</li>
+              <li>Удобная боковая панель с графиком партии, списком ходов и отключаемой оценкой качества</li>
+              <li>Подсказки по дебютам, ловушкам и окончаниям прямо во время партии</li>
+              <li>Точное выравнивание подсказок поверх доски при любом масштабе страницы</li>
+            </ul>
+          </article>
+
+          <article class="feature-card">
+            <div class="card-icon">📱</div>
+            <h3>Версия для Android</h3>
+            <p>Полноценный помощник на телефоне — работает самостоятельно без компьютера.</p>
+            <ul class="check-list">
+              <li>Все основные функции и готовые профили прямо в мобильном браузере</li>
+              <li>Компактный интерфейс, удобный для экрана телефона</li>
+              <li>Поддержка Chess.com и Lichess.org с автоходом</li>
+              <li>Простая установка за пару минут</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT'S NEW / ADDED FEATURES -->
+    <section class="section" id="whats-new">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Обновление 0.7.1</div>
+          <h2 class="section-title">5 новых стилей с анимациями и ещё более живая игра</h2>
+          <p class="section-desc">
+            Мы добавили свежие современные стили оформления для программы и оверлея, сделали игру ещё естественнее и убрали всё лишнее, чтобы пользоваться помощником было просто и приятно.
+          </p>
+        </div>
+
+        <div class="updates-grid">
+          <article class="feature-card update-card update-card-accent">
+            <div class="update-tag update-tag-accent">0.7.1 · Мост браузера, апдейтер и инструкции</div>
+            <h3>5 новых анимированных стилей</h3>
+            <p>Выбирайте внешний вид под своё настроение — каждый стиль меняет не только цвета, но и характер анимаций в главном окне и на оверлее.</p>
+            <ul class="check-list">
+              <li><strong>Material You</strong> — мягкие скруглённые формы и живые пружинные анимации</li>
+              <li><strong>Fluent Design</strong> — аккуратный стиль Windows 11 с подсветкой под курсором</li>
+              <li><strong>Liquid Glass</strong> — эффект прозрачного стекла с плавными световыми бликами</li>
+              <li><strong>Linear Style</strong> — строгий минимализм и чёткие линии</li>
+              <li><strong>Neumorphism</strong> — светлый мягкий объём с ощущением нажатия кнопок</li>
+            </ul>
+          </article>
+
+          <article class="feature-card update-card">
+            <div class="update-tag">0.6.8 Alfa · Естественная игра</div>
+            <h3>Плавный слив и живые ходы</h3>
+            <p>В режиме планового проигрыша ошибки теперь появляются постепенно по ходу партии — без резких и подозрительных зевков с первых ходов.</p>
+            <ul class="check-list">
+              <li>Разнообразие среди близких по силе ходов, чтобы стиль игры выглядел по-человечески</li>
+              <li>Естественные паузы в сложных позициях — программа не отвечает мгновенно там, где человек задумался бы</li>
+              <li>Значки качества ходов теперь можно свободно включать и выключать в настройках</li>
+            </ul>
+          </article>
+
+          <article class="feature-card update-card">
+            <div class="update-tag">Браузеры и стабильность</div>
+            <h3>Надёжная работа в Chrome, Edge и Firefox</h3>
+            <p>Расширение стабильно держит связь с программой, не засыпает во время длинных партий и точно подстраивается под любой масштаб экрана.</p>
+            <ul class="check-list">
+              <li>Полная поддержка Google Chrome, Microsoft Edge и Mozilla Firefox</li>
+              <li>Мгновенное подключение к программе без подвисаний и обрывов</li>
+              <li>Плавный интерфейс без лагов и лишней нагрузки на процессор</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 123 FEATURES EXPLORER -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Полный каталог</div>
+          <h2 class="section-title">Все 123 функции в одном окне</h2>
+          <p class="section-desc">
+            Фильтруй модули по категориям или ищи нужную функцию по названию и горячей клавише.
+          </p>
+        </div>
+
+        <div class="explorer-toolbar">
+          <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input type="search" id="feature-search" placeholder="Поиск среди 123 функций (например: анти-бан, Maia, проигрывать, Alt+H)..." />
+          </div>
+          <div class="pill-row" id="category-pills"></div>
+        </div>
+
+        <div style="margin-bottom:14px; font-family:var(--font-mono); font-size:0.82rem; color:var(--text-muted);">
+          Показано модулей: <strong id="features-count" style="color:var(--text);">123</strong>
+        </div>
+
+        <div class="features-grid" id="features-grid"></div>
+      </div>
+    </section>
+
+    <!-- LOADER DOWNLOAD GATE -->
+    <section class="section" id="downloads">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Загрузка · 0.7.1</div>
+          <h2 class="section-title">Скачать установщик ChessHelper Pro</h2>
+          <p class="section-desc">
+            Введите ваш ключ от бота FunPay — после проверки сразу начнётся загрузка программы для Windows или версии для Android.
+          </p>
+        </div>
+
+        <div class="panel loader-gate">
+          <div>
+            <div class="card-icon" style="margin-bottom:14px;">⚡</div>
+            <h3 style="margin:0 0 8px; font-size:1.25rem;">Скачать программу или версию для Android</h3>
+            <p style="margin:0 0 18px; color:var(--text-muted); font-size:0.93rem;">
+              Введите лицензионный ключ ниже, чтобы загрузить установщик версии <strong>0.7.1</strong>.
+            </p>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="loader-key">Лицензионный ключ (FunPay)</label>
+                <input id="loader-key" type="text" placeholder="CH-KEY-XXXX-XXXX" autocomplete="off" />
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button class="btn btn-primary" id="btn-download-loader" type="button">Скачать для Windows (0.7.1)</button>
+              <button class="btn btn-secondary" id="btn-download-beta-loader" type="button" style="border-color:rgba(168,85,247,0.55); color:#e9d5ff;">🧪 Скачать BETA Loader</button>
+              <button class="btn btn-secondary" id="btn-download-beta-ext" type="button" style="border-color:rgba(168,85,247,0.4); color:#d8b4fe;">🧩 BETA Расширение (.zip)</button>
+              <a class="btn btn-secondary" id="btn-download-apk" href="https://github.com/Eeeeektoya24/chesshelper-loader/releases/download/v0.5.7/ChessHelperPro.apk" target="_blank" rel="noopener noreferrer">Скачать Android (.apk)</a>
+              <button class="btn btn-secondary" id="btn-download-android" type="button">Скачать для Android (.zip)</button>
+              <a class="btn btn-secondary" id="btn-buy-funpay" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer">Купить на FunPay</a>
+            </div>
+
+            <div class="loader-status" id="loader-status"></div>
+          </div>
+
+            <div class="feature-card" style="background:rgba(7,10,18,0.65);">
+            <h3 style="margin:0 0 12px;">Как установить за 3 шага</h3>
+            <ul class="check-list">
+              <li>Оплатите заказ на FunPay — бот сразу пришлёт ваш личный ключ в чат.</li>
+              <li>Вставьте ключ слева и нажмите «Скачать для Windows (0.7.1)».</li>
+              <li>Запустите скачанный файл — установщик сам поставит программу и подскажет, как подключить расширение в Chrome, Edge или Firefox.</li>
+              <li>Для телефона выберите версию Android (.apk) или архив для мобильного браузера.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- FREE DEMO VERSION (CHROME / EDGE EXTENSION) -->
+        <div class="panel loader-gate" id="demo-version" style="margin-top:22px; border-color:rgba(56,189,248,0.45);">
+          <div>
+            <div class="update-tag update-tag-accent" style="margin-bottom:10px;">Бесплатно · Без ключа · Скоро в Chrome Web Store</div>
+            <h3 style="margin:0 0 8px; font-size:1.3rem;">Демо версия — Расширение для ПК (Chrome / Edge)</h3>
+            <p style="margin:0 0 14px; color:var(--text-muted); font-size:0.93rem;">
+              Облегчённая бесплатная версия в виде браузерного расширения для <strong>Chess.com</strong> и <strong>Lichess.org</strong>.
+              Оставлены только движки <strong>Stockfish 16</strong> и <strong>Maia</strong> и все <strong>10 дизайнов + 5 стилей стрелок</strong>.
+              Обратите внимание: демо-версия рисуется прямо в браузере (более заметна, без Anti-OBS, без Автохода, без Антибана и без движков Lc0 / Rodent IV / Patricia).
+            </p>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <a class="btn btn-primary" href="./downloads/ChessHelper_Free_Demo_Ext.zip" download="ChessHelper_Free_Demo_Ext.zip">⬇ Скачать Демо версию (.zip)</a>
+              <a class="btn btn-secondary" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer" style="border-color:rgba(245,158,11,0.65); color:#fde68a;">🔓 РАЗБЛОКИРОВАТЬ ВСЕ ФУНКЦИИ</a>
+              <a class="btn btn-secondary" href="https://t.me/+7M68UG9wMeM3YjFi" target="_blank" rel="noopener noreferrer" style="border-color:rgba(56,189,248,0.55); color:#7dd3fc;">✈ Присоединиться в Telegram канал</a>
+            </div>
+          </div>
+
+          <div class="feature-card" style="background:rgba(7,10,18,0.65);">
+            <h3 style="margin:0 0 12px;">Установка Демо версии (до выхода в Chrome Web Store)</h3>
+            <ul class="check-list">
+              <li>Скачайте и распакуйте архив <strong>ChessHelper_Free_Demo_Ext.zip</strong> в любую папку.</li>
+              <li>Откройте в браузере <code>chrome://extensions</code> (или <code>edge://extensions</code>) и включите <strong>Режим разработчика</strong>.</li>
+              <li>Нажмите <strong>«Загрузить распакованное расширение»</strong> и выберите распакованную папку.</li>
+              <li>Откройте Chess.com или Lichess — выберите движок (Stockfish / Maia) и любимый дизайн в окне расширения.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE GUIDES & FAQ WITH SCREENSHOTS -->
+    <section class="section" id="guides">
+      <div id="faq" style="position:relative; top:-80px;"></div>
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">База знаний · Скриншоты со стрелками</div>
+          <h2 class="section-title">Инструкции и частые вопросы</h2>
+          <p class="section-desc">
+            Пошаговые инструкции с реальными скриншотами ChessHelper Pro, быстрый поиск по проблеме и ответы на частые вопросы. Нажмите на любой скриншот, чтобы увеличить его.
+          </p>
+        </div>
+
+        <div class="explorer-toolbar guides-toolbar">
+          <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input type="search" id="guide-search" placeholder="Поиск по инструкциям и FAQ (например: оверлей, паника, Alt+H, мост, OBS, автоход, ключ)..." />
+          </div>
+          <div class="pill-row guides-tabs" id="guide-tabs"></div>
+        </div>
+
+        <div style="margin-bottom:14px; font-family:var(--font-mono); font-size:0.82rem; color:var(--text-muted);">
+          Найдено инструкций и ответов: <strong id="guides-count" style="color:var(--text);">0</strong>
+        </div>
+
+        <div class="guides-grid" id="guides-list"></div>
+      </div>
+    </section>
+
+    <div class="guide-lightbox" id="guide-lightbox" hidden>
+      <button class="guide-lightbox-close" id="guide-lightbox-close" type="button" aria-label="Закрыть">✕</button>
+      <img id="guide-lightbox-img" src="" alt="" />
+      <div class="guide-lightbox-caption" id="guide-lightbox-caption"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>ChessHelper Pro 0.7.1</strong> · Умный шахматный помощник
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:16px;">
+        <a href="#demo">Песочница</a>
+        <a href="#whats-new">Новые функции</a>
+        <a href="#features">123 функции</a>
+        <a href="#demo-version">Демо версия</a>
+        <a href="#downloads">Скачать</a>
+        <a href="#guides">Инструкции и FAQ</a>
+        <a href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer">Купить на FunPay</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

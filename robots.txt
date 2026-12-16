@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin
+Disallow: /dev_server.mjs
+
+Sitemap: https://chesshelperpro.github.io/sitemap.xml

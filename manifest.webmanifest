@@ -1,0 +1,17 @@
+{
+  "name": "ChessHelper Pro — Шахматный ИИ-оверлей",
+  "short_name": "ChessHelper Pro",
+  "description": "Мульти-движковый шахматный ИИ-оверлей для Chess.com и Lichess: Stockfish 16, Maia, Lc0, Rodent IV, Patricia, 123 функции и Anti-OBS.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070a12",
+  "theme_color": "#0b1120",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
