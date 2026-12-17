@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Вход в приложение ChessHelper Pro — Google (Gmail)</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+
+  <main style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;">
+    <div class="auth-modal-card" style="width:min(480px, 100%);">
+      <div class="auth-modal-head">
+        <div>
+          <div class="section-kicker" style="margin-bottom:4px;">ChessHelper Pro · Desktop Auth</div>
+          <h2 style="margin:0; font-size:1.35rem;">Вход в приложение и загрузчик</h2>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="./">На сайт</a>
+      </div>
+
+      <p id="app-desc" style="margin:0 0 16px; color:var(--text-muted); font-size:0.9rem; line-height:1.5;">
+        Авторизуйтесь через Google (Gmail). Аккаунты со статусом <strong>Бета-тестер</strong> могут скачивать и запускать BETA-версию без лицензионного ключа.
+      </p>
+
+      <div id="view-loading" class="loader-status show" style="margin-bottom:12px;">
+        Инициализация Google Auth...
+      </div>
+
+      <div id="view-guest" hidden>
+        <div class="google-signin-wrap">
+          <div id="google-signin-btn"></div>
+        </div>
+      </div>
+
+      <div id="view-user" hidden>
+        <div class="auth-profile-box" style="margin-bottom:14px;">
+          <img id="u-avatar" class="auth-avatar lg" src="" alt="" />
+          <div style="min-width:0; flex:1;">
+            <div id="u-name" style="font-weight:700; font-size:1.05rem;"></div>
+            <div id="u-email" class="mono" style="font-size:0.8rem; color:var(--text-muted); word-break:break-all;"></div>
+            <div id="u-badges" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <div id="u-beta-warning" class="beta-account-banner" style="border-color:rgba(245,158,11,0.5); color:#fde68a;" hidden>
+          У этого аккаунта пока нет статуса <strong>Бета-тестера</strong>. Попросите администратора выдать его в админ-панели, иначе вход в BETA без ключа будет отклонён.
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button id="btn-send-to-app" class="btn btn-primary" type="button">
+            Передать вход в приложение →
+          </button>
+          <div style="display:flex; gap:8px;">
+            <button id="btn-copy-token" class="btn btn-secondary btn-sm" type="button" style="flex:1;">
+              Скопировать токен входа
+            </button>
+            <button id="btn-switch-acc" class="btn btn-ghost btn-sm" type="button" style="color:#fca5a5;">
+              Сменить аккаунт
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="status-msg" class="loader-status" style="margin-top:12px;"></div>
+    </div>
+  </main>
+
+  <form id="callback-form" method="POST" style="display:none;">
+    <input type="hidden" name="state" id="cb-state" />
+    <input type="hidden" name="token" id="cb-token" />
+  </form>
+
+  <script type="module">
+    import { SITE_CONFIG } from "./config.js";
+
+    const AUTH_KEY = "ch_user_session";
+    const params = new URLSearchParams(window.location.search);
+    const portNum = Number(params.get("port") || "0");
+    const stateVal = (params.get("state") || "").trim();
+    const validCallback =
+      Number.isInteger(portNum) &&
+      portNum >= 1024 &&
+      portNum <= 65535 &&
+      /^[A-Za-z0-9_-]{8,128}$/.test(stateVal);
+
+    const base = (SITE_CONFIG.workerBaseUrl || "").replace(/\/+$/, "");
+    const viewLoading = document.getElementById("view-loading");
+    const viewGuest = document.getElementById("view-guest");
+    const viewUser = document.getElementById("view-user");
+    const statusEl = document.getElementById("status-msg");
+
+    let googleClientId = "";
+    let currentToken = localStorage.getItem(AUTH_KEY) || "";
+    let currentUser = null;
+    let gsiInited = false;
+
+    function showStatus(text, kind = "") {
+      if (!text) {
+        statusEl.className = "loader-status";
+        statusEl.textContent = "";
+        return;
+      }
+      statusEl.textContent = text;
+      statusEl.className = `loader-status show ${kind}`;
+    }
+
+    function sendTokenToDesktop(token) {
+      if (!validCallback) {
+        showStatus("Откройте эту страницу из кнопки «Войти через Google» внутри приложения или загрузчика (или скопируйте токен вручную).", "err");
+        return;
+      }
+      showStatus("Отправка авторизации в приложение...", "ok");
+      const form = document.getElementById("callback-form");
+      form.action = `http://127.0.0.1:${portNum}/callback`;
+      document.getElementById("cb-state").value = stateVal;
+      document.getElementById("cb-token").value = token;
+      form.submit();
+    }
+
+    function renderUser(user) {
+      currentUser = user;
+      viewLoading.className = "loader-status";
+      viewGuest.hidden = true;
+      viewUser.hidden = false;
+
+      const av = document.getElementById("u-avatar");
+      av.src = user.picture || "";
+      av.hidden = !user.picture;
+      document.getElementById("u-name").textContent = user.name || user.email;
+      document.getElementById("u-email").textContent = user.email || "";
+
+      const chips = [];
+      if (user.role === "owner") chips.push('<span class="role-chip owner">👑 Владелец</span>');
+      else if (user.role === "admin") chips.push('<span class="role-chip admin">🛡️ Администратор</span>');
+      else chips.push('<span class="role-chip">👤 Пользователь</span>');
+      if (user.beta_tester || user.role === "owner") {
+        chips.push('<span class="role-chip beta">🧪 Бета-тестер</span>');
+      }
+      document.getElementById("u-badges").innerHTML = chips.join("");
+      document.getElementById("u-beta-warning").hidden = Boolean(user.can_download_beta);
+
+      const sendBtn = document.getElementById("btn-send-to-app");
+      sendBtn.hidden = !validCallback;
+    }
+
+    function renderGuest() {
+      currentUser = null;
+      viewLoading.className = "loader-status";
+      viewUser.hidden = true;
+      viewGuest.hidden = false;
+      ensureGsiRendered();
+    }
+
+    async function onGoogleCredential(resp) {
+      const credential = resp?.credential;
+      if (!credential) {
+        showStatus("Google не вернул токен входа.", "err");
+        return;
+      }
+      showStatus("Проверка Google-аккаунта на сервере...", "");
+      try {
+        const res = await fetch(`${base}/api/auth/google`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ credential }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.token) {
+          showStatus(`Ошибка входа: ${data.err || res.status}`, "err");
+          return;
+        }
+        currentToken = data.token;
+        localStorage.setItem(AUTH_KEY, currentToken);
+        renderUser(data.user);
+        if (validCallback) {
+          sendTokenToDesktop(currentToken);
+        } else {
+          showStatus("Вход выполнен! Скопируйте токен ниже, если открывали страницу вручную.", "ok");
+        }
+      } catch {
+        showStatus("Ошибка связи с сервером авторизации.", "err");
+      }
+    }
+
+    function tryRenderGsi() {
+      const box = document.getElementById("google-signin-btn");
+      if (!googleClientId) {
+        showStatus("Google Client ID не настроен на сервере.", "err");
+        return true;
+      }
+      const gsi = window.google?.accounts?.id;
+      if (!gsi) return false;
+      if (!gsiInited) {
+        gsi.initialize({
+          client_id: googleClientId,
+          callback: onGoogleCredential,
+          ux_mode: "popup",
+        });
+        gsiInited = true;
+      }
+      box.innerHTML = "";
+      gsi.renderButton(box, {
+        theme: "filled_black",
+        size: "large",
+        shape: "pill",
+        text: "continue_with",
+        locale: "ru",
+        width: 310,
+      });
+      return true;
+    }
+
+    function ensureGsiRendered() {
+      if (tryRenderGsi()) return;
+      let tries = 0;
+      const t = setInterval(() => {
+        tries++;
+        if (tryRenderGsi() || tries >= 25) {
+          clearInterval(t);
+          if (tries >= 25 && !window.google?.accounts?.id) {
+            showStatus("Не удалось загрузить Google Sign-In.", "err");
+          }
+        }
+      }, 200);
+    }
+
+    document.getElementById("btn-send-to-app").addEventListener("click", () => {
+      if (currentToken) sendTokenToDesktop(currentToken);
+    });
+
+    document.getElementById("btn-copy-token").addEventListener("click", async () => {
+      if (!currentToken) return;
+      await navigator.clipboard?.writeText(currentToken);
+      showStatus("Токен входа скопирован! Его можно вставить в поле ключа в приложении или загрузчике.", "ok");
+    });
+
+    document.getElementById("btn-switch-acc").addEventListener("click", () => {
+      currentToken = "";
+      localStorage.removeItem(AUTH_KEY);
+      showStatus("", "");
+      renderGuest();
+    });
+
+    (async () => {
+      try {
+        const cfgRes = await fetch(`${base}/api/auth/config`);
+        if (cfgRes.ok) {
+          const d = await cfgRes.json();
+          googleClientId = (d.googleClientId || SITE_CONFIG.googleClientId || "").trim();
+        }
+      } catch {}
+      if (!googleClientId) {
+        googleClientId = (SITE_CONFIG.googleClientId || "").trim();
+      }
+
+      if (currentToken) {
+        try {
+          const meRes = await fetch(`${base}/api/auth/me`, {
+            headers: { Authorization: `Bearer ${currentToken}` },
+          });
+          if (meRes.ok) {
+            const me = await meRes.json();
+            if (me.ok && me.user) {
+              renderUser(me.user);
+              return;
+            }
+          }
+        } catch {}
+        currentToken = "";
+        localStorage.removeItem(AUTH_KEY);
+      }
+      renderGuest();
+    })();
+  </script>
+</body>
+</html>
