@@ -910,6 +910,309 @@ function initFeaturesExplorer() {
   render();
 }
 
+const AUTH_STORAGE_KEY = "ch_user_session";
+
+const authState = {
+  token: localStorage.getItem(AUTH_STORAGE_KEY) || "",
+  user: null,
+  googleClientId: "",
+  gsiInitialized: false,
+};
+
+function getWorkerBase() {
+  return (SITE_CONFIG.workerBaseUrl || "").replace(/\/+$/, "");
+}
+
+function getAuthToken() {
+  return authState.token || "";
+}
+
+function clearAuthSession() {
+  authState.token = "";
+  authState.user = null;
+  localStorage.removeItem(AUTH_STORAGE_KEY);
+}
+
+function setAuthSession(token, user) {
+  authState.token = token || "";
+  authState.user = user || null;
+  if (authState.token) {
+    localStorage.setItem(AUTH_STORAGE_KEY, authState.token);
+  } else {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+  }
+}
+
+function formatRoleLabel(user) {
+  if (!user) return "";
+  if (user.role === "owner") return "👑 Владелец";
+  if (user.role === "admin") return "🛡️ Админ";
+  if (user.beta_tester) return "🧪 Бета-тестер";
+  return "";
+}
+
+function updateAuthUI() {
+  const loginBtn = document.getElementById("nav-auth-login");
+  const userPill = document.getElementById("nav-auth-user");
+  const navAvatar = document.getElementById("nav-user-avatar");
+  const navLabel = document.getElementById("nav-user-label");
+  const navBadge = document.getElementById("nav-user-badge");
+
+  const guestView = document.getElementById("auth-guest-view");
+  const userView = document.getElementById("auth-user-view");
+  const modalTitle = document.getElementById("auth-modal-title");
+  const modalAvatar = document.getElementById("modal-user-avatar");
+  const modalName = document.getElementById("modal-user-name");
+  const modalEmail = document.getElementById("modal-user-email");
+  const modalBadges = document.getElementById("modal-user-badges");
+  const modalBetaBox = document.getElementById("modal-beta-box");
+  const modalAdminLink = document.getElementById("modal-admin-link");
+  const betaBanner = document.getElementById("account-beta-banner");
+
+  const user = authState.user;
+
+  if (user) {
+    if (loginBtn) loginBtn.hidden = true;
+    if (userPill) userPill.hidden = false;
+    if (navAvatar) {
+      navAvatar.src = user.picture || "";
+      navAvatar.hidden = !user.picture;
+    }
+    if (navLabel) navLabel.textContent = user.name || user.email || "Аккаунт";
+    if (navBadge) {
+      const badgeTxt = formatRoleLabel(user);
+      navBadge.textContent = badgeTxt;
+      navBadge.hidden = !badgeTxt;
+      navBadge.className = `role-chip ${
+        user.role === "owner" ? "owner" : user.role === "admin" ? "admin" : user.beta_tester ? "beta" : ""
+      }`;
+    }
+
+    if (guestView) guestView.hidden = true;
+    if (userView) userView.hidden = false;
+    if (modalTitle) modalTitle.textContent = "Профиль аккаунта";
+    if (modalAvatar) {
+      modalAvatar.src = user.picture || "";
+      modalAvatar.hidden = !user.picture;
+    }
+    if (modalName) modalName.textContent = user.name || user.email;
+    if (modalEmail) modalEmail.textContent = user.email || "";
+
+    if (modalBadges) {
+      const chips = [];
+      if (user.role === "owner") chips.push('<span class="role-chip owner">👑 Владелец</span>');
+      else if (user.role === "admin") chips.push('<span class="role-chip admin">🛡️ Администратор</span>');
+      else chips.push('<span class="role-chip">👤 Пользователь</span>');
+      if (user.beta_tester || user.role === "owner") {
+        chips.push('<span class="role-chip beta">🧪 Бета-тестер</span>');
+      }
+      modalBadges.innerHTML = chips.join("");
+    }
+    if (modalBetaBox) modalBetaBox.hidden = !user.can_download_beta;
+    if (modalAdminLink) modalAdminLink.hidden = !user.is_admin;
+
+    if (betaBanner) {
+      if (user.can_download_beta) {
+        betaBanner.className = "beta-account-banner ok";
+        betaBanner.innerHTML = "";
+        const span = document.createElement("span");
+        span.textContent = `🧪 Вы вошли как ${user.email} (${user.role === "owner" ? "Владелец" : "Бета-тестер"}) — можно скачивать BETA Loader и BETA Расширение без ключа!`;
+        betaBanner.appendChild(span);
+      } else {
+        betaBanner.className = "beta-account-banner muted";
+        betaBanner.innerHTML = "";
+        const span = document.createElement("span");
+        span.textContent = `Вы вошли как ${user.email}. Для скачивания BETA без ключа нужен статус Бета-тестера (или введите BETA-ключ выше). `;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "inline-link-btn";
+        btn.textContent = "Профиль";
+        btn.addEventListener("click", () => openAuthModal());
+        betaBanner.appendChild(span);
+        betaBanner.appendChild(btn);
+      }
+    }
+  } else {
+    if (loginBtn) loginBtn.hidden = false;
+    if (userPill) userPill.hidden = true;
+    if (guestView) guestView.hidden = false;
+    if (userView) userView.hidden = true;
+    if (modalTitle) modalTitle.textContent = "Вход и регистрация";
+    if (betaBanner) {
+      betaBanner.className = "beta-account-banner muted";
+      betaBanner.innerHTML = '<span>Есть статус Бета-тестера? <button class="inline-link-btn" id="btn-open-auth-inline" type="button">Войдите через Google (Gmail)</button>, чтобы скачивать BETA без ключа.</span>';
+      document.getElementById("btn-open-auth-inline")?.addEventListener("click", () => openAuthModal());
+    }
+  }
+}
+
+function showGoogleAuthHint(msg, kind = "") {
+  const hint = document.getElementById("google-auth-hint");
+  if (!hint) return;
+  if (!msg) {
+    hint.className = "loader-status";
+    hint.textContent = "";
+    return;
+  }
+  hint.textContent = msg;
+  hint.className = `loader-status show ${kind}`;
+}
+
+function openAuthModal() {
+  const modal = document.getElementById("auth-modal");
+  if (!modal) return;
+  modal.hidden = false;
+  document.body.style.overflow = "hidden";
+  if (!authState.user) {
+    ensureGoogleSignInRendered();
+  }
+}
+
+function closeAuthModal() {
+  const modal = document.getElementById("auth-modal");
+  if (!modal) return;
+  modal.hidden = true;
+  document.body.style.overflow = "";
+}
+
+async function handleGoogleCredentialResponse(response) {
+  const credential = response?.credential;
+  if (!credential) {
+    showGoogleAuthHint("Google не вернул токен входа.", "err");
+    return;
+  }
+  showGoogleAuthHint("Проверка Google-аккаунта на сервере...", "");
+  try {
+    const res = await fetch(`${getWorkerBase()}/api/auth/google`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ credential }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok || !data.token) {
+      const errMap = {
+        account_banned: "Этот аккаунт заблокирован администратором.",
+        google_auth_not_configured: "Google OAuth Client ID ещё не настроен администратором.",
+        google_email_not_verified: "Почта Gmail не подтверждена в Google.",
+        google_audience_mismatch: "Несовпадение Google Client ID.",
+      };
+      showGoogleAuthHint(errMap[data.err] || `Ошибка входа: ${data.err || res.status}`, "err");
+      return;
+    }
+    setAuthSession(data.token, data.user);
+    showGoogleAuthHint("", "");
+    updateAuthUI();
+  } catch {
+    showGoogleAuthHint("Не удалось связаться с сервером авторизации.", "err");
+  }
+}
+
+function tryRenderGsiButton() {
+  const btnContainer = document.getElementById("google-signin-btn");
+  if (!btnContainer) return false;
+  if (!authState.googleClientId) {
+    showGoogleAuthHint("Google Client ID не настроен. Администратор может указать его в Админ-панели → Аккаунты (Google).", "err");
+    return true;
+  }
+  const gsi = window.google?.accounts?.id;
+  if (!gsi) return false;
+
+  if (!authState.gsiInitialized) {
+    gsi.initialize({
+      client_id: authState.googleClientId,
+      callback: handleGoogleCredentialResponse,
+      ux_mode: "popup",
+    });
+    authState.gsiInitialized = true;
+  }
+  btnContainer.innerHTML = "";
+  gsi.renderButton(btnContainer, {
+    theme: "filled_black",
+    size: "large",
+    type: "standard",
+    shape: "pill",
+    text: "continue_with",
+    locale: "ru",
+    width: 300,
+  });
+  return true;
+}
+
+function ensureGoogleSignInRendered() {
+  if (tryRenderGsiButton()) return;
+  showGoogleAuthHint("Загрузка кнопки Google...", "");
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    if (tryRenderGsiButton()) {
+      if (authState.googleClientId) showGoogleAuthHint("", "");
+      clearInterval(timer);
+    } else if (tries >= 25) {
+      clearInterval(timer);
+      showGoogleAuthHint("Не удалось загрузить Google Sign-In (accounts.google.com/gsi/client).", "err");
+    }
+  }, 200);
+}
+
+async function initGoogleAuth() {
+  const loginBtn = document.getElementById("nav-auth-login");
+  const userPill = document.getElementById("nav-auth-user");
+  const closeBtn = document.getElementById("auth-modal-close");
+  const modal = document.getElementById("auth-modal");
+  const logoutBtn = document.getElementById("btn-auth-logout");
+
+  loginBtn?.addEventListener("click", openAuthModal);
+  userPill?.addEventListener("click", openAuthModal);
+  closeBtn?.addEventListener("click", closeAuthModal);
+  modal?.addEventListener("click", (e) => {
+    if (e.target === modal) closeAuthModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal && !modal.hidden) closeAuthModal();
+  });
+  logoutBtn?.addEventListener("click", () => {
+    clearAuthSession();
+    updateAuthUI();
+    closeAuthModal();
+  });
+
+  updateAuthUI();
+
+  const base = getWorkerBase();
+  try {
+    const cfgRes = await fetch(`${base}/api/auth/config`);
+    if (cfgRes.ok) {
+      const cfgData = await cfgRes.json();
+      authState.googleClientId = (cfgData.googleClientId || SITE_CONFIG.googleClientId || "").trim();
+    } else {
+      authState.googleClientId = (SITE_CONFIG.googleClientId || "").trim();
+    }
+  } catch {
+    authState.googleClientId = (SITE_CONFIG.googleClientId || "").trim();
+  }
+
+  if (authState.token) {
+    try {
+      const meRes = await fetch(`${base}/api/auth/me`, {
+        headers: { Authorization: `Bearer ${authState.token}` },
+      });
+      if (meRes.ok) {
+        const meData = await meRes.json();
+        if (meData.ok && meData.user) {
+          authState.user = meData.user;
+        } else {
+          clearAuthSession();
+        }
+      } else {
+        clearAuthSession();
+      }
+    } catch {
+      // keep existing token on transient network error
+    }
+    updateAuthUI();
+  }
+}
+
 function initLoaderDownload() {
   const keyInput = document.getElementById("loader-key");
   const btn = document.getElementById("btn-download-loader");
@@ -918,34 +1221,50 @@ function initLoaderDownload() {
   const btnAndroid = document.getElementById("btn-download-android");
   const statusEl = document.getElementById("loader-status");
   const buyBtn = document.getElementById("btn-buy-funpay");
+  const modalBetaLoader = document.getElementById("modal-dl-beta-loader");
+  const modalBetaExt = document.getElementById("modal-dl-beta-ext");
+  const modalBetaStatus = document.getElementById("modal-beta-status");
 
   if (buyBtn && SITE_CONFIG.funpayUrl) {
     buyBtn.href = SITE_CONFIG.funpayUrl;
   }
 
-  const base = (SITE_CONFIG.workerBaseUrl || "").replace(/\/+$/, "");
-  const allBtns = [btn, btnBetaLoader, btnBetaExt, btnAndroid].filter(Boolean);
+  const base = getWorkerBase();
+  const allBtns = [btn, btnBetaLoader, btnBetaExt, btnAndroid, modalBetaLoader, modalBetaExt].filter(Boolean);
 
-  function showStatus(msg, kind) {
-    statusEl.textContent = msg;
-    statusEl.className = `loader-status show ${kind || ""}`;
+  function showStatus(msg, kind, targetEl = statusEl) {
+    if (!targetEl) return;
+    targetEl.textContent = msg;
+    targetEl.className = `loader-status show ${kind || ""}`;
   }
 
-  async function requestDownload(endpoint, fallbackName) {
-    const key = keyInput.value.trim();
-    if (!key) {
-      showStatus("Введите ключ, который вы получили от бота FunPay или администратора.", "err");
-      keyInput.focus();
+  async function requestDownload(endpoint, fallbackName, { isBeta = false, forceAccount = false, statusTarget = statusEl } = {}) {
+    const key = forceAccount ? "" : keyInput.value.trim();
+    const canUseBetaAccount = isBeta && Boolean(authState.user?.can_download_beta && getAuthToken());
+
+    if (!key && !canUseBetaAccount) {
+      showStatus(
+        isBeta
+          ? "Введите BETA-ключ (CH-BETA-XXXX-XXXX) или войдите через Google со статусом Бета-тестера."
+          : "Введите ключ, который вы получили от бота FunPay или администратора.",
+        "err",
+        statusTarget
+      );
+      if (!forceAccount) keyInput.focus();
       return;
     }
 
     allBtns.forEach((b) => (b.disabled = true));
-    showStatus("Проверка ключа на сервере...", "");
+    showStatus(canUseBetaAccount && !key ? "Проверка статуса Бета-тестера..." : "Проверка ключа на сервере...", "", statusTarget);
 
     try {
+      const headers = { "Content-Type": "application/json" };
+      if (isBeta && !key && getAuthToken()) {
+        headers.Authorization = `Bearer ${getAuthToken()}`;
+      }
       const res = await fetch(`${base}${endpoint}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ key }),
       });
       const data = await res.json();
@@ -957,19 +1276,27 @@ function initLoaderDownload() {
             : data.err === "expired_key"
             ? "Срок действия этого ключа истёк. Обратитесь к администратору для продления."
             : data.err === "beta_access_required"
-            ? "Доступ к бета-версии открыт только по ключам с припиской BETA (CH-BETA-XXXX-XXXX)."
+            ? "Доступ к бета-версии открыт только по ключам с припиской BETA (CH-BETA-XXXX-XXXX) или для аккаунтов Бета-тестеров."
+            : data.err === "beta_access_required_account"
+            ? "У вашего аккаунта нет статуса Бета-тестера. Попросите администратора выдать его или введите BETA-ключ."
+            : data.err === "account_banned"
+            ? "Ваш аккаунт заблокирован администратором."
             : data.err === "loader_not_uploaded" ||
               data.err === "android_ext_not_uploaded" ||
               data.err === "beta_loader_not_uploaded" ||
               data.err === "beta_ext_not_uploaded"
             ? "Файл ещё загружается на сервер. Попробуйте через минуту."
             : "Неверный ключ. Убедитесь, что ввели ключ без лишних пробелов.";
-        showStatus(errText, "err");
+        showStatus(errText, "err", statusTarget);
         return;
       }
 
       const fname = data.filename || fallbackName;
-      showStatus(`Ключ подтверждён! Загрузка ${fname} началась...`, "ok");
+      showStatus(
+        data.byAccount ? `Доступ Бета-тестера подтверждён! Загрузка ${fname} началась...` : `Ключ подтверждён! Загрузка ${fname} началась...`,
+        "ok",
+        statusTarget
+      );
       const downloadUrl = `${base}${data.downloadPath}`;
       const a = document.createElement("a");
       a.href = downloadUrl;
@@ -978,7 +1305,7 @@ function initLoaderDownload() {
       a.click();
       a.remove();
     } catch {
-      showStatus("Не удалось связаться с сервером проверки ключей. Попробуйте позже.", "err");
+      showStatus("Не удалось связаться с сервером проверки ключей. Попробуйте позже.", "err", statusTarget);
     } finally {
       allBtns.forEach((b) => (b.disabled = false));
     }
@@ -988,10 +1315,32 @@ function initLoaderDownload() {
     btn.addEventListener("click", () => requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.4.2.exe"));
   }
   if (btnBetaLoader) {
-    btnBetaLoader.addEventListener("click", () => requestDownload("/api/download-beta-loader", "ChessHelperProBeta_Loader_v0.7.1-beta.1.exe"));
+    btnBetaLoader.addEventListener("click", () =>
+      requestDownload("/api/download-beta-loader", "ChessHelperProBeta_Loader.exe", { isBeta: true })
+    );
   }
   if (btnBetaExt) {
-    btnBetaExt.addEventListener("click", () => requestDownload("/api/download-beta-ext", "ChessHelperProBeta_Ext_v0.7.1-beta.1.zip"));
+    btnBetaExt.addEventListener("click", () =>
+      requestDownload("/api/download-beta-ext", "ChessHelperProBeta_Ext.zip", { isBeta: true })
+    );
+  }
+  if (modalBetaLoader) {
+    modalBetaLoader.addEventListener("click", () =>
+      requestDownload("/api/download-beta-loader", "ChessHelperProBeta_Loader.exe", {
+        isBeta: true,
+        forceAccount: true,
+        statusTarget: modalBetaStatus,
+      })
+    );
+  }
+  if (modalBetaExt) {
+    modalBetaExt.addEventListener("click", () =>
+      requestDownload("/api/download-beta-ext", "ChessHelperProBeta_Ext.zip", {
+        isBeta: true,
+        forceAccount: true,
+        statusTarget: modalBetaStatus,
+      })
+    );
   }
   if (btnAndroid) {
     btnAndroid.addEventListener("click", () => requestDownload("/api/download-android-ext", "ChessHelper_Android_Ext_v0.7.4.2.zip"));
@@ -1212,4 +1561,5 @@ initSandboxControls();
 initFeaturesExplorer();
 initGuidesAndFaq();
 initLoaderDownload();
+initGoogleAuth();
 syncWorkstations();
