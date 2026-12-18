@@ -92,8 +92,8 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  height: 70px;
+  gap: 16px;
+  min-height: 70px;
 }
 
 .brand {
@@ -103,6 +103,8 @@ a {
   font-weight: 800;
   letter-spacing: -0.02em;
   font-size: 1.05rem;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .brand-mark {
@@ -131,9 +133,14 @@ a {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 22px;
-  font-size: 0.92rem;
+  gap: 16px;
+  font-size: 0.88rem;
   color: var(--text-muted);
+  min-width: 0;
+}
+
+.nav-links a {
+  white-space: nowrap;
 }
 
 .nav-links a:hover {
@@ -143,7 +150,12 @@ a {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.nav-actions .btn {
+  white-space: nowrap;
 }
 
 /* Buttons */
@@ -1085,6 +1097,12 @@ input[type="range"] {
 }
 
 /* Responsive */
+@media (max-width: 1180px) {
+  .nav-links {
+    display: none;
+  }
+}
+
 @media (max-width: 980px) {
   .hero-grid,
   .sandbox-layout,
@@ -1095,15 +1113,21 @@ input[type="range"] {
   .features-grid {
     grid-template-columns: 1fr;
   }
-  .nav-links {
-    display: none;
-  }
   .ws-hud-footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+@media (max-width: 640px) {
+  .nav-actions a[href*="funpay.com"] {
+    display: none;
+  }
+}
+
 @media (max-width: 560px) {
+  .nav-actions a[href="#downloads"] {
+    display: none;
+  }
   .hero-metrics,
   .profiles-grid,
   .toggle-grid {

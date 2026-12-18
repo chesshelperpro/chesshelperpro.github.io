@@ -1,5 +1,5 @@
-import { FEATURES_CATALOG, PROFILES_CATALOG } from "./features_data.js";
-import { SITE_CONFIG } from "./config.js";
+import { FEATURES_CATALOG, PROFILES_CATALOG } from "./features_data.js?v=0.7.4.2-1";
+import { SITE_CONFIG } from "./config.js?v=0.7.4.2-1";
 
 const PIECE_UNICODE = {
   K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙",
@@ -1176,6 +1176,7 @@ async function initGoogleAuth() {
     closeAuthModal();
   });
 
+  authState.googleClientId = (SITE_CONFIG.googleClientId || "").trim();
   updateAuthUI();
 
   const base = getWorkerBase();
@@ -1184,11 +1185,9 @@ async function initGoogleAuth() {
     if (cfgRes.ok) {
       const cfgData = await cfgRes.json();
       authState.googleClientId = (cfgData.googleClientId || SITE_CONFIG.googleClientId || "").trim();
-    } else {
-      authState.googleClientId = (SITE_CONFIG.googleClientId || "").trim();
     }
   } catch {
-    authState.googleClientId = (SITE_CONFIG.googleClientId || "").trim();
+    // keep SITE_CONFIG.googleClientId fallback
   }
 
   if (authState.token) {
