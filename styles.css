@@ -357,6 +357,16 @@ a {
   font-size: 0.75rem;
 }
 
+.ws-topbar.hud-light {
+  color: #0f172a;
+}
+
+.ws-topbar.hud-light .ws-chip {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+}
+
 .ws-tension-bar {
   display: flex;
   flex-direction: column;

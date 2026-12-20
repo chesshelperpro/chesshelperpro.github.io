@@ -7,6 +7,7 @@
   <meta name="description" content="ChessHelper Pro (Чессхелпер Про) 0.7.5.2 bugfix — шахматный помощник для Chess.com, Lichess и StepChess.ru на Windows 7/8/8.1/10/11, Chrome, Edge, Firefox и Android. Исправлен сброс при резком выходе из партии на StepChess.ru." />
   <meta name="keywords" content="ChessHelper Pro, Чессхелпер Про, чесс хелпер про, шахматный оверлей, шахматный подсказчик, Stockfish 16, Maia Chess, Lc0, Rodent IV, Patricia, Chess.com подсказчик, Lichess оверлей, Anti-OBS chess overlay, шахматный бот, автоход шахматы, купить ChessHelper Pro FunPay" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#07090f" />
   <link rel="canonical" href="https://chesshelperpro.github.io/" />
   <link rel="alternate" hreflang="ru" href="https://chesshelperpro.github.io/" />
@@ -95,7 +96,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=0.7.5-2" />
+  <link rel="stylesheet" href="./styles.css?v=0.7.5-3" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -128,7 +129,7 @@
           <span>Войти</span>
         </button>
         <button class="auth-user-pill" id="nav-auth-user" type="button" hidden>
-          <img class="auth-avatar" id="nav-user-avatar" src="" alt="" />
+          <img class="auth-avatar" id="nav-user-avatar" alt="" referrerpolicy="no-referrer" hidden />
           <span id="nav-user-label">Аккаунт</span>
           <span class="role-chip" id="nav-user-badge" hidden></span>
         </button>
@@ -282,14 +283,17 @@
             <div class="control-group">
               <div class="control-label"><span>Стиль оформления</span></div>
               <div class="pill-row" id="theme-pills">
-                <button class="pill active" data-theme="cyberpunk">Cyberpunk</button>
-                <button class="pill" data-theme="material3">Material You</button>
-                <button class="pill" data-theme="fluent">Fluent Design</button>
-                <button class="pill" data-theme="liquidglass">Liquid Glass</button>
-                <button class="pill" data-theme="linear">Linear Style</button>
-                <button class="pill" data-theme="neumorphism">Neumorphism</button>
-                <button class="pill" data-theme="dracula">Dracula</button>
-                <button class="pill" data-theme="gold">Royal Gold</button>
+                <button class="pill active" data-theme="cyberpunk" type="button">Cyberpunk</button>
+                <button class="pill" data-theme="material3" type="button">Material You</button>
+                <button class="pill" data-theme="fluent" type="button">Fluent Design</button>
+                <button class="pill" data-theme="liquidglass" type="button">Liquid Glass</button>
+                <button class="pill" data-theme="linear" type="button">Linear Style</button>
+                <button class="pill" data-theme="neumorphism" type="button">Neumorphism</button>
+                <button class="pill" data-theme="dracula" type="button">Dracula</button>
+                <button class="pill" data-theme="emerald" type="button">Emerald</button>
+                <button class="pill" data-theme="ice" type="button">Arctic Ice</button>
+                <button class="pill" data-theme="stealth" type="button">Stealth</button>
+                <button class="pill" data-theme="gold" type="button">Royal Gold</button>
               </div>
             </div>
 
@@ -525,7 +529,7 @@
             <div class="form-row">
               <div class="field">
                 <label for="loader-key">Лицензионный ключ (FunPay)</label>
-                <input id="loader-key" type="text" placeholder="CH-KEY-XXXX-XXXX" autocomplete="off" />
+                <input id="loader-key" type="text" placeholder="CH-KEY-XXXX-XXXX" autocomplete="off" spellcheck="false" />
               </div>
             </div>
 
@@ -616,7 +620,7 @@
 
     <div class="guide-lightbox" id="guide-lightbox" hidden>
       <button class="guide-lightbox-close" id="guide-lightbox-close" type="button" aria-label="Закрыть">✕</button>
-      <img id="guide-lightbox-img" src="" alt="" />
+      <img id="guide-lightbox-img" alt="" />
       <div class="guide-lightbox-caption" id="guide-lightbox-caption"></div>
     </div>
 
@@ -644,7 +648,7 @@
 
         <div id="auth-user-view" hidden>
           <div class="auth-profile-box">
-            <img class="auth-avatar lg" id="modal-user-avatar" src="" alt="" />
+            <img class="auth-avatar lg" id="modal-user-avatar" alt="" referrerpolicy="no-referrer" hidden />
             <div style="min-width:0; flex:1;">
               <div id="modal-user-name" style="font-weight:700; font-size:1.05rem;"></div>
               <div id="modal-user-email" class="mono" style="font-size:0.8rem; color:var(--text-muted); word-break:break-all;"></div>
@@ -692,6 +696,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=0.7.5-2"></script>
+  <script type="module" src="./app.js?v=0.7.5-3"></script>
 </body>
 </html>

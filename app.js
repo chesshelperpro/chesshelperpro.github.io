@@ -1,5 +1,61 @@
-import { FEATURES_CATALOG, PROFILES_CATALOG } from "./features_data.js?v=0.7.4.2-1";
-import { SITE_CONFIG } from "./config.js?v=0.7.4.2-1";
+import { FEATURES_CATALOG, PROFILES_CATALOG } from "./features_data.js?v=0.7.5-3";
+import { SITE_CONFIG } from "./config.js?v=0.7.5-3";
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeHttpsUrl(raw) {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  try {
+    const u = new URL(trimmed);
+    return u.protocol === "https:" ? u.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+function safeImageUrl(raw) {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("./")) return trimmed;
+  return safeHttpsUrl(trimmed);
+}
+
+async function safeReadJson(res) {
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+function setSafeAvatar(imgEl, url) {
+  if (!imgEl) return;
+  const safe = safeHttpsUrl(url);
+  if (safe) {
+    imgEl.src = safe;
+    imgEl.hidden = false;
+  } else {
+    imgEl.removeAttribute("src");
+    imgEl.hidden = true;
+  }
+}
+
+function syncBodyScrollLock() {
+  const authModal = document.getElementById("auth-modal");
+  const lightbox = document.getElementById("guide-lightbox");
+  const anyOpen = (authModal && !authModal.hidden) || (lightbox && !lightbox.hidden);
+  document.body.style.overflow = anyOpen ? "hidden" : "";
+}
 
 const PIECE_UNICODE = {
   K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙",
@@ -408,6 +464,7 @@ const HUD_THEMES = {
     name: "NEUMORPHISM",
     bg: "rgba(224, 229, 236, 0.96)",
     border: "rgba(79, 70, 229, 0.52)",
+    light: true,
     a1: "#4f46e5",
     a2: "#0ea5e9",
     a3: "#16a34a",
@@ -677,11 +734,13 @@ function syncWorkstations() {
   if (heroHud) {
     heroHud.style.background = themeCfg.bg;
     heroHud.style.borderColor = themeCfg.border;
+    heroHud.classList.toggle("hud-light", Boolean(themeCfg.light));
   }
   const demoHud = document.getElementById("demo-hud-bar");
   if (demoHud) {
     demoHud.style.background = themeCfg.bg;
     demoHud.style.borderColor = themeCfg.border;
+    demoHud.classList.toggle("hud-light", Boolean(themeCfg.light));
   }
 
   document.getElementById("hero-engine-lbl").textContent = engineLabel;
@@ -690,8 +749,8 @@ function syncWorkstations() {
   document.getElementById("hero-risk-chip").style.color = riskColor;
   document.getElementById("hero-eval-fill").style.height = `${evalPct}%`;
   document.getElementById("hero-eval-lbl").textContent = pos.evalText;
-  document.getElementById("hero-best-move").textContent = pos.arrows[0].san;
-  document.getElementById("hero-alt-move").textContent = pos.arrows[1].san;
+  document.getElementById("hero-best-move").textContent = pos.arrows[0]?.san || "—";
+  document.getElementById("hero-alt-move").textContent = pos.arrows[1]?.san || "—";
   document.getElementById("hero-phase").textContent = pos.phase;
 
   document.getElementById("demo-engine-lbl").textContent = engineLabel;
@@ -700,8 +759,8 @@ function syncWorkstations() {
   document.getElementById("demo-risk-chip").style.color = riskColor;
   document.getElementById("demo-eval-fill").style.height = `${evalPct}%`;
   document.getElementById("demo-eval-lbl").textContent = pos.evalText;
-  document.getElementById("demo-best-move").textContent = pos.arrows[0].san;
-  document.getElementById("demo-alt-move").textContent = pos.arrows[1].san;
+  document.getElementById("demo-best-move").textContent = pos.arrows[0]?.san || "—";
+  document.getElementById("demo-alt-move").textContent = pos.arrows[1]?.san || "—";
   document.getElementById("demo-tactic").textContent = pos.tactic;
   const riskLabelEl = document.getElementById("demo-risk-label");
   riskLabelEl.textContent = `${riskWord} (${risk}%)`;
@@ -735,8 +794,13 @@ function syncWorkstations() {
 
 function initSandboxControls() {
   const posRow = document.getElementById("position-pills");
+  const profGrid = document.getElementById("profiles-grid");
+  const clearActiveProfile = () => {
+    state.activeProfile = "";
+    profGrid.querySelectorAll(".profile-card").forEach((el) => el.classList.remove("active"));
+  };
   posRow.innerHTML = POSITIONS.map(
-    (p) => `<button class="pill ${p.id === state.posId ? "active" : ""}" data-pos="${p.id}" type="button">${p.label}</button>`
+    (p) => `<button class="pill ${p.id === state.posId ? "active" : ""}" data-pos="${escapeHtml(p.id)}" type="button">${escapeHtml(p.label)}</button>`
   ).join("");
 
   posRow.addEventListener("click", (e) => {
@@ -752,6 +816,7 @@ function initSandboxControls() {
     const btn = e.target.closest("[data-mode]");
     if (!btn) return;
     state.mode = btn.dataset.mode;
+    clearActiveProfile();
     modeRow.querySelectorAll(".pill").forEach((el) => el.classList.toggle("active", el === btn));
     syncWorkstations();
   });
@@ -770,12 +835,14 @@ function initSandboxControls() {
   const accSlider = document.getElementById("acc-slider");
   accSlider.addEventListener("input", () => {
     state.accuracy = Number(accSlider.value);
+    clearActiveProfile();
     syncWorkstations();
   });
 
   const arrowsSlider = document.getElementById("arrows-slider");
   arrowsSlider.addEventListener("input", () => {
     state.arrows = Number(arrowsSlider.value);
+    clearActiveProfile();
     syncWorkstations();
   });
 
@@ -784,6 +851,7 @@ function initSandboxControls() {
     const btn = e.target.closest("[data-theme]");
     if (!btn) return;
     state.theme = btn.dataset.theme;
+    clearActiveProfile();
     themeRow.querySelectorAll(".pill").forEach((el) => el.classList.toggle("active", el === btn));
     syncWorkstations();
   });
@@ -793,6 +861,7 @@ function initSandboxControls() {
     btn.classList.toggle("on", Boolean(state[key]));
     btn.addEventListener("click", () => {
       state[key] = !state[key];
+      if (key === "stealthDot") clearActiveProfile();
       btn.classList.toggle("on", Boolean(state[key]));
       syncWorkstations();
     });
@@ -802,12 +871,11 @@ function initSandboxControls() {
   bindToggle("tog-threat", "showThreat");
   bindToggle("tog-coords", "showCoords");
 
-  const profGrid = document.getElementById("profiles-grid");
   profGrid.innerHTML = PROFILES_CATALOG.map(
     (pr) => `
-      <button class="profile-card ${pr.id === state.activeProfile ? "active" : ""}" data-profile="${pr.id}" type="button">
-        <strong>${pr.name}</strong>
-        <small>${pr.desc}</small>
+      <button class="profile-card ${pr.id === state.activeProfile ? "active" : ""}" data-profile="${escapeHtml(pr.id)}" type="button">
+        <strong>${escapeHtml(pr.name)}</strong>
+        <small>${escapeHtml(pr.desc)}</small>
       </button>
     `
   ).join("");
@@ -852,7 +920,7 @@ function initFeaturesExplorer() {
   catRow.innerHTML = cats
     .map((c) => {
       const count = c === "all" ? FEATURES_CATALOG.length : catCounts[c];
-      return `<button class="pill ${c === "all" ? "active" : ""}" data-cat="${c}" type="button">${catNames[c]} (${count})</button>`;
+      return `<button class="pill ${c === "all" ? "active" : ""}" data-cat="${escapeHtml(c)}" type="button">${escapeHtml(catNames[c])} (${count})</button>`;
     })
     .join("");
 
@@ -880,13 +948,13 @@ function initFeaturesExplorer() {
         <article class="f-item">
           <div class="f-head">
             <span class="f-num">#${String(f.num).padStart(3, "0")}</span>
-            <span class="f-cat">${f.catTitle}</span>
+            <span class="f-cat">${escapeHtml(f.catTitle)}</span>
           </div>
-          <div class="f-title">${f.title}</div>
-          <div class="f-desc">${f.desc}</div>
+          <div class="f-title">${escapeHtml(f.title)}</div>
+          <div class="f-desc">${escapeHtml(f.desc)}</div>
           <div class="f-meta">
             <span>Модуль #${String(f.num).padStart(3, "0")}</span>
-            ${f.hotkey ? `<span class="hotkey-badge">${f.hotkey}</span>` : ""}
+            ${f.hotkey ? `<span class="hotkey-badge">${escapeHtml(f.hotkey)}</span>` : ""}
           </div>
         </article>
       `
@@ -917,6 +985,7 @@ const authState = {
   user: null,
   googleClientId: "",
   gsiInitialized: false,
+  gsiPollTimer: null,
 };
 
 function getWorkerBase() {
@@ -974,10 +1043,7 @@ function updateAuthUI() {
   if (user) {
     if (loginBtn) loginBtn.hidden = true;
     if (userPill) userPill.hidden = false;
-    if (navAvatar) {
-      navAvatar.src = user.picture || "";
-      navAvatar.hidden = !user.picture;
-    }
+    setSafeAvatar(navAvatar, user.picture);
     if (navLabel) navLabel.textContent = user.name || user.email || "Аккаунт";
     if (navBadge) {
       const badgeTxt = formatRoleLabel(user);
@@ -991,10 +1057,7 @@ function updateAuthUI() {
     if (guestView) guestView.hidden = true;
     if (userView) userView.hidden = false;
     if (modalTitle) modalTitle.textContent = "Профиль аккаунта";
-    if (modalAvatar) {
-      modalAvatar.src = user.picture || "";
-      modalAvatar.hidden = !user.picture;
-    }
+    setSafeAvatar(modalAvatar, user.picture);
     if (modalName) modalName.textContent = user.name || user.email;
     if (modalEmail) modalEmail.textContent = user.email || "";
 
@@ -1062,7 +1125,7 @@ function openAuthModal() {
   const modal = document.getElementById("auth-modal");
   if (!modal) return;
   modal.hidden = false;
-  document.body.style.overflow = "hidden";
+  syncBodyScrollLock();
   if (!authState.user) {
     ensureGoogleSignInRendered();
   }
@@ -1072,7 +1135,7 @@ function closeAuthModal() {
   const modal = document.getElementById("auth-modal");
   if (!modal) return;
   modal.hidden = true;
-  document.body.style.overflow = "";
+  syncBodyScrollLock();
 }
 
 async function handleGoogleCredentialResponse(response) {
@@ -1088,15 +1151,18 @@ async function handleGoogleCredentialResponse(response) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ credential }),
     });
-    const data = await res.json();
-    if (!res.ok || !data.ok || !data.token) {
+    const data = await safeReadJson(res);
+    if (!res.ok || !data?.ok || !data.token) {
       const errMap = {
         account_banned: "Этот аккаунт заблокирован администратором.",
         google_auth_not_configured: "Google OAuth Client ID ещё не настроен администратором.",
         google_email_not_verified: "Почта Gmail не подтверждена в Google.",
         google_audience_mismatch: "Несовпадение Google Client ID.",
+        google_token_expired: "Срок действия токена Google истёк. Попробуйте войти снова.",
+        google_certs_unavailable: "Серверы Google временно недоступны. Попробуйте позже.",
+        signing_secret_not_configured: "Сервер авторизации не полностью настроен администратором.",
       };
-      showGoogleAuthHint(errMap[data.err] || `Ошибка входа: ${data.err || res.status}`, "err");
+      showGoogleAuthHint(errMap[data?.err] || `Ошибка входа: ${data?.err || res.status}`, "err");
       return;
     }
     setAuthSession(data.token, data.user);
@@ -1139,16 +1205,22 @@ function tryRenderGsiButton() {
 }
 
 function ensureGoogleSignInRendered() {
+  if (authState.gsiPollTimer) {
+    clearInterval(authState.gsiPollTimer);
+    authState.gsiPollTimer = null;
+  }
   if (tryRenderGsiButton()) return;
   showGoogleAuthHint("Загрузка кнопки Google...", "");
   let tries = 0;
-  const timer = setInterval(() => {
+  authState.gsiPollTimer = setInterval(() => {
     tries++;
     if (tryRenderGsiButton()) {
       if (authState.googleClientId) showGoogleAuthHint("", "");
-      clearInterval(timer);
+      clearInterval(authState.gsiPollTimer);
+      authState.gsiPollTimer = null;
     } else if (tries >= 25) {
-      clearInterval(timer);
+      clearInterval(authState.gsiPollTimer);
+      authState.gsiPollTimer = null;
       showGoogleAuthHint("Не удалось загрузить Google Sign-In (accounts.google.com/gsi/client).", "err");
     }
   }, 200);
@@ -1170,7 +1242,16 @@ async function initGoogleAuth() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && modal && !modal.hidden) closeAuthModal();
   });
-  logoutBtn?.addEventListener("click", () => {
+  logoutBtn?.addEventListener("click", async () => {
+    const tok = getAuthToken();
+    if (tok) {
+      try {
+        await fetch(`${getWorkerBase()}/api/auth/logout`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${tok}` },
+        });
+      } catch {}
+    }
     clearAuthSession();
     updateAuthUI();
     closeAuthModal();
@@ -1183,8 +1264,8 @@ async function initGoogleAuth() {
   try {
     const cfgRes = await fetch(`${base}/api/auth/config`);
     if (cfgRes.ok) {
-      const cfgData = await cfgRes.json();
-      authState.googleClientId = (cfgData.googleClientId || SITE_CONFIG.googleClientId || "").trim();
+      const cfgData = await safeReadJson(cfgRes);
+      authState.googleClientId = (cfgData?.googleClientId || SITE_CONFIG.googleClientId || "").trim();
     }
   } catch {
     // keep SITE_CONFIG.googleClientId fallback
@@ -1196,13 +1277,11 @@ async function initGoogleAuth() {
         headers: { Authorization: `Bearer ${authState.token}` },
       });
       if (meRes.ok) {
-        const meData = await meRes.json();
-        if (meData.ok && meData.user) {
+        const meData = await safeReadJson(meRes);
+        if (meData?.ok && meData.user) {
           authState.user = meData.user;
-        } else {
-          clearAuthSession();
         }
-      } else {
+      } else if (meRes.status === 401 || meRes.status === 403) {
         clearAuthSession();
       }
     } catch {
@@ -1223,9 +1302,11 @@ function initLoaderDownload() {
   const modalBetaLoader = document.getElementById("modal-dl-beta-loader");
   const modalBetaExt = document.getElementById("modal-dl-beta-ext");
   const modalBetaStatus = document.getElementById("modal-beta-status");
+  if (!keyInput) return;
 
-  if (buyBtn && SITE_CONFIG.funpayUrl) {
-    buyBtn.href = SITE_CONFIG.funpayUrl;
+  const safeFunpayUrl = safeHttpsUrl(SITE_CONFIG.funpayUrl);
+  if (buyBtn && safeFunpayUrl) {
+    buyBtn.href = safeFunpayUrl;
   }
 
   const base = getWorkerBase();
@@ -1266,24 +1347,29 @@ function initLoaderDownload() {
         headers,
         body: JSON.stringify({ key }),
       });
-      const data = await res.json();
+      const data = await safeReadJson(res);
 
-      if (!res.ok || !data.ok || !data.downloadPath) {
+      if (!res.ok || !data?.ok || !data.downloadPath || !String(data.downloadPath).startsWith("/api/")) {
+        const errCode = data?.err;
         const errText =
-          data.err === "revoked_key"
+          errCode === "revoked_key"
             ? "Этот ключ отозван администратором."
-            : data.err === "expired_key"
+            : errCode === "expired_key"
             ? "Срок действия этого ключа истёк. Обратитесь к администратору для продления."
-            : data.err === "beta_access_required"
+            : errCode === "beta_access_required"
             ? "Доступ к бета-версии открыт только по ключам с припиской BETA (CH-BETA-XXXX-XXXX) или для аккаунтов Бета-тестеров."
-            : data.err === "beta_access_required_account"
+            : errCode === "beta_access_required_account"
             ? "У вашего аккаунта нет статуса Бета-тестера. Попросите администратора выдать его или введите BETA-ключ."
-            : data.err === "account_banned"
+            : errCode === "account_banned"
             ? "Ваш аккаунт заблокирован администратором."
-            : data.err === "loader_not_uploaded" ||
-              data.err === "android_ext_not_uploaded" ||
-              data.err === "beta_loader_not_uploaded" ||
-              data.err === "beta_ext_not_uploaded"
+            : errCode === "download_link_expired"
+            ? "Срок действия ссылки на скачивание истёк. Повторите запрос."
+            : errCode === "signing_secret_not_configured"
+            ? "Сервер загрузки не полностью настроен. Обратитесь к администратору."
+            : errCode === "loader_not_uploaded" ||
+              errCode === "android_ext_not_uploaded" ||
+              errCode === "beta_loader_not_uploaded" ||
+              errCode === "beta_ext_not_uploaded"
             ? "Файл ещё загружается на сервер. Попробуйте через минуту."
             : "Неверный ключ. Убедитесь, что ввели ключ без лишних пробелов.";
         showStatus(errText, "err", statusTarget);
@@ -1300,6 +1386,7 @@ function initLoaderDownload() {
       const a = document.createElement("a");
       a.href = downloadUrl;
       a.download = fname;
+      a.rel = "noreferrer noopener";
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1311,7 +1398,7 @@ function initLoaderDownload() {
   }
 
   if (btn) {
-    btn.addEventListener("click", () => requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.4.2.exe"));
+    btn.addEventListener("click", () => requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.5.2.exe"));
   }
   if (btnBetaLoader) {
     btnBetaLoader.addEventListener("click", () =>
@@ -1342,10 +1429,10 @@ function initLoaderDownload() {
     );
   }
   if (btnAndroid) {
-    btnAndroid.addEventListener("click", () => requestDownload("/api/download-android-ext", "ChessHelper_Android_Ext_v0.7.4.2.zip"));
+    btnAndroid.addEventListener("click", () => requestDownload("/api/download-android-ext", "ChessHelper_Android_Ext_v0.7.5.2.zip"));
   }
   keyInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && btn) requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.4.2.exe");
+    if (e.key === "Enter" && btn) requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.5.2.exe");
   });
 }
 
@@ -1472,17 +1559,20 @@ function initGuidesAndFaq() {
 
   function openLightbox(src, caption) {
     if (!lb || !lbImg) return;
-    lbImg.src = src;
+    const safeSrc = safeImageUrl(src);
+    if (!safeSrc) return;
+    lbImg.src = safeSrc;
     lbImg.alt = caption || "";
     if (lbCap) lbCap.textContent = caption || "";
     lb.hidden = false;
-    document.body.style.overflow = "hidden";
+    syncBodyScrollLock();
   }
 
   function closeLightbox() {
     if (!lb) return;
     lb.hidden = true;
-    document.body.style.overflow = "";
+    if (lbImg) lbImg.removeAttribute("src");
+    syncBodyScrollLock();
   }
 
   if (lbClose) lbClose.addEventListener("click", closeLightbox);
@@ -1498,7 +1588,7 @@ function initGuidesAndFaq() {
   function renderTabs() {
     tabsEl.innerHTML = GUIDE_CATEGORIES.map((c) => {
       const cls = c.id === activeCat ? "pill active" : "pill";
-      return `<button type="button" class="${cls}" data-guide-cat="${c.id}">${c.label}</button>`;
+      return `<button type="button" class="${cls}" data-guide-cat="${escapeHtml(c.id)}">${escapeHtml(c.label)}</button>`;
     }).join("");
     tabsEl.querySelectorAll("[data-guide-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1521,23 +1611,23 @@ function initGuidesAndFaq() {
     if (countEl) countEl.textContent = String(items.length);
 
     if (items.length === 0) {
-      listEl.innerHTML = `<div class="guide-empty">По запросу «${q.replace(/</g, "&lt;")}» ничего не найдено. Попробуйте слова: <strong>оверлей</strong>, <strong>паника</strong>, <strong>мост</strong>, <strong>автоход</strong>, <strong>OBS</strong>.</div>`;
+      listEl.innerHTML = `<div class="guide-empty">По запросу «${escapeHtml(q)}» ничего не найдено. Попробуйте слова: <strong>оверлей</strong>, <strong>паника</strong>, <strong>мост</strong>, <strong>автоход</strong>, <strong>OBS</strong>.</div>`;
       return;
     }
 
     listEl.innerHTML = items.map((item) => `
       <article class="guide-card${item.featured ? " guide-featured" : ""}">
         <div class="guide-card-head">
-          <span class="guide-badge${item.hot ? " hot" : ""}">${item.badge}</span>
+          <span class="guide-badge${item.hot ? " hot" : ""}">${escapeHtml(item.badge)}</span>
         </div>
-        <h3>${item.title}</h3>
-        <p class="guide-summary">${item.summary}</p>
+        <h3>${escapeHtml(item.title)}</h3>
+        <p class="guide-summary">${escapeHtml(item.summary)}</p>
         <div class="guide-body-split">
           <ol class="guide-steps">
             ${item.steps.map((s) => `<li>${s}</li>`).join("")}
           </ol>
-          <div class="guide-shot-wrap" data-zoom-src="${item.image}" data-zoom-cap="${item.imageCaption.replace(/"/g, "&quot;")}">
-            <img class="guide-shot" src="${item.image}" alt="${item.title.replace(/"/g, "&quot;")}" loading="lazy" />
+          <div class="guide-shot-wrap" role="button" tabindex="0" data-zoom-src="${escapeHtml(item.image)}" data-zoom-cap="${escapeHtml(item.imageCaption)}">
+            <img class="guide-shot" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" />
             <span class="guide-shot-hint">🔍 Увеличить скриншот</span>
           </div>
         </div>
@@ -1546,6 +1636,12 @@ function initGuidesAndFaq() {
 
     listEl.querySelectorAll(".guide-shot-wrap").forEach((wrap) => {
       wrap.addEventListener("click", () => openLightbox(wrap.dataset.zoomSrc, wrap.dataset.zoomCap));
+      wrap.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openLightbox(wrap.dataset.zoomSrc, wrap.dataset.zoomCap);
+        }
+      });
     });
   }
 
