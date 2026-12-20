@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChessHelper Pro (Чессхелпер Про) — Шахматный ИИ-оверлей для Chess.com, Lichess и StepChess</title>
-  <meta name="description" content="ChessHelper Pro (Чессхелпер Про) 0.7.5.2 bugfix — шахматный помощник для Chess.com, Lichess и StepChess.ru на Windows 7/8/8.1/10/11, Chrome, Edge, Firefox и Android. Исправлен сброс при резком выходе из партии на StepChess.ru." />
+  <meta name="description" content="ChessHelper Pro (Чессхелпер Про) 0.7.6 — шахматный помощник для Chess.com, Lichess и StepChess.ru на Windows 7/8/8.1/10/11, Chrome, Edge, Firefox и Android. Починена Автопартия, премувы 0–100%, радар мата M1–M8, 90+ гамбитов, стрелки Chess.com со значками оценки, 3 стрелки BMW, WDL, RU/EN и 4 быстрых пресета." />
   <meta name="keywords" content="ChessHelper Pro, Чессхелпер Про, чесс хелпер про, шахматный оверлей, шахматный подсказчик, Stockfish 16, Maia Chess, Lc0, Rodent IV, Patricia, Chess.com подсказчик, Lichess оверлей, Anti-OBS chess overlay, шахматный бот, автоход шахматы, купить ChessHelper Pro FunPay" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -36,8 +36,8 @@
       {
         "@type": "SoftwareApplication",
         "name": "ChessHelper Pro",
-        "alternateName": ["Чессхелпер Про", "ChessHelper Pro 0.7.5.2"],
-        "softwareVersion": "0.7.5.2",
+        "alternateName": ["Чессхелпер Про", "ChessHelper Pro 0.7.6"],
+        "softwareVersion": "0.7.6",
         "operatingSystem": "Windows 7, Windows 8, Windows 8.1, Windows 10, Windows 11, Android",
         "applicationCategory": "UtilitiesApplication",
         "inLanguage": "ru",
@@ -96,7 +96,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=0.7.5-3" />
+  <link rel="stylesheet" href="./styles.css?v=0.7.6-1" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -107,17 +107,17 @@
       <a class="brand" href="./">
         <span class="brand-mark">♞</span>
         <span>ChessHelper Pro</span>
-        <span class="brand-badge">0.7.5.2</span>
+        <span class="brand-badge">0.7.6</span>
       </a>
 
       <nav class="nav-links">
-        <a href="#demo">Песочница HUD</a>
+        <a href="#demo">Песочница</a>
         <a href="#platforms">Платформы</a>
-        <a href="#whats-new">Новые функции</a>
+        <a href="#whats-new">Обновления</a>
         <a href="#features">123 функции</a>
-        <a href="#demo-version">Демо версия</a>
+        <a href="#demo-version">Демо</a>
         <a href="#downloads">Скачать</a>
-        <a href="#guides">Инструкции и FAQ</a>
+        <a href="#guides">FAQ</a>
         <a href="https://t.me/+7M68UG9wMeM3YjFi" target="_blank" rel="noopener noreferrer">Telegram</a>
       </nav>
 
@@ -159,7 +159,7 @@
           <div class="hero-cta">
             <a class="btn btn-primary btn-lg" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer">Купить ключ на FunPay</a>
             <a class="btn btn-secondary btn-lg" href="#demo-version">Демо версия (Бесплатно)</a>
-            <a class="btn btn-secondary btn-lg" href="#downloads">Скачать · 0.7.5.2</a>
+            <a class="btn btn-secondary btn-lg" href="#downloads">Скачать · 0.7.6</a>
             <a class="btn btn-secondary btn-lg" href="#demo">Попробовать на сайте</a>
           </div>
 
@@ -435,45 +435,57 @@
     <section class="section" id="whats-new">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">Обновление 0.7.5.2 bugfix</div>
-          <h2 class="section-title">Исправление StepChess.ru при резком выходе из партии</h2>
+          <div class="section-kicker">Обновление 0.7.6</div>
+          <h2 class="section-title">Большой релиз: стрелки Chess.com, премувы, Автопартия и пресеты из BETA</h2>
           <p class="section-desc">
-            Хотфикс 0.7.5.2 устраняет сбои на StepChess.ru при резком выходе из партии, смене стола или перезагрузке страницы — и сохраняет всю поддержку Windows 7 / 8 / 8.1 из патча 0.7.5.1.
+            В версии 0.7.6 полностью перерисованы стрелки и добавлены значки оценки ходов, починена и разблокирована Автопартия на всех трёх сайтах, появились премувы 0–100%, радар мата M1–M8, база 90+ гамбитов, режим 3 стрелок BMW, полоса WDL, переключатель RU/EN и 4 быстрых пресета из BETA LAB.
           </p>
         </div>
 
         <div class="updates-grid">
           <article class="feature-card update-card update-card-accent">
-            <div class="update-tag update-tag-accent">0.7.5.2 bugfix · StepChess.ru + стабильность</div>
-            <h3>Что исправлено в 0.7.5.2</h3>
-            <p>Теперь при резком выходе в лобби, переключении партии или обновлении страницы на StepChess.ru оверлей и движок сбрасываются мгновенно и без «залипания».</p>
+            <div class="update-tag update-tag-accent">0.7.6 · Новые стрелки и значки оценки</div>
+            <h3>Единый полигон, стиль Chess.com и 6 иконок</h3>
+            <p>Стрелки больше не имеют шва на стыке стержня и наконечника — каждый ход рисуется одним чистым полигоном, включая Г-образные стрелки коня под 90°.</p>
             <ul class="check-list">
-              <li><strong>Мгновенный сброс при выходе из партии</strong> — расширение отслеживает исчезновение доски, смену URL (SPA-навигацию), закрытие вкладки и резкий скачок позиции, сразу отправляя сигнал сброса в программу</li>
-              <li><strong>Отмена автохода и старых стрелок</strong> — при выходе или сбросе матча <code>ChessHelperPro.exe</code> сразу отменяет запланированный автоход, прерывает старый расчёт Stockfish и очищает стрелки оверлея</li>
-              <li><strong>Точное определение очереди хода на StepChess.ru</strong> — позиция пересчитывается сразу при смене индикатора хода, даже если расстановка фигур ещё не изменилась</li>
-              <li><strong>Всё из 0.7.5.1 сохранено</strong> — полная поддержка Windows 7 SP1, 8, 8.1, проверка зависимостей и MV2-расширения в <code>legacy_win7_extensions/</code></li>
+              <li><strong>Новый стиль «Chess.com» по умолчанию</strong> — плоская полупрозрачная оранжевая стрелка без лишних колец; улучшены и сбалансированы <em>Неон</em>, <em>Классика</em>, <em>Дуга</em> и <em>Минимал</em></li>
+              <li><strong>6 векторных значков оценки ходов</strong> — <code>!!</code> (Блестящий), <code>!</code> (Отличный), <code>★</code> (Лучший), <code>?</code> (Неточность), <code>×</code> (Упущение) и <code>??</code> (Зевок) на всех линиях-кандидатах и последнем ходе</li>
+              <li><strong>Режим 3 стрелок BMW</strong> — одновременно показывает Лучший (зелёная), Средний (жёлтая) и Худший (красная пунктирная) ходы</li>
+              <li><strong>Полоса шансов WDL и язык RU / EN</strong> — компактная полоса победы/ничьи/поражения внизу оверлея и мгновенное переключение интерфейса на русский или английский</li>
+            </ul>
+          </article>
+
+          <article class="feature-card update-card update-card-accent">
+            <div class="update-tag update-tag-accent">0.7.6 · Автопартия, премувы и радар мата</div>
+            <h3>Починка Автопартии и гибкая настройка игры</h3>
+            <p>Временная блокировка снята — Автопартия полностью восстановлена и защищена от двойных кликов и ложных срабатываний.</p>
+            <ul class="check-list">
+              <li><strong>Автопартия на Chess.com, Lichess и StepChess.ru</strong> — исправлена отмена собственного реванша на Lichess, убраны двойные клики, исключены неигровые разделы (анализ, задачи, курсы) и исправлен счётчик авто-сдачи</li>
+              <li><strong>Вероятность премувов (0–100%)</strong> — слайдер и пресеты <code>0% / 15% / 35% / 60% / 100%</code> во вкладке «Автоход и Партия» с безопасной паузой при защите от премувов</li>
+              <li><strong>Радар форсированного мата (Выкл / M1–M8)</strong> — настраиваемый порог тревоги с бейджами <code>! МАТ В N</code> и <code>+МАТ В N</code> в оверлее</li>
+              <li><strong>90+ гамбитов и плашка на доске</strong> — расширенная база дебютов, гамбитов и ловушек с отключаемой полупрозрачной плашкой в углу доски</li>
             </ul>
           </article>
 
           <article class="feature-card update-card">
-            <div class="update-tag">0.6.8 Alfa · Естественная игра</div>
-            <h3>Плавный слив и живые ходы</h3>
-            <p>В режиме планового проигрыша ошибки теперь появляются постепенно по ходу партии — без резких и подозрительных зевков с первых ходов.</p>
+            <div class="update-tag">0.7.6 · Из BETA LAB в основной релиз</div>
+            <h3>4 быстрых пресета в 1 клик и 35 PRO-функций</h3>
+            <p>Ключевые оптимизации производительности и антибана перенесены из бета-ветки прямо в основную сборку <code>ChessHelperPro.exe</code>.</p>
             <ul class="check-list">
-              <li>Разнообразие среди близких по силе ходов, чтобы стиль игры выглядел по-человечески</li>
-              <li>Естественные паузы в сложных позициях — программа не отвечает мгновенно там, где человек задумался бы</li>
-              <li>Значки качества ходов теперь можно свободно включать и выключать в настройках</li>
+              <li><strong>4 кнопки пресетов во вкладке «Система и Логи»</strong> — <em>⚡ Слабый ноутбук</em>, <em>🚀 Ultrabullet Турбо</em>, <em>🛡 Макс. Антибан PRO</em> и <em>✨ Включить лучшее</em></li>
+              <li><strong>Эко-режим и быстрый старт</strong> — кнопка «⚡ Слабый ноутбук» прямо на Главной (1 поток / 16 МБ Hash, отключение фоновых анимаций) и фоновый прогрев Stockfish при запуске</li>
+              <li><strong>35 встроенных PRO-опций</strong> — микротремор и перелёт мыши, энтропия времени обдумывания, быстрые размены, защита короля, умный премув и авто-пауза при тильте</li>
             </ul>
           </article>
 
           <article class="feature-card update-card">
-            <div class="update-tag">Браузеры и стабильность</div>
-            <h3>Надёжная работа в Chrome, Edge и Firefox</h3>
-            <p>Расширение стабильно держит связь с программой, не засыпает во время длинных партий и точно подстраивается под любой масштаб экрана.</p>
+            <div class="update-tag">0.7.5.1 – 0.7.5.2 · Совместимость и стабильность</div>
+            <h3>Windows 7 / 8 / 8.1 и мгновенный сброс StepChess.ru</h3>
+            <p>Все исправления прошлых патчей сохранены в 0.7.6 — программа уверенно работает на любых системах и браузерах.</p>
             <ul class="check-list">
-              <li>Полная поддержка Google Chrome, Microsoft Edge и Mozilla Firefox</li>
-              <li>Мгновенное подключение к программе без подвисаний и обрывов</li>
-              <li>Плавный интерфейс без лагов и лишней нагрузки на процессор</li>
+              <li><strong>Мгновенный сброс при выходе из партии</strong> — отмена автохода, остановка старого расчёта Stockfish и очистка стрелок при смене стола, навигации или перезагрузке на StepChess.ru</li>
+              <li><strong>Полная поддержка Windows 7 SP1, 8, 8.1, 10 и 11</strong> — встроенный TLS 1.2, распаковщик ZIP, проверка зависимостей и MV2-расширения в <code>legacy_win7_extensions/</code></li>
+              <li><strong>Chrome, Edge и Firefox</strong> — единые обновлённые расширения версии <code>0.7.6</code> с надёжным мостом и плавной работой</li>
             </ul>
           </article>
         </div>
@@ -511,7 +523,7 @@
     <section class="section" id="downloads">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">Загрузка · 0.7.5.2 bugfix</div>
+          <div class="section-kicker">Загрузка · 0.7.6</div>
           <h2 class="section-title">Скачать установщик ChessHelper Pro</h2>
           <p class="section-desc">
             Введите ваш ключ от бота FunPay — после проверки сразу начнётся загрузка программы для Windows или версии для Android.
@@ -523,7 +535,7 @@
             <div class="card-icon" style="margin-bottom:14px;">⚡</div>
             <h3 style="margin:0 0 8px; font-size:1.25rem;">Скачать программу или версию для Android</h3>
             <p style="margin:0 0 18px; color:var(--text-muted); font-size:0.93rem;">
-              Введите лицензионный ключ ниже, чтобы загрузить установщик версии <strong>0.7.5.2 bugfix</strong> (Windows 7 / 8 / 8.1 / 10 / 11).
+              Введите лицензионный ключ ниже, чтобы загрузить установщик версии <strong>0.7.6</strong> (Windows 7 / 8 / 8.1 / 10 / 11).
             </p>
 
             <div class="form-row">
@@ -538,7 +550,7 @@
             </div>
 
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <button class="btn btn-primary" id="btn-download-loader" type="button">Скачать для Windows (0.7.5.2)</button>
+              <button class="btn btn-primary" id="btn-download-loader" type="button">Скачать для Windows (0.7.6)</button>
               <button class="btn btn-secondary" id="btn-download-beta-loader" type="button" style="border-color:rgba(168,85,247,0.55); color:#e9d5ff;">🧪 Скачать BETA Loader</button>
               <button class="btn btn-secondary" id="btn-download-beta-ext" type="button" style="border-color:rgba(168,85,247,0.4); color:#d8b4fe;">🧩 BETA Расширение (.zip)</button>
               <button class="btn btn-secondary" id="btn-download-android" type="button">Скачать для Android (.zip)</button>
@@ -552,7 +564,7 @@
             <h3 style="margin:0 0 12px;">Как установить за 3 шага</h3>
             <ul class="check-list">
               <li>Оплатите заказ на FunPay — бот сразу пришлёт ваш личный ключ в чат.</li>
-              <li>Вставьте ключ слева и нажмите «Скачать для Windows (0.7.5.2)».</li>
+              <li>Вставьте ключ слева и нажмите «Скачать для Windows (0.7.6)».</li>
               <li>Запустите скачанный файл — установщик сам поставит программу и подскажет, как подключить расширение в Chrome, Edge или Firefox.</li>
               <li>Для телефона выберите версию для Android (.zip) — архив для мобильного браузера.</li>
             </ul>
@@ -680,7 +692,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <strong>ChessHelper Pro 0.7.5.2 bugfix</strong> · Умный шахматный помощник (Windows 7 / 8 / 8.1 / 10 / 11)
+        <strong>ChessHelper Pro 0.7.6</strong> · Умный шахматный помощник (Windows 7 / 8 / 8.1 / 10 / 11)
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:16px;">
         <a href="#demo">Песочница</a>
@@ -696,6 +708,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=0.7.5-3"></script>
+  <script type="module" src="./app.js?v=0.7.6-1"></script>
 </body>
 </html>
