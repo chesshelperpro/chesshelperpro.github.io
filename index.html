@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChessHelper Pro (Чессхелпер Про) — Шахматный ИИ-оверлей для Chess.com, Lichess и StepChess</title>
-  <meta name="description" content="ChessHelper Pro (Чессхелпер Про) 0.7.6.1 — шахматный помощник для Chess.com, Lichess и StepChess.ru на Windows 7/8/8.1/10/11, Chrome, Edge, Firefox и Android. Крупная доска с фигурами Staunton, анализ PGN/FEN/Своей позиции, игра с компьютером, загрузка всех партий, F11 и чёткий текст." />
+  <meta name="description" content="ChessHelper Pro (Чессхелпер Про) 0.7.7-beta — шахматный помощник для Chess.com, Lichess и StepChess.ru на Windows 7/8/8.1/10/11, Chrome, Edge, Firefox и Android. Исправлена оценка «Книга», сбалансирован Гибрид 3-в-1, улучшения Material You, премувов и окно «Что нового» при старте." />
   <meta name="keywords" content="ChessHelper Pro, Чессхелпер Про, чесс хелпер про, шахматный оверлей, шахматный подсказчик, Stockfish 16, Maia Chess, Lc0, Rodent IV, Patricia, Chess.com подсказчик, Lichess оверлей, Anti-OBS chess overlay, шахматный бот, автоход шахматы, купить ChessHelper Pro FunPay" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -36,8 +36,8 @@
       {
         "@type": "SoftwareApplication",
         "name": "ChessHelper Pro",
-        "alternateName": ["Чессхелпер Про", "ChessHelper Pro 0.7.6.1"],
-        "softwareVersion": "0.7.6.1",
+        "alternateName": ["Чессхелпер Про", "ChessHelper Pro 0.7.7-beta"],
+        "softwareVersion": "0.7.7-beta",
         "operatingSystem": "Windows 7, Windows 8, Windows 8.1, Windows 10, Windows 11, Android",
         "applicationCategory": "UtilitiesApplication",
         "inLanguage": "ru",
@@ -96,7 +96,331 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=0.7.6.1" />
+  <link rel="stylesheet" href="./styles.css?v=0.7.7-beta" />
+  <style id="chp-graphite">
+@import url("https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap");
+
+:root {
+  /* лестница светлоты графита */
+  --g0: #0b0d10;   /* фон страницы   */
+  --g1: #111418;   /* секция-полоса  */
+  --g2: #161a1f;   /* карточка       */
+  --g3: #1d2229;   /* поднятая       */
+  --g4: #262c34;   /* hover / поле   */
+  --line: rgba(226, 236, 245, 0.07);
+  --line-2: rgba(226, 236, 245, 0.13);
+
+  --cyan: #22d3ee;
+  --cyan-hi: #67e8f9;
+  --cyan-ink: #031418;
+  --cyan-soft: rgba(34, 211, 238, 0.10);
+  --cyan-line: rgba(34, 211, 238, 0.38);
+
+  /* переопределение токенов базовой темы */
+  --bg: var(--g0);
+  --bg-elev: var(--g1);
+  --bg-card: var(--g2);
+  --bg-card-hover: var(--g3);
+  --border: var(--line);
+  --border-strong: var(--line-2);
+  --text: #eef2f5;
+  --text-muted: #a1abb6;
+  --text-dim: #6b7682;
+  --accent: var(--cyan);
+  --accent-2: var(--cyan);
+  --accent-glow: rgba(34, 211, 238, 0.22);
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 24px 64px -24px rgba(0,0,0,0.7);
+  --font-sans: "Onest", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+
+/* ---------- Типографика ---------- */
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-sans);
+  background: var(--g0);
+  font-size: 16px;
+  line-height: 1.6;
+  font-feature-settings: "kern", "liga";
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, .section-title { text-wrap: balance; font-weight: 700; }
+p, li, .section-desc, .hero-sub, .f-desc, .guide-summary { text-wrap: pretty; hyphens: manual; }
+strong { font-weight: 600; color: var(--text); }
+::selection { background: rgba(34, 211, 238, 0.3); color: #fff; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 6px; }
+html { scroll-padding-top: 88px; }
+@media (max-width: 1320px) { html { scroll-padding-top: 124px; } }
+
+/* фон: без сетки и фиолетовых пятен, один холодный свет сверху */
+.bg-mesh {
+  background:
+    radial-gradient(1100px 520px at 70% -10%, rgba(34, 211, 238, 0.09), transparent 70%),
+    linear-gradient(180deg, #0d1014 0%, var(--g0) 620px);
+  background-size: auto;
+}
+
+/* ---------- Навигация ---------- */
+.navbar {
+  background: rgba(11, 13, 16, 0.82);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: saturate(140%) blur(16px);
+  -webkit-backdrop-filter: saturate(140%) blur(16px);
+}
+.nav-inner { min-height: 64px; }
+.brand { font-weight: 700; letter-spacing: -0.015em; gap: 10px; }
+.brand-mark {
+  width: 32px; height: 32px; border-radius: 9px;
+  background: var(--cyan); color: var(--cyan-ink);
+  box-shadow: none; font-size: 1.1rem;
+}
+.brand-badge {
+  background: transparent; border: 1px solid var(--line-2);
+  color: var(--text-dim); font-weight: 500; font-size: 0.68rem;
+}
+.nav-links { gap: 4px; font-size: 0.9rem; color: var(--text-muted); }
+.nav-links a { padding: 7px 10px; border-radius: 8px; transition: color .15s, background .15s; }
+.nav-links a:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+.nav-actions { gap: 8px; }
+
+@media (max-width: 1320px) {
+  .nav-links {
+    gap: 2px; padding: 6px 0 8px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent);
+            mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent);
+  }
+}
+
+/* ---------- Кнопки ---------- */
+.btn {
+  border-radius: 10px; font-weight: 600; letter-spacing: -0.005em;
+  transition: background .15s, border-color .15s, color .15s, transform .15s, box-shadow .15s;
+}
+.btn-primary {
+  background: var(--cyan); color: var(--cyan-ink); font-weight: 700;
+  box-shadow: 0 0 0 1px rgba(103, 232, 249, 0.4) inset, 0 10px 30px -12px rgba(34, 211, 238, 0.55);
+}
+.btn-primary:hover { background: var(--cyan-hi); transform: translateY(-1px);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.4) inset, 0 14px 34px -12px rgba(34, 211, 238, 0.7); }
+.btn-secondary { background: var(--g3); border-color: var(--line-2); color: var(--text); }
+.btn-secondary:hover { background: var(--g4); border-color: rgba(226,236,245,0.22); }
+.btn-ghost { border-color: transparent; }
+.btn-ghost:hover { background: rgba(255,255,255,0.05); border-color: transparent; }
+.btn-lg { padding: 14px 22px; font-size: 1rem; border-radius: 12px; }
+
+/* единый вид кнопок с inline-цветами (BETA / фиолетовые / янтарные) */
+.btn[style*="168,85,247"],
+.btn[style*="168, 85, 247"],
+.btn[style*="245,158,11"],
+.btn[style*="245, 158, 11"],
+.btn[style*="56,189,248"],
+.btn[style*="56, 189, 248"] {
+  border-color: var(--line-2) !important;
+  color: var(--text) !important;
+  text-transform: none !important;
+  letter-spacing: -0.005em !important;
+}
+.btn[style*="245,158,11"], .btn[style*="245, 158, 11"] {
+  border-color: var(--cyan-line) !important; color: var(--cyan-hi) !important;
+}
+
+/* ---------- Hero ---------- */
+.hero { padding: 72px 0 88px; position: relative; overflow-x: clip; }
+.hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr); gap: 64px; }
+.eyebrow {
+  font-family: var(--font-sans); font-size: 0.86rem; font-weight: 500;
+  color: var(--text-muted); background: transparent; border: 0; padding: 0;
+  margin-bottom: 22px; letter-spacing: 0;
+}
+.pulse-dot { background: var(--cyan); box-shadow: 0 0 0 4px rgba(34,211,238,0.14); }
+.hero h1 {
+  font-size: clamp(2.3rem, 4.6vw, 3.9rem);
+  line-height: 1.04; letter-spacing: -0.035em; font-weight: 800;
+  margin-bottom: 22px;
+}
+.hero h1 br { display: none; }           /* перенос — по балансу, без «висящих» слов */
+.grad-text { background: none; -webkit-background-clip: border-box; background-clip: border-box;
+  color: var(--cyan); }
+.hero-sub { font-size: 1.125rem; line-height: 1.6; color: var(--text-muted); max-width: 34em; margin-bottom: 32px; }
+
+/* иерархия CTA: 1 главная, 1 вторичная, 2 — текстовые ссылки */
+.hero-cta { gap: 10px 12px; align-items: center; margin-bottom: 40px; }
+.hero-cta .btn:nth-child(n+3) {
+  background: transparent; border-color: transparent; padding-left: 12px; padding-right: 12px;
+  color: var(--text-muted); font-weight: 500;
+}
+.hero-cta .btn:nth-child(n+3):hover { color: var(--text); background: rgba(255,255,255,0.04); }
+.hero-cta .btn:nth-child(n+3)::after { content: "→"; opacity: .55; transition: transform .15s; }
+.hero-cta .btn:nth-child(n+3):hover::after { transform: translateX(3px); opacity: 1; }
+
+/* метрики — без коробок, разделены линией */
+.hero-metrics { gap: 0; border-top: 1px solid var(--line); padding-top: 22px; }
+.metric-card { background: none; border: 0; border-radius: 0; padding: 0 20px; border-left: 1px solid var(--line); }
+.metric-card:first-child { border-left: 0; padding-left: 0; }
+.metric-val { font-family: var(--font-sans); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums; }
+.metric-lbl { font-size: 0.86rem; line-height: 1.45; color: var(--text-dim); margin-top: 4px; }
+
+/* ---------- Рабочая панель / доска ---------- */
+.workstation {
+  background: linear-gradient(180deg, var(--g3), var(--g2));
+  border: 1px solid var(--line-2); border-radius: 18px; padding: 14px;
+  box-shadow: var(--shadow);
+}
+.hero .workstation::before {
+  content: ""; position: absolute; inset: -60px 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(34,211,238,0.12), transparent);
+}
+.ws-topbar { border-radius: 10px; margin-bottom: 12px; padding: 9px 12px; }
+.ws-chip { border-radius: 6px; font-size: 0.72rem; border-color: var(--line); }
+.ws-tension-bar { background: var(--g1); border-color: var(--line); border-radius: 10px; }
+.tension-advice { color: var(--text-muted); }
+.chess-stage { border-radius: 10px; overflow: hidden; }
+.ws-hud-footer { gap: 8px; }
+.hud-stat { background: var(--g1); border: 1px solid var(--line); border-radius: 10px; }
+.hud-stat span { font-family: var(--font-sans); font-size: 0.74rem; color: var(--text-dim); }
+.hud-stat strong { font-variant-numeric: tabular-nums; }
+
+/* ---------- Секции ---------- */
+.section { padding: 104px 0; border-top: 1px solid var(--line); }
+.section-header { max-width: 760px; margin-bottom: 44px; }
+.section-kicker {
+  font-family: var(--font-sans); text-transform: none; letter-spacing: 0;
+  font-size: 0.95rem; font-weight: 600; color: var(--cyan); margin-bottom: 12px;
+}
+.section-title { font-size: clamp(1.8rem, 3.4vw, 2.75rem); line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 16px; }
+.section-desc { font-size: 1.06rem; line-height: 1.65; color: var(--text-muted); max-width: 40em; }
+
+/* ---------- Песочница ---------- */
+.sandbox-layout { gap: 28px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.sandbox-layout > .workstation { position: sticky; top: 84px; }
+@media (max-width: 1320px) { .sandbox-layout > .workstation { top: 120px; } }
+.panel { background: var(--g2); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+.control-group { margin-bottom: 0; padding: 18px 0; border-top: 1px solid var(--line); }
+.control-group:first-child { padding-top: 0; border-top: 0; }
+.control-label { font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 12px; }
+.control-label span[id] { color: var(--cyan) !important; font-variant-numeric: tabular-nums; }
+.pill { border-radius: 8px; padding: 7px 12px; font-size: 0.85rem; font-weight: 500;
+  background: var(--g3); border-color: transparent; color: var(--text-muted); }
+.pill:hover { background: var(--g4); color: var(--text); border-color: transparent; }
+.pill.active { background: var(--cyan-soft); border-color: var(--cyan-line); color: var(--cyan-hi); }
+input[type="range"] { accent-color: var(--cyan); }
+.toggle-btn { background: var(--g3); border-color: transparent; border-radius: 10px; font-size: 0.86rem; padding: 11px 14px; }
+.toggle-btn.on { background: var(--cyan-soft); border-color: var(--cyan-line); }
+.toggle-btn.on .dot-ind { background: var(--cyan); box-shadow: 0 0 0 3px rgba(34,211,238,0.18); }
+.dot-ind { background: #3a424c; }
+.profile-card { background: var(--g3); border-color: transparent; border-radius: 10px; padding: 13px 14px; }
+.profile-card:hover { background: var(--g4); }
+.profile-card.active { background: var(--cyan-soft); border-color: var(--cyan-line); }
+.profile-card small { color: var(--text-muted); line-height: 1.45; }
+
+/* ---------- Карточки ---------- */
+.feature-card { background: var(--g2); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+.feature-card:hover { border-color: var(--line-2); background: var(--g2); transform: none; }
+.feature-card h3 { font-size: 1.2rem; letter-spacing: -0.015em; line-height: 1.3; }
+.feature-card p { color: var(--text-muted); line-height: 1.6; }
+.card-icon { background: var(--g3); border: 0; border-radius: 10px; }
+.check-list li { line-height: 1.55; }
+.check-list li::before { color: var(--cyan); }
+.cards-3 { gap: 18px; }
+
+.updates-grid { gap: 18px; }
+.update-card-accent { background: var(--g2); border-color: var(--line-2); }
+.update-tag, .update-tag-accent, .guide-badge {
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.78rem;
+  color: var(--cyan-hi); background: var(--cyan-soft); border: 0; border-radius: 6px; padding: 4px 9px;
+}
+.update-card-accent:first-child { grid-column: 1 / -1; border-color: var(--cyan-line);
+  background: linear-gradient(135deg, rgba(34,211,238,0.07), var(--g2) 55%); }
+.guide-badge.hot { color: #fcd34d; background: rgba(252, 211, 77, 0.1); }
+
+/* ---------- Каталог функций ---------- */
+.explorer-toolbar { gap: 14px; }
+.search-box input, .field input, .field textarea, .field select {
+  background: var(--g1) !important; border: 1px solid var(--line-2) !important; border-radius: 10px !important;
+  color: var(--text); font-family: var(--font-sans);
+}
+.search-box input:focus, .field input:focus { border-color: var(--cyan) !important;
+  box-shadow: 0 0 0 3px rgba(34,211,238,0.18) !important; outline: none; }
+.field input { font-family: var(--font-mono) !important; letter-spacing: 0.04em; }
+.features-grid {
+  gap: 10px; max-height: min(760px, 78vh); overflow-y: auto; padding: 2px 6px 24px 2px;
+  scrollbar-width: thin; scrollbar-color: var(--g4) transparent;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 48px), transparent);
+          mask-image: linear-gradient(180deg, #000 calc(100% - 48px), transparent);
+}
+.f-item { background: var(--g2); border-color: var(--line); border-radius: 10px; padding: 16px; gap: 8px; }
+.f-item:hover { border-color: var(--line-2); }
+.f-num { color: var(--cyan-hi); background: var(--cyan-soft); }
+.f-title { font-size: 0.98rem; font-weight: 600; letter-spacing: -0.01em; }
+.f-desc { font-size: 0.875rem; line-height: 1.5; }
+.hotkey-badge { color: var(--text); background: var(--g4); border-color: transparent; }
+
+/* ---------- Загрузка ---------- */
+.loader-gate { gap: 28px; }
+.panel.loader-gate { padding: 30px; }
+#demo-version { border-color: var(--line-2) !important; }
+.loader-gate .feature-card { background: var(--g1) !important; }
+.beta-account-banner { border-radius: 10px; }
+.inline-link-btn { color: var(--cyan-hi); }
+
+/* ---------- Инструкции ---------- */
+.guide-card { background: var(--g2); border-color: var(--line); border-radius: var(--radius); padding: 28px; }
+.guide-card.guide-featured { background: var(--g2); border-color: var(--cyan-line); }
+.guide-card h3 { font-size: 1.3rem; letter-spacing: -0.015em; }
+.guide-steps code, code { background: var(--g4) !important; color: var(--cyan-hi) !important; border-color: transparent !important; }
+.guide-shot-wrap { border-radius: 10px; }
+
+/* ---------- Модалка / футер ---------- */
+.auth-modal-card { background: var(--g2); border-color: var(--line-2); border-radius: 16px; }
+.footer { background: var(--g1); border-top: 1px solid var(--line); padding: 36px 0; color: var(--text-dim); }
+.footer a { color: var(--text-muted); transition: color .15s; }
+.footer a:hover { color: var(--text); }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 980px) {
+  .hero { padding: 48px 0 64px; }
+  .hero-grid { gap: 48px; }
+  .hero-grid, .sandbox-layout { grid-template-columns: 1fr; }
+  .sandbox-layout > .workstation { position: static; }
+  .section { padding: 80px 0; }
+  .update-card-accent:first-child { grid-column: auto; }
+}
+@media (max-width: 640px) {
+  body { font-size: 15.5px; }
+  .container { width: min(1220px, 100% - 40px); }
+  .hero { padding: 32px 0 56px; }
+  .eyebrow { font-size: 0.8rem; margin-bottom: 16px; align-items: baseline; line-height: 1.5; }
+  .eyebrow .pulse-dot { flex: none; transform: translateY(-1px); }
+  .hero h1 { font-size: clamp(2.05rem, 9.4vw, 2.6rem); letter-spacing: -0.03em; max-width: none; }
+  .hero-sub { font-size: 1.02rem; margin-bottom: 26px; }
+  .hero-cta { flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 32px; }
+  .hero-cta .btn { width: 100%; }
+  .hero-cta .btn:nth-child(n+3) { padding: 10px 12px; }
+  .hero-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; padding-top: 18px; }
+  .metric-card { padding: 0 10px; }
+  .metric-val { font-size: 1.12rem; }
+  .metric-lbl { font-size: 0.74rem; }
+  .section { padding: 64px 0; }
+  .section-header { margin-bottom: 30px; }
+  .section-title { font-size: clamp(1.6rem, 7vw, 2rem); }
+  .section-desc { font-size: 1rem; }
+  .panel, .feature-card, .guide-card, .panel.loader-gate { padding: 20px; }
+  .workstation { padding: 10px; border-radius: 14px; }
+  .ws-hud-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .loader-gate .btn { flex: 1 1 100%; }
+  .features-grid { max-height: 70vh; }
+  .nav-actions .btn-sm { padding: 7px 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+  </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -107,7 +431,7 @@
       <a class="brand" href="./">
         <span class="brand-mark">♞</span>
         <span>ChessHelper Pro</span>
-        <span class="brand-badge">0.7.6.1</span>
+        <span class="brand-badge">0.7.7-beta</span>
       </a>
 
       <nav class="nav-links">
@@ -159,7 +483,7 @@
           <div class="hero-cta">
             <a class="btn btn-primary btn-lg" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer">Купить ключ на FunPay</a>
             <a class="btn btn-secondary btn-lg" href="#demo-version">Демо версия (Бесплатно)</a>
-            <a class="btn btn-secondary btn-lg" href="#downloads">Скачать · 0.7.6.1</a>
+            <a class="btn btn-secondary btn-lg" href="#downloads">Скачать · 0.7.7-beta</a>
             <a class="btn btn-secondary btn-lg" href="#demo">Попробовать на сайте</a>
           </div>
 
@@ -435,16 +759,16 @@
     <section class="section" id="whats-new">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">Обновление 0.7.6.1</div>
-          <h2 class="section-title">Анализ партий нового уровня: крупная доска, PGN/FEN, игра с ботом и чёткий UI</h2>
+          <div class="section-kicker">Обновление 0.7.7-beta</div>
+          <h2 class="section-title">Исправления движка, Гибрида 3-в-1, Material You и окно «Что нового» при старте</h2>
           <p class="section-desc">
-            В версии 0.7.6.1 переработан модуль анализа партий (крупная доска с фигурами Staunton, PGN/FEN, редактор своей позиции, игра против Stockfish, загрузка всех партий без лимита в 15), добавлен ресайз окна и полноэкранный режим F11, а также 1:1 чёткий рендер текста. Сохранены все улучшения 0.7.6 (стрелки Chess.com, Автопартия, премувы, радар мата, BMW, WDL, RU/EN и 4 пресета).
+            В версии 0.7.7-beta исправлена ложная оценка всех ходов как «Книга / Теория», сбалансирован режим «Гибрид 3-в-1», улучшены слайдеры и кнопки темы Material You, исправлено переключение движка и задержки премувов, а также добавлено окно «Что исправлено и добавлено» после запуска и каждого обновления.
           </p>
         </div>
 
         <div class="updates-grid">
           <article class="feature-card update-card update-card-accent">
-            <div class="update-tag update-tag-accent">0.7.6.1 · Анализ (PGN / FEN / Своя позиция) и игра с ботом</div>
+            <div class="update-tag update-tag-accent">0.7.7-beta · Аудит и фиксы + «Что нового» при старте</div>
             <h3>Крупная доска, фигуры Staunton и все партии игрока</h3>
             <p>Вкладка «Анализ партии» получила профессиональную векторную доску cburnett Staunton, более глубокий разбор Stockfish (d13) и три полноценных режима работы.</p>
             <ul class="check-list">
@@ -535,7 +859,7 @@
     <section class="section" id="downloads">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">Загрузка · 0.7.6.1</div>
+          <div class="section-kicker">Загрузка · 0.7.7-beta</div>
           <h2 class="section-title">Скачать установщик ChessHelper Pro</h2>
           <p class="section-desc">
             Введите ваш ключ от бота FunPay — после проверки сразу начнётся загрузка программы для Windows или версии для Android.
@@ -547,7 +871,7 @@
             <div class="card-icon" style="margin-bottom:14px;">⚡</div>
             <h3 style="margin:0 0 8px; font-size:1.25rem;">Скачать программу или версию для Android</h3>
             <p style="margin:0 0 18px; color:var(--text-muted); font-size:0.93rem;">
-              Введите лицензионный ключ ниже, чтобы загрузить установщик версии <strong>0.7.6.1</strong> (Windows 7 / 8 / 8.1 / 10 / 11).
+              Введите лицензионный ключ ниже, чтобы загрузить установщик версии <strong>0.7.7-beta</strong> (Windows 7 / 8 / 8.1 / 10 / 11).
             </p>
 
             <div class="form-row">
@@ -562,7 +886,7 @@
             </div>
 
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <button class="btn btn-primary" id="btn-download-loader" type="button">Скачать для Windows (0.7.6.1)</button>
+              <button class="btn btn-primary" id="btn-download-loader" type="button">Скачать для Windows (0.7.7-beta)</button>
               <button class="btn btn-secondary" id="btn-download-beta-loader" type="button" style="border-color:rgba(168,85,247,0.55); color:#e9d5ff;">🧪 Скачать BETA Loader</button>
               <button class="btn btn-secondary" id="btn-download-beta-ext" type="button" style="border-color:rgba(168,85,247,0.4); color:#d8b4fe;">🧩 BETA Расширение (.zip)</button>
               <button class="btn btn-secondary" id="btn-download-android" type="button">Скачать для Android (.zip)</button>
@@ -576,7 +900,7 @@
             <h3 style="margin:0 0 12px;">Как установить за 3 шага</h3>
             <ul class="check-list">
               <li>Оплатите заказ на FunPay — бот сразу пришлёт ваш личный ключ в чат.</li>
-              <li>Вставьте ключ слева и нажмите «Скачать для Windows (0.7.6.1)».</li>
+              <li>Вставьте ключ слева и нажмите «Скачать для Windows (0.7.7-beta)».</li>
               <li>Запустите скачанный файл — установщик сам поставит программу и подскажет, как подключить расширение в Chrome, Edge или Firefox.</li>
               <li>Для телефона выберите версию для Android (.zip) — архив для мобильного браузера.</li>
             </ul>
@@ -704,7 +1028,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <strong>ChessHelper Pro 0.7.6.1</strong> · Умный шахматный помощник (Windows 7 / 8 / 8.1 / 10 / 11)
+        <strong>ChessHelper Pro 0.7.7-beta</strong> · Умный шахматный помощник (Windows 7 / 8 / 8.1 / 10 / 11)
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:16px;">
         <a href="#demo">Песочница</a>
@@ -720,6 +1044,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=0.7.6.1"></script>
+  <script type="module" src="./app.js?v=0.7.7-beta"></script>
 </body>
 </html>
