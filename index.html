@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChessHelper Pro (Чессхелпер Про) — Шахматный ИИ-оверлей для Chess.com, Lichess и StepChess</title>
-  <meta name="description" content="ChessHelper Pro (Чессхелпер Про) 0.7.7-beta — шахматный помощник для Chess.com, Lichess и StepChess.ru на Windows 7/8/8.1/10/11, Chrome, Edge, Firefox и Android. Исправлена оценка «Книга», сбалансирован Гибрид 3-в-1, улучшения Material You, премувов и окно «Что нового» при старте." />
+  <meta name="description" content="ChessHelper Pro (Чессхелпер Про) 0.7.7.1 — шахматный помощник для Chess.com, Lichess и StepChess.ru на Windows 7/8/8.1/10/11, Chrome, Edge, Firefox и Android. Исправлена оценка «Книга», сбалансирован Гибрид 3-в-1, улучшения Material You, премувов и окно «Что нового» при старте." />
   <meta name="keywords" content="ChessHelper Pro, Чессхелпер Про, чесс хелпер про, шахматный оверлей, шахматный подсказчик, Stockfish 16, Maia Chess, Lc0, Rodent IV, Patricia, Chess.com подсказчик, Lichess оверлей, Anti-OBS chess overlay, шахматный бот, автоход шахматы, купить ChessHelper Pro FunPay" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -36,8 +36,8 @@
       {
         "@type": "SoftwareApplication",
         "name": "ChessHelper Pro",
-        "alternateName": ["Чессхелпер Про", "ChessHelper Pro 0.7.7-beta"],
-        "softwareVersion": "0.7.7-beta",
+        "alternateName": ["Чессхелпер Про", "ChessHelper Pro 0.7.7.1"],
+        "softwareVersion": "0.7.7.1",
         "operatingSystem": "Windows 7, Windows 8, Windows 8.1, Windows 10, Windows 11, Android",
         "applicationCategory": "UtilitiesApplication",
         "inLanguage": "ru",
@@ -96,7 +96,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=0.7.7-beta" />
+  <link rel="stylesheet" href="./styles.css?v=0.7.7.1" />
   <style id="chp-graphite">
 @import url("https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap");
 
@@ -431,7 +431,7 @@ input[type="range"] { accent-color: var(--cyan); }
       <a class="brand" href="./">
         <span class="brand-mark">♞</span>
         <span>ChessHelper Pro</span>
-        <span class="brand-badge">0.7.7-beta</span>
+        <span class="brand-badge">0.7.7.1</span>
       </a>
 
       <nav class="nav-links">
@@ -483,7 +483,7 @@ input[type="range"] { accent-color: var(--cyan); }
           <div class="hero-cta">
             <a class="btn btn-primary btn-lg" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer">Купить ключ на FunPay</a>
             <a class="btn btn-secondary btn-lg" href="#demo-version">Демо версия (Бесплатно)</a>
-            <a class="btn btn-secondary btn-lg" href="#downloads">Скачать · 0.7.7-beta</a>
+            <a class="btn btn-secondary btn-lg" href="#downloads">Скачать · 0.7.7.1</a>
             <a class="btn btn-secondary btn-lg" href="#demo">Попробовать на сайте</a>
           </div>
 
@@ -759,23 +759,23 @@ input[type="range"] { accent-color: var(--cyan); }
     <section class="section" id="whats-new">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">Обновление 0.7.7-beta</div>
-          <h2 class="section-title">Исправления движка, Гибрида 3-в-1, Material You и окно «Что нового» при старте</h2>
+          <div class="section-kicker">Обновление 0.7.7.1</div>
+          <h2 class="section-title">Идеальная Автопартия, Автосдача с подтверждением, клик реальной мышью и фикс Anti-OBS</h2>
           <p class="section-desc">
-            В версии 0.7.7-beta исправлена ложная оценка всех ходов как «Книга / Теория», сбалансирован режим «Гибрид 3-в-1», улучшены слайдеры и кнопки темы Material You, исправлено переключение движка и задержки премувов, а также добавлено окно «Что исправлено и добавлено» после запуска и каждого обновления.
+            В версии 0.7.7.1 устранено самопроизвольное отключение Автопартии, починено подтверждение Автосдачи на Chess.com, Lichess и StepChess.ru, добавлен человечный клик реальной мышью по кнопкам, а также восстановлена гарантированная работа скрытия от записи экрана (Anti-OBS).
           </p>
         </div>
 
         <div class="updates-grid">
           <article class="feature-card update-card update-card-accent">
-            <div class="update-tag update-tag-accent">0.7.7-beta · Аудит и фиксы + «Что нового» при старте</div>
-            <h3>Крупная доска, фигуры Staunton и все партии игрока</h3>
-            <p>Вкладка «Анализ партии» получила профессиональную векторную доску cburnett Staunton, более глубокий разбор Stockfish (d13) и три полноценных режима работы.</p>
+            <div class="update-tag update-tag-accent">0.7.7.1 · Автопартия, Автосдача & Anti-OBS</div>
+            <h3>Автопартия доведена до идеала + клик реальной мышью</h3>
+            <p>Полный аудит DOM и серверного моста устранил все причины случайных остановок, промахов по кнопкам и проблем со скрытием оверлея.</p>
             <ul class="check-list">
-              <li><strong>Отдельный режим «Анализ»</strong> — вставка PGN, вставка FEN, «Начать так» и интерактивный редактор <em>Своя позиция</em> (палитра фигур, выбор хода, кнопка «Начать») с живым Top-3 анализом Stockfish</li>
-              <li><strong>«Поиграть с компьютером»</strong> — выбор цвета, силы Elo (<code>800</code>..<code>MAX</code>), подсказок и быстрый разбор сыгранной партии</li>
-              <li><strong>Все партии без лимита в 15</strong> — загрузка до 120 партий сразу + кнопки <code>+200 партий</code> / <code>Загрузить ВСЕ</code> и прокрутка колёсиком</li>
-              <li><strong>Ресайз окна, F11 и чёткий текст</strong> — свободное изменение ширины/высоты, полноэкранный режим по <code>F11</code> и 1:1 ClearType-шрифты без мыла при любом масштабе</li>
+              <li><strong>Клик реальной мышью в Автопартии</strong> — новый переключатель «Клик мышью» плавно ведёт курсор по кривой Безье и нажимает кнопки («Новая игра», «Реванш», «Сдаться») реальным <code>SendInput</code>-кликом</li>
+              <li><strong>Автосдача с гарантированным подтверждением</strong> — блокирует автоход на время сдачи, исправляет русские/английские модалки, иконочные кнопки <code>✓/✕</code> на Chess.com и <code>.act-confirm</code> на Lichess</li>
+              <li><strong>Автопартия больше не отключается сама</strong> — убрано принудительное выключение при риске бана, добавлена защита от двойного подсчёта партий и ложного game-over в лобби</li>
+              <li><strong>Восстановлен Anti-OBS (<code>WDA_EXCLUDEFROMCAPTURE</code>)</strong> — скрытие оверлея и панели автохода от OBS, Discord и скриншотов теперь применяется после показа окна и проверяется через Windows API</li>
             </ul>
           </article>
 
@@ -859,7 +859,7 @@ input[type="range"] { accent-color: var(--cyan); }
     <section class="section" id="downloads">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">Загрузка · 0.7.7-beta</div>
+          <div class="section-kicker">Загрузка · 0.7.7.1</div>
           <h2 class="section-title">Скачать установщик ChessHelper Pro</h2>
           <p class="section-desc">
             Введите ваш ключ от бота FunPay — после проверки сразу начнётся загрузка программы для Windows или версии для Android.
@@ -871,7 +871,7 @@ input[type="range"] { accent-color: var(--cyan); }
             <div class="card-icon" style="margin-bottom:14px;">⚡</div>
             <h3 style="margin:0 0 8px; font-size:1.25rem;">Скачать программу или версию для Android</h3>
             <p style="margin:0 0 18px; color:var(--text-muted); font-size:0.93rem;">
-              Введите лицензионный ключ ниже, чтобы загрузить установщик версии <strong>0.7.7-beta</strong> (Windows 7 / 8 / 8.1 / 10 / 11).
+              Введите лицензионный ключ ниже, чтобы загрузить установщик версии <strong>0.7.7.1</strong> (Windows 7 / 8 / 8.1 / 10 / 11).
             </p>
 
             <div class="form-row">
@@ -886,7 +886,7 @@ input[type="range"] { accent-color: var(--cyan); }
             </div>
 
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <button class="btn btn-primary" id="btn-download-loader" type="button">Скачать для Windows (0.7.7-beta)</button>
+              <button class="btn btn-primary" id="btn-download-loader" type="button">Скачать для Windows (0.7.7.1)</button>
               <button class="btn btn-secondary" id="btn-download-beta-loader" type="button" style="border-color:rgba(168,85,247,0.55); color:#e9d5ff;">🧪 Скачать BETA Loader</button>
               <button class="btn btn-secondary" id="btn-download-beta-ext" type="button" style="border-color:rgba(168,85,247,0.4); color:#d8b4fe;">🧩 BETA Расширение (.zip)</button>
               <button class="btn btn-secondary" id="btn-download-android" type="button">Скачать для Android (.zip)</button>
@@ -900,7 +900,7 @@ input[type="range"] { accent-color: var(--cyan); }
             <h3 style="margin:0 0 12px;">Как установить за 3 шага</h3>
             <ul class="check-list">
               <li>Оплатите заказ на FunPay — бот сразу пришлёт ваш личный ключ в чат.</li>
-              <li>Вставьте ключ слева и нажмите «Скачать для Windows (0.7.7-beta)».</li>
+              <li>Вставьте ключ слева и нажмите «Скачать для Windows (0.7.7.1)».</li>
               <li>Запустите скачанный файл — установщик сам поставит программу и подскажет, как подключить расширение в Chrome, Edge или Firefox.</li>
               <li>Для телефона выберите версию для Android (.zip) — архив для мобильного браузера.</li>
             </ul>
@@ -1028,7 +1028,7 @@ input[type="range"] { accent-color: var(--cyan); }
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <strong>ChessHelper Pro 0.7.7-beta</strong> · Умный шахматный помощник (Windows 7 / 8 / 8.1 / 10 / 11)
+        <strong>ChessHelper Pro 0.7.7.1</strong> · Умный шахматный помощник (Windows 7 / 8 / 8.1 / 10 / 11)
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:16px;">
         <a href="#demo">Песочница</a>
@@ -1044,6 +1044,6 @@ input[type="range"] { accent-color: var(--cyan); }
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=0.7.7-beta"></script>
+  <script type="module" src="./app.js?v=0.7.7.1"></script>
 </body>
 </html>

@@ -1398,7 +1398,7 @@ function initLoaderDownload() {
   }
 
   if (btn) {
-    btn.addEventListener("click", () => requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.7-beta.exe"));
+    btn.addEventListener("click", () => requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.7.1.exe"));
   }
   if (btnBetaLoader) {
     btnBetaLoader.addEventListener("click", () =>
@@ -1429,10 +1429,10 @@ function initLoaderDownload() {
     );
   }
   if (btnAndroid) {
-    btnAndroid.addEventListener("click", () => requestDownload("/api/download-android-ext", "ChessHelper_Android_Ext_v0.7.7-beta.zip"));
+    btnAndroid.addEventListener("click", () => requestDownload("/api/download-android-ext", "ChessHelper_Android_Ext_v0.7.7.1.zip"));
   }
   keyInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && btn) requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.7-beta.exe");
+    if (e.key === "Enter" && btn) requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.7.1.exe");
   });
 }
 
