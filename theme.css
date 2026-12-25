@@ -1373,8 +1373,8 @@ input[type="range"] { accent-color: var(--forest-hi); }
   border-radius: 6px;
   font-weight: 600;
 }
-.guide-shot-wrap { display: flex; flex-direction: column; border-radius: 12px; border-color: var(--hairline-strong); background: #141815; cursor: zoom-in; }
-.guide-shot-hint { position: static; align-self: flex-end; margin: -2px 14px 12px 0; background: rgba(242, 237, 227, 0.08); border: 1px solid rgba(242, 237, 227, 0.18); color: #dcd5c8; }
+.guide-shot-wrap { position: relative; border-radius: 12px; border-color: var(--hairline-strong); background: var(--walnut-0); cursor: zoom-in; }
+.guide-shot-hint { position: absolute; right: 10px; bottom: 10px; background: rgba(17, 20, 18, 0.88); border: 1px solid rgba(242, 237, 227, 0.24); color: #f2ede3; }
 .guide-empty { background: var(--paper-2); color: var(--ink-1); border-color: var(--hairline-strong); }
 
 /* Crisp non-overlapping UI schematic diagrams for guides */

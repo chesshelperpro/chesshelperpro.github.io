@@ -2017,23 +2017,18 @@ function initGuidesAndFaq() {
   const countEl = document.getElementById("guides-count");
   const lb = document.getElementById("guide-lightbox");
   const lbImg = document.getElementById("guide-lightbox-img");
-  const lbStage = document.getElementById("guide-lightbox-stage");
   const lbCap = document.getElementById("guide-lightbox-caption");
   const lbClose = document.getElementById("guide-lightbox-close");
   if (!tabsEl || !listEl) return;
 
   let activeCat = "all";
 
-  function openLightbox(guideId, caption) {
-    if (!lb) return;
-    if (lbStage) {
-      lbStage.innerHTML = buildGuideMockHtml(guideId);
-      lbStage.hidden = false;
-    }
-    if (lbImg) {
-      lbImg.removeAttribute("src");
-      lbImg.hidden = true;
-    }
+  function openLightbox(src, caption) {
+    if (!lb || !lbImg) return;
+    const safeSrc = safeImageUrl(src);
+    if (!safeSrc) return;
+    lbImg.src = safeSrc;
+    lbImg.alt = caption || "";
     if (lbCap) lbCap.textContent = caption || "";
     lb.hidden = false;
     syncBodyScrollLock();
@@ -2042,7 +2037,6 @@ function initGuidesAndFaq() {
   function closeLightbox() {
     if (!lb) return;
     lb.hidden = true;
-    if (lbStage) lbStage.innerHTML = "";
     if (lbImg) lbImg.removeAttribute("src");
     syncBodyScrollLock();
   }
@@ -2093,7 +2087,7 @@ function initGuidesAndFaq() {
       return;
     }
 
-    const zoomHint = isEn() ? "🔍 Zoom preview" : "🔍 Увеличить схему";
+    const zoomHint = isEn() ? "🔍 Zoom screenshot" : "🔍 Увеличить скриншот";
     listEl.innerHTML = items.map((item) => `
       <article class="guide-card${item.featured ? " guide-featured" : ""}">
         <div class="guide-card-head">
@@ -2105,8 +2099,8 @@ function initGuidesAndFaq() {
           <ol class="guide-steps">
             ${item.steps.map((s) => `<li>${s}</li>`).join("")}
           </ol>
-          <div class="guide-shot-wrap" role="button" tabindex="0" data-zoom-guide="${escapeHtml(item.id)}" data-zoom-cap="${escapeHtml(item.imageCaption)}">
-            ${buildGuideMockHtml(item.id)}
+          <div class="guide-shot-wrap" role="button" tabindex="0" data-zoom-src="${escapeHtml(item.image)}" data-zoom-cap="${escapeHtml(item.imageCaption)}">
+            <img class="guide-shot" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" />
             <span class="guide-shot-hint">${zoomHint}</span>
           </div>
         </div>
@@ -2114,11 +2108,11 @@ function initGuidesAndFaq() {
     `).join("");
 
     listEl.querySelectorAll(".guide-shot-wrap").forEach((wrap) => {
-      wrap.addEventListener("click", () => openLightbox(wrap.dataset.zoomGuide, wrap.dataset.zoomCap));
+      wrap.addEventListener("click", () => openLightbox(wrap.dataset.zoomSrc, wrap.dataset.zoomCap));
       wrap.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          openLightbox(wrap.dataset.zoomGuide, wrap.dataset.zoomCap);
+          openLightbox(wrap.dataset.zoomSrc, wrap.dataset.zoomCap);
         }
       });
     });
