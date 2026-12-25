@@ -54,7 +54,7 @@ export const STATIC_STRINGS = {
       'На данный момент <strong>ChessHelper Pro</strong> работает <strong>ТОЛЬКО на ПК (Windows) + расширение для браузера</strong> (Chrome / Edge / Firefox). Для Android доступна <strong>тестовая версия в формате .zip расширения</strong> (для Kiwi / Mises / Lemur Browser).',
 
     hero_eyebrow: "ТОЛЬКО ПК (Windows) + расширение (Chrome, Edge, Firefox) · Тестовая Android .zip · Невидим на записи экрана",
-    hero_h1_html: 'Умный шахматный<br /><span class="grad-text">помощник поверх доски</span><br />с живой игрой',
+    hero_h1_html: 'Умный шахматный <span class="grad-text">помощник поверх доски</span> с живой игрой',
     hero_sub:
       "Показывает подсказки прямо поверх доски на Chess.com, Lichess и StepChess.ru, играет естественно под ваш уровень, страхует от грубых зевков, выглядит красиво с 11 стилями оформления и остаётся полностью невидимым при записи экрана и стримах.",
     hero_cta_buy: "Купить ключ на FunPay",
@@ -217,7 +217,7 @@ export const STATIC_STRINGS = {
       'Currently, <strong>ChessHelper Pro</strong> works <strong>ONLY on PC (Windows) + browser extension</strong> (Chrome / Edge / Firefox). For Android, there is a <strong>test .zip extension version</strong> (for Kiwi / Mises / Lemur mobile browsers).',
 
     hero_eyebrow: "PC ONLY (Windows) + Extension (Chrome, Edge, Firefox) · Test Android .zip · Anti-OBS Invisible",
-    hero_h1_html: 'Smart chess<br /><span class="grad-text">overlay assistant</span><br />with human-like play',
+    hero_h1_html: 'Smart chess <span class="grad-text">overlay assistant</span> with human-like play',
     hero_sub:
       "Displays live move hints right over the board on Chess.com, Lichess, and StepChess.ru, plays naturally at your skill level, prevents blunders, features 11 visual themes, and stays completely invisible to OBS, Discord, and screen recording.",
     hero_cta_buy: "Buy Key on FunPay",

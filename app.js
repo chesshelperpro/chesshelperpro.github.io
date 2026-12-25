@@ -1,6 +1,6 @@
 import { FEATURES_CATALOG, PROFILES_CATALOG } from "./features_data.js?v=0.7.5-3";
 import { SITE_CONFIG } from "./config.js?v=0.7.5-3";
-import { getLang, initLanguageSwitcher, t } from "./i18n.js?v=0.7.7.1";
+import { getLang, initLanguageSwitcher, t } from "./i18n.js?v=0.7.7.2";
 
 const isEn = () => getLang() === "en";
 
@@ -1105,6 +1105,12 @@ function setAuthSession(token, user) {
 
 function formatRoleLabel(user) {
   if (!user) return "";
+  if (isEn()) {
+    if (user.role === "owner") return "👑 Owner";
+    if (user.role === "admin") return "🛡️ Admin";
+    if (user.beta_tester) return "🧪 Beta Tester";
+    return "";
+  }
   if (user.role === "owner") return "👑 Владелец";
   if (user.role === "admin") return "🛡️ Админ";
   if (user.beta_tester) return "🧪 Бета-тестер";
@@ -1135,7 +1141,7 @@ function updateAuthUI() {
     if (loginBtn) loginBtn.hidden = true;
     if (userPill) userPill.hidden = false;
     setSafeAvatar(navAvatar, user.picture);
-    if (navLabel) navLabel.textContent = user.name || user.email || "Аккаунт";
+    if (navLabel) navLabel.textContent = user.name || user.email || (isEn() ? "Account" : "Аккаунт");
     if (navBadge) {
       const badgeTxt = formatRoleLabel(user);
       navBadge.textContent = badgeTxt;
@@ -1147,18 +1153,18 @@ function updateAuthUI() {
 
     if (guestView) guestView.hidden = true;
     if (userView) userView.hidden = false;
-    if (modalTitle) modalTitle.textContent = "Профиль аккаунта";
+    if (modalTitle) modalTitle.textContent = isEn() ? "Account Profile" : "Профиль аккаунта";
     setSafeAvatar(modalAvatar, user.picture);
     if (modalName) modalName.textContent = user.name || user.email;
     if (modalEmail) modalEmail.textContent = user.email || "";
 
     if (modalBadges) {
       const chips = [];
-      if (user.role === "owner") chips.push('<span class="role-chip owner">👑 Владелец</span>');
-      else if (user.role === "admin") chips.push('<span class="role-chip admin">🛡️ Администратор</span>');
-      else chips.push('<span class="role-chip">👤 Пользователь</span>');
+      if (user.role === "owner") chips.push(`<span class="role-chip owner">${isEn() ? "👑 Owner" : "👑 Владелец"}</span>`);
+      else if (user.role === "admin") chips.push(`<span class="role-chip admin">${isEn() ? "🛡️ Admin" : "🛡️ Администратор"}</span>`);
+      else chips.push(`<span class="role-chip">${isEn() ? "👤 User" : "👤 Пользователь"}</span>`);
       if (user.beta_tester || user.role === "owner") {
-        chips.push('<span class="role-chip beta">🧪 Бета-тестер</span>');
+        chips.push(`<span class="role-chip beta">${isEn() ? "🧪 Beta Tester" : "🧪 Бета-тестер"}</span>`);
       }
       modalBadges.innerHTML = chips.join("");
     }
@@ -1170,17 +1176,21 @@ function updateAuthUI() {
         betaBanner.className = "beta-account-banner ok";
         betaBanner.innerHTML = "";
         const span = document.createElement("span");
-        span.textContent = `🧪 Вы вошли как ${user.email} (${user.role === "owner" ? "Владелец" : "Бета-тестер"}) — можно скачивать BETA Loader и BETA Расширение без ключа!`;
+        span.textContent = isEn()
+          ? `🧪 Signed in as ${user.email} (${user.role === "owner" ? "Owner" : "Beta Tester"}) — you can download BETA Loader & BETA Extension without a key!`
+          : `🧪 Вы вошли как ${user.email} (${user.role === "owner" ? "Владелец" : "Бета-тестер"}) — можно скачивать BETA Loader и BETA Расширение без ключа!`;
         betaBanner.appendChild(span);
       } else {
         betaBanner.className = "beta-account-banner muted";
         betaBanner.innerHTML = "";
         const span = document.createElement("span");
-        span.textContent = `Вы вошли как ${user.email}. Для скачивания BETA без ключа нужен статус Бета-тестера (или введите BETA-ключ выше). `;
+        span.textContent = isEn()
+          ? `Signed in as ${user.email}. Beta Tester status is required to download BETA without a key (or enter a BETA key above). `
+          : `Вы вошли как ${user.email}. Для скачивания BETA без ключа нужен статус Бета-тестера (или введите BETA-ключ выше). `;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "inline-link-btn";
-        btn.textContent = "Профиль";
+        btn.textContent = isEn() ? "Profile" : "Профиль";
         btn.addEventListener("click", () => openAuthModal());
         betaBanner.appendChild(span);
         betaBanner.appendChild(btn);
@@ -1191,7 +1201,7 @@ function updateAuthUI() {
     if (userPill) userPill.hidden = true;
     if (guestView) guestView.hidden = false;
     if (userView) userView.hidden = true;
-    if (modalTitle) modalTitle.textContent = "Вход и регистрация";
+    if (modalTitle) modalTitle.textContent = isEn() ? "Sign In / Register" : "Вход и регистрация";
     if (betaBanner) {
       betaBanner.className = "beta-account-banner muted";
       betaBanner.innerHTML = isEn()
