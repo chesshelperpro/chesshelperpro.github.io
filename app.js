@@ -1,6 +1,6 @@
 import { FEATURES_CATALOG, PROFILES_CATALOG } from "./features_data.js?v=0.7.5-3";
 import { SITE_CONFIG } from "./config.js?v=0.7.5-3";
-import { getLang, initLanguageSwitcher, t } from "./i18n.js?v=0.7.7.2";
+import { getLang, initLanguageSwitcher, t } from "./i18n.js?v=0.7.7.4";
 import { PIECE_SVG } from "./chess_pieces.js?v=0.7.7.3";
 
 const isEn = () => getLang() === "en";
@@ -516,6 +516,7 @@ const state = {
   speed: "rapid",
   accuracy: 85,
   arrows: 2,
+  arrowStyle: "chesscom",
   theme: "cyberpunk",
   stealthDot: false,
   showPonder: true,
@@ -646,102 +647,159 @@ function getModePositionView(pos, mode) {
   };
 }
 
-function buildArrowSvg(pos, themeCfg, uidPrefix) {
-  const arrowsToDraw = pos.arrows.slice(0, state.arrows);
-  const colors = [themeCfg.a1, themeCfg.a2, themeCfg.a3, themeCfg.a4];
+function squareToBoardCoords(sq) {
+  const files = "abcdefgh";
+  const file = files.indexOf(sq[0]);
+  const rank = 8 - Number(sq[1]);
+  return { file, rank, x: file * 100 + 50, y: rank * 100 + 50 };
+}
 
-  let defs = "";
+function buildSeamlessArrowPath(p1, p2, styleCfg, isPrimary) {
+  const df = Math.abs(p2.file - p1.file);
+  const dr = Math.abs(p2.rank - p1.rank);
+  const isKnight = (df === 1 && dr === 2) || (df === 2 && dr === 1);
+
+  const s = isPrimary ? styleCfg.shaft1 : styleCfg.shaft2;
+  const h = isPrimary ? styleCfg.head1 : styleCfg.head2;
+  const hLen = isPrimary ? styleCfg.headLen1 : styleCfg.headLen2;
+  const startOff = 22;
+  const tipOff = 12;
+  const f = (v) => v.toFixed(1);
+
+  if (isKnight) {
+    const corner = dr === 2 ? { x: p1.x, y: p2.y } : { x: p2.x, y: p1.y };
+    const l1 = Math.hypot(corner.x - p1.x, corner.y - p1.y) || 1;
+    const u1x = (corner.x - p1.x) / l1, u1y = (corner.y - p1.y) / l1;
+    const n1x = -u1y, n1y = u1x;
+
+    const l2 = Math.hypot(p2.x - corner.x, p2.y - corner.y) || 1;
+    const u2x = (p2.x - corner.x) / l2, u2y = (p2.y - corner.y) / l2;
+    const n2x = -u2y, n2y = u2x;
+
+    const tx = p1.x + u1x * startOff, ty = p1.y + u1y * startOff;
+    const tipX = p2.x - u2x * tipOff, tipY = p2.y - u2y * tipOff;
+    const bx = tipX - u2x * hLen, by = tipY - u2y * hLen;
+
+    const cPlusX = corner.x + s * (n1x + n2x), cPlusY = corner.y + s * (n1y + n2y);
+    const cMinusX = corner.x - s * (n1x + n2x), cMinusY = corner.y - s * (n1y + n2y);
+
+    return [
+      `M ${f(tx + n1x * s)} ${f(ty + n1y * s)}`,
+      `L ${f(cPlusX)} ${f(cPlusY)}`,
+      `L ${f(bx + n2x * s)} ${f(by + n2y * s)}`,
+      `L ${f(bx + n2x * h)} ${f(by + n2y * h)}`,
+      `L ${f(tipX)} ${f(tipY)}`,
+      `L ${f(bx - n2x * h)} ${f(by - n2y * h)}`,
+      `L ${f(bx - n2x * s)} ${f(by - n2y * s)}`,
+      `L ${f(cMinusX)} ${f(cMinusY)}`,
+      `L ${f(tx - n1x * s)} ${f(ty - n1y * s)}`,
+      "Z",
+    ].join(" ");
+  }
+
+  const dx = p2.x - p1.x, dy = p2.y - p1.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len;
+  const nx = -uy, ny = ux;
+
+  const tx = p1.x + ux * startOff, ty = p1.y + uy * startOff;
+  const tipX = p2.x - ux * tipOff, tipY = p2.y - uy * tipOff;
+  const bx = tipX - ux * hLen, by = tipY - uy * hLen;
+
+  return [
+    `M ${f(tx + nx * s)} ${f(ty + ny * s)}`,
+    `L ${f(bx + nx * s)} ${f(by + ny * s)}`,
+    `L ${f(bx + nx * h)} ${f(by + ny * h)}`,
+    `L ${f(tipX)} ${f(tipY)}`,
+    `L ${f(bx - nx * h)} ${f(by - ny * h)}`,
+    `L ${f(bx - nx * s)} ${f(by - ny * s)}`,
+    `L ${f(tx - nx * s)} ${f(ty - ny * s)}`,
+    "Z",
+  ].join(" ");
+}
+
+function buildDashedAuxArrow(p1, p2, color, opacity = 0.78) {
+  const df = Math.abs(p2.file - p1.file);
+  const dr = Math.abs(p2.rank - p1.rank);
+  const isKnight = (df === 1 && dr === 2) || (df === 2 && dr === 1);
+  const f = (v) => v.toFixed(1);
+
+  let linePath;
+  let headPoints;
+  if (isKnight) {
+    const corner = dr === 2 ? { x: p1.x, y: p2.y } : { x: p2.x, y: p1.y };
+    const l1 = Math.hypot(corner.x - p1.x, corner.y - p1.y) || 1;
+    const u1x = (corner.x - p1.x) / l1, u1y = (corner.y - p1.y) / l1;
+    const l2 = Math.hypot(p2.x - corner.x, p2.y - corner.y) || 1;
+    const u2x = (p2.x - corner.x) / l2, u2y = (p2.y - corner.y) / l2;
+    const n2x = -u2y, n2y = u2x;
+    const tipX = p2.x - u2x * 16, tipY = p2.y - u2y * 16;
+    const bx = tipX - u2x * 24, by = tipY - u2y * 24;
+    linePath = `M ${f(p1.x + u1x * 24)} ${f(p1.y + u1y * 24)} L ${f(corner.x)} ${f(corner.y)} L ${f(bx)} ${f(by)}`;
+    headPoints = `${f(tipX)},${f(tipY)} ${f(bx + n2x * 14)},${f(by + n2y * 14)} ${f(bx - n2x * 14)},${f(by - n2y * 14)}`;
+  } else {
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    const nx = -uy, ny = ux;
+    const tipX = p2.x - ux * 16, tipY = p2.y - uy * 16;
+    const bx = tipX - ux * 24, by = tipY - uy * 24;
+    linePath = `M ${f(p1.x + ux * 24)} ${f(p1.y + uy * 24)} L ${f(bx)} ${f(by)}`;
+    headPoints = `${f(tipX)},${f(tipY)} ${f(bx + nx * 14)},${f(by + ny * 14)} ${f(bx - nx * 14)},${f(by - ny * 14)}`;
+  }
+
+  return `<g opacity="${opacity}"><path d="${linePath}" fill="none" stroke="${color}" stroke-width="7.5" stroke-dasharray="14 12" stroke-linecap="round" stroke-linejoin="round" /><polygon points="${headPoints}" fill="${color}" /></g>`;
+}
+
+const ARROW_STYLE_PRESETS = {
+  chesscom: { shaft1: 12.5, shaft2: 9.5, head1: 27, head2: 20, headLen1: 36, headLen2: 28, op1: 0.86, op2: 0.66, stroke: "rgba(20,16,12,0.22)", sw: 2 },
+  classic:  { shaft1: 10,   shaft2: 7.5, head1: 24, head2: 18, headLen1: 34, headLen2: 26, op1: 0.90, op2: 0.72, stroke: "rgba(20,16,12,0.45)", sw: 2.8 },
+  minimal:  { shaft1: 6.5,  shaft2: 5,   head1: 17, head2: 13, headLen1: 26, headLen2: 20, op1: 0.88, op2: 0.64, stroke: "none", sw: 0 },
+};
+
+function buildArrowSvg(pos, themeCfg) {
+  const arrowsToDraw = pos.arrows.slice(0, state.arrows);
+  const styleCfg = ARROW_STYLE_PRESETS[state.arrowStyle] || ARROW_STYLE_PRESETS.chesscom;
+  const palette = state.arrowStyle === "chesscom"
+    ? ["#e89c2e", "#3b9d7b", "#5c9ce6", "#9aa3ad"]
+    : [themeCfg.a1, themeCfg.a2, themeCfg.a3, themeCfg.a4];
+
   let shapes = "";
 
-  if (!state.stealthDot) {
-    arrowsToDraw.forEach((a, idx) => {
-      const col = colors[idx] || themeCfg.a1;
-      defs += `
-        <marker id="${uidPrefix}-arr-${idx}" viewBox="0 0 10 10" refX="7.2" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse">
-          <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="${col}" />
-        </marker>
-      `;
-    });
-
-    if (state.showPonder && pos.ponder) {
-      defs += `
-        <marker id="${uidPrefix}-ponder" viewBox="0 0 10 10" refX="7.2" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
-          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#facc15" />
-        </marker>
-      `;
-    }
-    if (state.showThreat && pos.threat) {
-      defs += `
-        <marker id="${uidPrefix}-threat" viewBox="0 0 10 10" refX="7.2" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
-          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#ef4444" />
-        </marker>
-      `;
-    }
+  if (!state.stealthDot && state.showThreat && pos.threat) {
+    shapes += buildDashedAuxArrow(squareToBoardCoords(pos.threat.from), squareToBoardCoords(pos.threat.to), "#df5c52", 0.78);
+  }
+  if (!state.stealthDot && state.showPonder && pos.ponder) {
+    shapes += buildDashedAuxArrow(squareToBoardCoords(pos.ponder.from), squareToBoardCoords(pos.ponder.to), "#e8be4f", 0.78);
   }
 
   for (let i = arrowsToDraw.length - 1; i >= 0; i--) {
     const a = arrowsToDraw[i];
-    const col = colors[i] || themeCfg.a1;
-    const p1 = squareToCoords(a.from);
-    const p2 = squareToCoords(a.to);
+    const col = palette[i] || themeCfg.a1;
+    const p1 = squareToBoardCoords(a.from);
+    const p2 = squareToBoardCoords(a.to);
 
     if (state.stealthDot) {
-      const r = i === 0 ? 2.4 : 1.7;
-      const op = i === 0 ? 0.95 : 0.7;
-      shapes += `
-        <circle cx="${p1.x}" cy="${p1.y}" r="1.4" fill="${col}" opacity="0.55" />
-        <circle cx="${p2.x}" cy="${p2.y}" r="${r}" fill="${col}" opacity="${op}" />
-        <circle cx="${p2.x}" cy="${p2.y}" r="${r + 1.3}" fill="none" stroke="${col}" stroke-width="0.5" opacity="0.5" />
-      `;
+      const r = i === 0 ? 18 : 13;
+      const op = i === 0 ? 0.92 : 0.68;
+      shapes += `<circle cx="${p1.x}" cy="${p1.y}" r="10" fill="${col}" opacity="0.5" /><circle cx="${p2.x}" cy="${p2.y}" r="${r}" fill="${col}" opacity="${op}" stroke="rgba(16,14,12,0.45)" stroke-width="2.5" /><circle cx="${p2.x}" cy="${p2.y}" r="${r + 9}" fill="none" stroke="${col}" stroke-width="3.5" opacity="0.45" />`;
     } else {
-      const dx = p2.x - p1.x;
-      const dy = p2.y - p1.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const trim = 2.6;
-      const ex = p2.x - (dx / len) * trim;
-      const ey = p2.y - (dy / len) * trim;
-      const sw = i === 0 ? 2.15 : 1.55;
-      const op = i === 0 ? 0.92 : 0.72;
-      shapes += `
-        <line x1="${p1.x}" y1="${p1.y}" x2="${ex}" y2="${ey}"
-          stroke="${col}" stroke-width="${sw}" stroke-linecap="round"
-          stroke-opacity="${op}" marker-end="url(#${uidPrefix}-arr-${i})" />
-      `;
+      const isPrimary = i === 0;
+      const d = buildSeamlessArrowPath(p1, p2, styleCfg, isPrimary);
+      const op = isPrimary ? styleCfg.op1 : styleCfg.op2;
+      const strokeAttr = styleCfg.sw > 0 ? `stroke="${styleCfg.stroke}" stroke-width="${styleCfg.sw}" stroke-linejoin="round"` : "";
+      shapes += `<path d="${d}" fill="${col}" fill-opacity="${op}" ${strokeAttr} />`;
     }
   }
 
-  if (!state.stealthDot && state.showPonder && pos.ponder) {
-    const p1 = squareToCoords(pos.ponder.from);
-    const p2 = squareToCoords(pos.ponder.to);
-    const dx = p2.x - p1.x;
-    const dy = p2.y - p1.y;
-    const len = Math.hypot(dx, dy) || 1;
-    shapes += `
-      <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x - (dx / len) * 2.5}" y2="${p2.y - (dy / len) * 2.5}"
-        stroke="#facc15" stroke-width="1.25" stroke-dasharray="2.1 1.6"
-        stroke-opacity="0.78" marker-end="url(#${uidPrefix}-ponder)" />
-    `;
-  }
-
-  if (!state.stealthDot && state.showThreat && pos.threat) {
-    const p1 = squareToCoords(pos.threat.from);
-    const p2 = squareToCoords(pos.threat.to);
-    const dx = p2.x - p1.x;
-    const dy = p2.y - p1.y;
-    const len = Math.hypot(dx, dy) || 1;
-    shapes += `
-      <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x - (dx / len) * 2.5}" y2="${p2.y - (dy / len) * 2.5}"
-        stroke="#ef4444" stroke-width="1.25" stroke-dasharray="1.8 1.5"
-        stroke-opacity="0.78" marker-end="url(#${uidPrefix}-threat)" />
-    `;
-  }
-
-  return `<svg class="overlay-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><defs>${defs}</defs>${shapes}</svg>`;
+  return `<svg class="overlay-svg" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${shapes}</svg>`;
 }
 
 function renderBoardStage(containerId, pos, themeCfg, uidPrefix) {
   const stage = document.getElementById(containerId);
   if (!stage) return;
+
+  stage.classList.toggle("hide-coords", !state.showCoords);
 
   const board = parseFenBoard(pos.fen);
   const files = "abcdefgh";
@@ -754,13 +812,17 @@ function renderBoardStage(containerId, pos, themeCfg, uidPrefix) {
       const isLast = pos.lastMove && pos.lastMove.includes(sqName);
       const piece = board[r][c];
 
+      let coordHtml = "";
+      if (c === 0) coordHtml += `<span class="sq-coord coord-rank">${8 - r}</span>`;
+      if (r === 7) coordHtml += `<span class="sq-coord coord-file">${files[c]}</span>`;
+
       let pieceHtml = "";
       if (piece && PIECE_SVG[piece]) {
         const isWhite = piece === piece.toUpperCase();
         pieceHtml = `<span class="piece ${isWhite ? "white" : "black"}">${PIECE_SVG[piece]}</span>`;
       }
 
-      gridHtml += `<div class="sq ${isLight ? "light" : "dark"} ${isLast ? "last-move" : ""}">${pieceHtml}</div>`;
+      gridHtml += `<div class="sq ${isLight ? "light" : "dark"} ${isLast ? "last-move" : ""}">${coordHtml}${pieceHtml}</div>`;
     }
   }
   gridHtml += "</div>" + buildArrowSvg(pos, themeCfg, uidPrefix) + "</div>";
@@ -924,6 +986,17 @@ function initSandboxControls() {
     clearActiveProfile();
     syncWorkstations();
   });
+
+  const arrowStyleRow = document.getElementById("arrow-style-pills");
+  if (arrowStyleRow) {
+    arrowStyleRow.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-arrow-style]");
+      if (!btn) return;
+      state.arrowStyle = btn.dataset.arrowStyle;
+      arrowStyleRow.querySelectorAll(".pill").forEach((el) => el.classList.toggle("active", el === btn));
+      syncWorkstations();
+    });
+  }
 
   const themeRow = document.getElementById("theme-pills");
   themeRow.addEventListener("click", (e) => {
@@ -1291,7 +1364,7 @@ function tryRenderGsiButton() {
   }
   btnContainer.innerHTML = "";
   gsi.renderButton(btnContainer, {
-    theme: "filled_black",
+    theme: "outline",
     size: "large",
     type: "standard",
     shape: "pill",
@@ -1833,10 +1906,509 @@ function initGuidesAndFaq() {
   renderList();
 }
 
+const THEME_STORAGE_KEY = "chp_site_theme";
+const SUPPORT_STORAGE_KEY = "chp_support_tickets";
+
+function initThemeSwitcher() {
+  const btn = document.getElementById("nav-theme-toggle");
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+  function applyTheme(next) {
+    const mode = next === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", mode);
+    if (btn) {
+      btn.textContent = mode === "dark" ? "☀️" : "🌙";
+      btn.title = mode === "dark" ? "Включить светлую тему" : "Включить тёмную тему";
+    }
+    if (metaTheme) {
+      metaTheme.setAttribute("content", mode === "dark" ? "#111412" : "#f6f3ec");
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, mode);
+    } catch {}
+  }
+
+  applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
+  btn?.addEventListener("click", () => {
+    const active = document.documentElement.getAttribute("data-theme") || "dark";
+    applyTheme(active === "dark" ? "light" : "dark");
+  });
+}
+
+let _brilliantAudioCtx = null;
+let _introSoundEnabled = true;
+
+function ensureAudioCtx() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!_brilliantAudioCtx) _brilliantAudioCtx = new AC();
+    if (_brilliantAudioCtx.state === "suspended") {
+      _brilliantAudioCtx.resume().catch(() => {});
+    }
+    return _brilliantAudioCtx;
+  } catch {
+    return null;
+  }
+}
+
+function playBrilliantSound(force = false) {
+  if (!_introSoundEnabled && !force) return false;
+  const ctx = ensureAudioCtx();
+  if (!ctx) return false;
+  if (ctx.state === "suspended" && !force) return false;
+
+  try {
+    const now = ctx.currentTime;
+
+    const tapOsc = ctx.createOscillator();
+    const tapGain = ctx.createGain();
+    tapOsc.type = "triangle";
+    tapOsc.frequency.setValueAtTime(190, now);
+    tapOsc.frequency.exponentialRampToValueAtTime(68, now + 0.065);
+    tapGain.gain.setValueAtTime(0.24, now);
+    tapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+    tapOsc.connect(tapGain);
+    tapGain.connect(ctx.destination);
+    tapOsc.start(now);
+    tapOsc.stop(now + 0.09);
+
+    const notes = [
+      { freq: 587.33, delay: 0.03, gain: 0.095, dur: 0.52 },
+      { freq: 739.99, delay: 0.09, gain: 0.09,  dur: 0.58 },
+      { freq: 880.00, delay: 0.15, gain: 0.085, dur: 0.65 },
+      { freq: 1174.66, delay: 0.22, gain: 0.11, dur: 0.85 },
+    ];
+    notes.forEach(({ freq, delay, gain, dur }) => {
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const g = ctx.createGain();
+      const og = ctx.createGain();
+      osc.type = "sine";
+      overtone.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + delay);
+      overtone.frequency.setValueAtTime(freq * 2, now + delay);
+
+      g.gain.setValueAtTime(0.0001, now + delay);
+      g.gain.linearRampToValueAtTime(gain, now + delay + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + delay + dur);
+
+      og.gain.setValueAtTime(0.0001, now + delay);
+      og.gain.linearRampToValueAtTime(gain * 0.22, now + delay + 0.012);
+      og.gain.exponentialRampToValueAtTime(0.0005, now + delay + dur * 0.55);
+
+      osc.connect(g);
+      overtone.connect(og);
+      g.connect(ctx.destination);
+      og.connect(ctx.destination);
+      osc.start(now + delay);
+      overtone.start(now + delay);
+      osc.stop(now + delay + dur + 0.02);
+      overtone.stop(now + delay + dur + 0.02);
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function mountIntroKnight() {
+  const slot = document.getElementById("intro-knight-slot");
+  if (slot && PIECE_SVG?.N) {
+    slot.innerHTML = PIECE_SVG.N;
+  }
+}
+
+function initIntroAndReveal() {
+  const intro = document.getElementById("chp-intro");
+  const skipBtn = document.getElementById("intro-skip-btn");
+  const soundBtn = document.getElementById("intro-sound-btn");
+  const replayBtn = document.getElementById("btn-replay-intro");
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let introTimer = null;
+  let soundTimer = null;
+  let hideTimer = null;
+
+  function syncSoundBtn() {
+    if (!soundBtn) return;
+    const isMuted = !_introSoundEnabled;
+    soundBtn.classList.toggle("sound-on", !isMuted);
+    soundBtn.textContent = isEn()
+      ? isMuted ? "🔇 Sound off" : "🔊 Move sound"
+      : isMuted ? "🔇 Без звука" : "🔊 Звук хода";
+  }
+
+  function revealPage() {
+    document.body.classList.remove("intro-active");
+    document.body.classList.add("page-ready");
+  }
+
+  function clearIntroTimers() {
+    if (introTimer) { clearTimeout(introTimer); introTimer = null; }
+    if (soundTimer) { clearTimeout(soundTimer); soundTimer = null; }
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+  }
+
+  function finishIntro() {
+    if (!intro) {
+      revealPage();
+      return;
+    }
+    if (introTimer) { clearTimeout(introTimer); introTimer = null; }
+    if (soundTimer) { clearTimeout(soundTimer); soundTimer = null; }
+    if (intro.classList.contains("is-leaving") || intro.classList.contains("is-done")) return;
+    intro.classList.add("is-leaving");
+    revealPage();
+    hideTimer = setTimeout(() => {
+      intro.classList.add("is-done");
+    }, 880);
+  }
+
+  function playIntro() {
+    if (!intro || reducedMotion) {
+      if (intro) intro.classList.add("is-done");
+      revealPage();
+      return;
+    }
+    clearIntroTimers();
+
+    document.body.classList.remove("page-ready");
+    document.body.classList.add("intro-active");
+    intro.classList.remove("is-done", "is-leaving");
+
+    const stage = intro.querySelector(".intro-stage");
+    if (stage) {
+      const clone = stage.cloneNode(true);
+      stage.replaceWith(clone);
+    }
+    mountIntroKnight();
+    syncSoundBtn();
+
+    soundTimer = setTimeout(() => {
+      playBrilliantSound(false);
+    }, 1460);
+
+    introTimer = setTimeout(finishIntro, 3250);
+  }
+
+  const unlockOnce = () => {
+    ensureAudioCtx();
+    document.removeEventListener("pointerdown", unlockOnce);
+    document.removeEventListener("keydown", unlockOnce);
+  };
+  document.addEventListener("pointerdown", unlockOnce, { once: true });
+  document.addEventListener("keydown", unlockOnce, { once: true });
+
+  if (soundBtn) {
+    soundBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ensureAudioCtx();
+      _introSoundEnabled = true;
+      syncSoundBtn();
+      playBrilliantSound(true);
+    });
+  }
+  if (skipBtn) {
+    skipBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      finishIntro();
+    });
+  }
+  if (intro) {
+    intro.addEventListener("click", (e) => {
+      if (e.target === intro) finishIntro();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.body.classList.contains("intro-active")) {
+      finishIntro();
+    }
+  });
+  if (replayBtn) {
+    replayBtn.addEventListener("click", () => {
+      ensureAudioCtx();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      playIntro();
+    });
+  }
+  window.addEventListener("chp-lang-change", syncSoundBtn);
+
+  mountIntroKnight();
+  playIntro();
+
+  const sections = document.querySelectorAll(".reveal-section");
+  if (!sections.length) return;
+  if (reducedMotion || typeof IntersectionObserver === "undefined") {
+    sections.forEach((s) => s.classList.add("is-visible"));
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
+  );
+  sections.forEach((s) => io.observe(s));
+}
+
+function loadSavedTickets() {
+  try {
+    const raw = localStorage.getItem(SUPPORT_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(0, 12) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveTickets(list) {
+  try {
+    localStorage.setItem(SUPPORT_STORAGE_KEY, JSON.stringify(list.slice(0, 12)));
+  } catch {}
+}
+
+function initSupportWidget() {
+  const modal = document.getElementById("support-modal");
+  const closeBtn = document.getElementById("support-modal-close");
+  const form = document.getElementById("support-form");
+  const histView = document.getElementById("support-history-view");
+  const histList = document.getElementById("support-history-list");
+  const statusEl = document.getElementById("sup-status");
+  const topicsRow = document.getElementById("sup-topics");
+  const submitBtn = document.getElementById("sup-submit");
+  const fabDot = document.getElementById("support-fab-dot");
+  if (!modal || !form) return;
+
+  let activeTopic = "help";
+
+  function showSupStatus(msg, kind = "") {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.className = `loader-status ${msg ? "show" : ""} ${kind}`;
+  }
+
+  function switchSupTab(tab) {
+    modal.querySelectorAll(".support-tab").forEach((b) => b.classList.toggle("active", b.dataset.stab === tab));
+    form.hidden = tab !== "write";
+    if (histView) histView.hidden = tab !== "history";
+    if (tab === "history") {
+      refreshHistory(true);
+    }
+  }
+
+  function openSupport(tab = "write") {
+    modal.hidden = false;
+    syncBodyScrollLock();
+    switchSupTab(tab);
+  }
+
+  function closeSupport() {
+    modal.hidden = true;
+    syncBodyScrollLock();
+  }
+
+  document.querySelectorAll("[data-open-support]").forEach((el) => {
+    el.addEventListener("click", () => openSupport("write"));
+  });
+  closeBtn?.addEventListener("click", closeSupport);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeSupport();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !modal.hidden) closeSupport();
+  });
+
+  modal.querySelectorAll(".support-tab").forEach((btn) => {
+    btn.addEventListener("click", () => switchSupTab(btn.dataset.stab));
+  });
+
+  topicsRow?.addEventListener("click", (e) => {
+    const pill = e.target.closest("[data-topic]");
+    if (!pill) return;
+    activeTopic = pill.dataset.topic;
+    topicsRow.querySelectorAll(".pill").forEach((p) => p.classList.toggle("active", p === pill));
+  });
+
+  function formatSupStatusLabel(st) {
+    if (isEn()) {
+      if (st === "in_progress") return "In progress";
+      if (st === "closed") return "Resolved";
+      return "New";
+    }
+    if (st === "in_progress") return "В работе";
+    if (st === "closed") return "Решено";
+    return "Новое";
+  }
+
+  async function refreshHistory(markSeen = false) {
+    const saved = loadSavedTickets();
+    if (!saved.length) {
+      if (histList) {
+        histList.innerHTML = `<div style="text-align:center; color:var(--ink-2); padding:22px; font-size:0.88rem;">${
+          isEn() ? "No sent messages yet." : "Вы ещё не отправляли сообщений."
+        }</div>`;
+      }
+      if (fabDot) fabDot.hidden = true;
+      return;
+    }
+    try {
+      const res = await fetch(`${getWorkerBase()}/api/support/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tickets: saved.map((t) => ({ id: t.id, read_token: t.read_token })) }),
+      });
+      const data = await safeReadJson(res);
+      if (!res.ok || !data?.ok) {
+        if (histList) {
+          histList.innerHTML = `<div style="color:var(--err-ink); padding:14px; font-size:0.86rem;">${
+            isEn() ? "Could not load ticket status right now." : "Не удалось загрузить статус обращений."
+          }</div>`;
+        }
+        return;
+      }
+      const tickets = Array.isArray(data.tickets) ? data.tickets : [];
+      let hasUnread = false;
+      const updatedSaved = saved.map((s) => {
+        const live = tickets.find((x) => x.id === s.id);
+        const replyCount = live?.replies?.length || 0;
+        const prevSeen = Number(s.seenReplies || 0);
+        if (replyCount > prevSeen && !markSeen) hasUnread = true;
+        return markSeen ? { ...s, seenReplies: replyCount } : s;
+      });
+      if (markSeen) saveTickets(updatedSaved);
+      if (fabDot) fabDot.hidden = !hasUnread;
+
+      if (!histList) return;
+      if (!tickets.length) {
+        histList.innerHTML = `<div style="text-align:center; color:var(--ink-2); padding:22px; font-size:0.88rem;">${
+          isEn() ? "No active tickets found." : "Обращения не найдены."
+        }</div>`;
+        return;
+      }
+      histList.innerHTML = tickets
+        .map((t) => {
+          const repliesHtml = (t.replies || [])
+            .map(
+              (r) => `
+              <div class="support-reply-box">
+                <small>${isEn() ? "Support reply" : "Ответ поддержки"}</small>
+                <div style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(r.text)}</div>
+              </div>`
+            )
+            .join("");
+          return `
+            <div class="support-ticket-card">
+              <div class="support-ticket-head">
+                <span class="mono" style="font-size:0.78rem; font-weight:700; color:var(--brass);">${escapeHtml(t.id)}</span>
+                <span class="support-badge ${escapeHtml(t.status)}">${escapeHtml(formatSupStatusLabel(t.status))}</span>
+              </div>
+              <div style="font-size:0.88rem; color:var(--ink-1); white-space:pre-wrap; word-break:break-word;">${escapeHtml(t.message)}</div>
+              ${repliesHtml}
+            </div>
+          `;
+        })
+        .join("");
+    } catch {
+      if (histList) {
+        histList.innerHTML = `<div style="color:var(--err-ink); padding:14px; font-size:0.86rem;">${
+          isEn() ? "Network error while checking tickets." : "Ошибка сети при проверке обращений."
+        }</div>`;
+      }
+    }
+  }
+
+  document.getElementById("sup-refresh-history")?.addEventListener("click", () => refreshHistory(true));
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("sup-name")?.value.trim() || "";
+    const contact = document.getElementById("sup-contact")?.value.trim() || "";
+    const message = document.getElementById("sup-message")?.value.trim() || "";
+    const website = document.getElementById("sup-website")?.value.trim() || "";
+
+    if (!contact || contact.length < 2) {
+      showSupStatus(
+        isEn() ? "Please enter your Telegram, email, or FunPay nickname so we can reply." : "Укажите Telegram, почту или ник на FunPay, чтобы мы могли ответить.",
+        "err"
+      );
+      document.getElementById("sup-contact")?.focus();
+      return;
+    }
+    if (!message || message.length < 4) {
+      showSupStatus(isEn() ? "Please write a short message." : "Напишите, пожалуйста, пару слов о вопросе.", "err");
+      document.getElementById("sup-message")?.focus();
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    showSupStatus(isEn() ? "Sending message..." : "Отправляем сообщение...", "");
+
+    try {
+      const res = await fetch(`${getWorkerBase()}/api/support`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          contact,
+          topic: activeTopic,
+          message,
+          website,
+          meta: `v0.7.7.1 · ${getLang().toUpperCase()}`,
+        }),
+      });
+      const data = await safeReadJson(res);
+      if (!res.ok || !data?.ok || !data.id) {
+        const errMsg =
+          data?.err === "rate_limited"
+            ? isEn()
+              ? "Too many messages. Please wait a few minutes."
+              : "Слишком много сообщений подряд. Подождите пару минут."
+            : isEn()
+            ? "Could not send message. Please try Telegram below."
+            : "Не удалось отправить. Попробуйте написать в Telegram ниже.";
+        showSupStatus(errMsg, "err");
+        return;
+      }
+
+      const saved = loadSavedTickets();
+      saved.unshift({ id: data.id, read_token: data.read_token, seenReplies: 0 });
+      saveTickets(saved);
+
+      document.getElementById("sup-message").value = "";
+      showSupStatus(
+        isEn()
+          ? `Sent! Ticket ${data.id}. We'll reply to your contact and in «My Tickets».`
+          : `Отправлено! Номер обращения: ${data.id}. Ответим в ваш контакт и во вкладку «Мои обращения».`,
+        "ok"
+      );
+    } catch {
+      showSupStatus(
+        isEn() ? "Connection error. Please try again or write in Telegram." : "Нет связи с сервером. Попробуйте ещё раз или напишите в Telegram.",
+        "err"
+      );
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  if (loadSavedTickets().length > 0) {
+    refreshHistory(false);
+  }
+}
+
+initThemeSwitcher();
 initLanguageSwitcher();
 initSandboxControls();
 initFeaturesExplorer();
 initGuidesAndFaq();
 initLoaderDownload();
 initGoogleAuth();
+initSupportWidget();
 syncWorkstations();
+initIntroAndReveal();
