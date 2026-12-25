@@ -1,6 +1,7 @@
 import { FEATURES_CATALOG, PROFILES_CATALOG } from "./features_data.js?v=0.7.5-3";
 import { SITE_CONFIG } from "./config.js?v=0.7.5-3";
 import { getLang, initLanguageSwitcher, t } from "./i18n.js?v=0.7.7.2";
+import { PIECE_SVG } from "./chess_pieces.js?v=0.7.7.3";
 
 const isEn = () => getLang() === "en";
 
@@ -744,7 +745,7 @@ function renderBoardStage(containerId, pos, themeCfg, uidPrefix) {
 
   const board = parseFenBoard(pos.fen);
   const files = "abcdefgh";
-  let gridHtml = '<div class="board-grid">';
+  let gridHtml = '<div class="board-inner"><div class="board-grid">';
 
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
@@ -753,23 +754,17 @@ function renderBoardStage(containerId, pos, themeCfg, uidPrefix) {
       const isLast = pos.lastMove && pos.lastMove.includes(sqName);
       const piece = board[r][c];
 
-      let coordHtml = "";
-      if (state.showCoords) {
-        if (c === 0) coordHtml += `<span class="sq-coord rank">${8 - r}</span>`;
-        if (r === 7) coordHtml += `<span class="sq-coord file">${files[c]}</span>`;
-      }
-
       let pieceHtml = "";
-      if (piece && PIECE_UNICODE[piece]) {
+      if (piece && PIECE_SVG[piece]) {
         const isWhite = piece === piece.toUpperCase();
-        pieceHtml = `<span class="piece ${isWhite ? "white" : "black"}">${PIECE_UNICODE[piece]}</span>`;
+        pieceHtml = `<span class="piece ${isWhite ? "white" : "black"}">${PIECE_SVG[piece]}</span>`;
       }
 
-      gridHtml += `<div class="sq ${isLight ? "light" : "dark"} ${isLast ? "last-move" : ""}">${coordHtml}${pieceHtml}</div>`;
+      gridHtml += `<div class="sq ${isLight ? "light" : "dark"} ${isLast ? "last-move" : ""}">${pieceHtml}</div>`;
     }
   }
-  gridHtml += "</div>";
-  stage.innerHTML = gridHtml + buildArrowSvg(pos, themeCfg, uidPrefix);
+  gridHtml += "</div>" + buildArrowSvg(pos, themeCfg, uidPrefix) + "</div>";
+  stage.innerHTML = gridHtml;
 }
 
 function syncWorkstations() {
