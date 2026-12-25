@@ -21,16 +21,19 @@
       <div class="auth-modal-head">
         <div>
           <div class="section-kicker" style="margin-bottom:4px;">ChessHelper Pro · Desktop Auth</div>
-          <h2 style="margin:0; font-size:1.35rem;">Вход в приложение и загрузчик</h2>
+          <h2 style="margin:0; font-size:1.35rem;" data-i18n="title">Вход в приложение и загрузчик</h2>
         </div>
-        <a class="btn btn-ghost btn-sm" href="./">На сайт</a>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn btn-ghost btn-sm" id="da-lang-toggle" type="button" style="font-family:var(--font-mono); font-weight:700;">RU / EN</button>
+          <a class="btn btn-ghost btn-sm" href="./" data-i18n="home">На сайт</a>
+        </div>
       </div>
 
-      <p id="app-desc" style="margin:0 0 16px; color:var(--text-muted); font-size:0.9rem; line-height:1.5;">
+      <p id="app-desc" style="margin:0 0 16px; color:var(--text-muted); font-size:0.9rem; line-height:1.5;" data-i18n-html="desc">
         Авторизуйтесь через Google (Gmail). Аккаунты со статусом <strong>Бета-тестер</strong> могут скачивать и запускать BETA-версию без лицензионного ключа.
       </p>
 
-      <div id="view-loading" class="loader-status show" style="margin-bottom:12px;">
+      <div id="view-loading" class="loader-status show" style="margin-bottom:12px;" data-i18n="loading">
         Инициализация Google Auth...
       </div>
 
@@ -50,20 +53,20 @@
           </div>
         </div>
 
-        <div id="u-beta-warning" class="beta-account-banner" style="border-color:rgba(245,158,11,0.5); color:#fde68a;" hidden>
+        <div id="u-beta-warning" class="beta-account-banner" style="border-color:rgba(245,158,11,0.5); color:#fde68a;" hidden data-i18n-html="beta_warn">
           У этого аккаунта пока нет статуса <strong>Бета-тестера</strong>. Попросите администратора выдать его в админ-панели, иначе вход в BETA без ключа будет отклонён.
         </div>
 
         <div style="display:flex; flex-direction:column; gap:10px;">
           <div id="callback-port-hint" class="mono" style="font-size:0.75rem; color:var(--text-dim); text-align:center;" hidden></div>
-          <button id="btn-send-to-app" class="btn btn-primary" type="button">
+          <button id="btn-send-to-app" class="btn btn-primary" type="button" data-i18n="send_to_app">
             Передать вход в приложение →
           </button>
           <div style="display:flex; gap:8px;">
-            <button id="btn-copy-token" class="btn btn-secondary btn-sm" type="button" style="flex:1;">
+            <button id="btn-copy-token" class="btn btn-secondary btn-sm" type="button" style="flex:1;" data-i18n="copy_token">
               Скопировать токен входа
             </button>
-            <button id="btn-switch-acc" class="btn btn-ghost btn-sm" type="button" style="color:#fca5a5;">
+            <button id="btn-switch-acc" class="btn btn-ghost btn-sm" type="button" style="color:#fca5a5;" data-i18n="switch_acc">
               Сменить аккаунт
             </button>
           </div>
@@ -79,6 +82,6 @@
     <input type="hidden" name="token" id="cb-token" />
   </form>
 
-  <script type="module" src="./desktop-auth.js?v=0.7.5-3"></script>
+  <script type="module" src="./desktop-auth.js?v=0.7.7.5"></script>
 </body>
 </html>

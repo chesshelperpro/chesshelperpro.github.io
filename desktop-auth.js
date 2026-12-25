@@ -1,7 +1,70 @@
 import { SITE_CONFIG } from "./config.js?v=0.7.5-3";
 
 const AUTH_KEY = "ch_user_session";
+const LANG_KEY = "chp_site_lang";
 const BLOCKED_CALLBACK_PORTS = new Set([8765, 8787]);
+
+function detectLang() {
+  try {
+    const q = (new URLSearchParams(window.location.search).get("lang") || "").toLowerCase();
+    if (q === "en" || q === "ru") return q;
+  } catch {}
+  try {
+    const saved = (localStorage.getItem(LANG_KEY) || "").toLowerCase();
+    if (saved === "en" || saved === "ru") return saved;
+  } catch {}
+  try {
+    return /^(ru|be|uk|kk)\b/.test((navigator.language || "ru").toLowerCase()) ? "ru" : "en";
+  } catch {
+    return "ru";
+  }
+}
+
+let currentLang = detectLang();
+const isEn = () => currentLang === "en";
+
+const DA_STR = {
+  ru: {
+    page_title: "Вход в приложение ChessHelper Pro — Google (Gmail)",
+    title: "Вход в приложение и загрузчик",
+    home: "На сайт",
+    desc: 'Авторизуйтесь через Google (Gmail). Аккаунты со статусом <strong>Бета-тестер</strong> могут скачивать и запускать BETA-версию без лицензионного ключа.',
+    loading: "Инициализация Google Auth...",
+    beta_warn: 'У этого аккаунта пока нет статуса <strong>Бета-тестера</strong>. Попросите администратора выдать его в админ-панели, иначе вход в BETA без ключа будет отклонён.',
+    send_to_app: "Передать вход в приложение →",
+    copy_token: "Скопировать токен входа",
+    switch_acc: "Сменить аккаунт",
+  },
+  en: {
+    page_title: "Sign in to ChessHelper Pro — Google (Gmail)",
+    title: "Sign in to App & Loader",
+    home: "Website",
+    desc: 'Sign in with Google (Gmail). Accounts with <strong>Beta Tester</strong> status can download and launch the BETA version without a license key.',
+    loading: "Initializing Google Auth...",
+    beta_warn: 'This account does not have <strong>Beta Tester</strong> status yet. Ask an administrator to grant it in the admin panel, otherwise BETA sign-in without a key will be declined.',
+    send_to_app: "Send sign-in to app →",
+    copy_token: "Copy sign-in token",
+    switch_acc: "Switch account",
+  },
+};
+
+function applyLang() {
+  const dict = DA_STR[currentLang] || DA_STR.ru;
+  document.documentElement.lang = currentLang;
+  document.title = dict.page_title;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const k = el.getAttribute("data-i18n");
+    if (k && dict[k]) el.textContent = dict[k];
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+    const k = el.getAttribute("data-i18n-html");
+    if (k && dict[k]) el.innerHTML = dict[k];
+  });
+  const toggleBtn = document.getElementById("da-lang-toggle");
+  if (toggleBtn) toggleBtn.textContent = isEn() ? "EN / ru" : "RU / en";
+}
+
+let lastUser = null;
 const params = new URLSearchParams(window.location.search);
 const rawPort = (params.get("port") || "").trim();
 const portNum = /^\d{4,5}$/.test(rawPort) ? Number(rawPort) : 0;
@@ -57,10 +120,20 @@ function showStatus(text, kind = "") {
 
 function sendTokenToDesktop(token) {
   if (!validCallback) {
-    showStatus("Откройте эту страницу из кнопки «Войти через Google» внутри приложения или загрузчика (или скопируйте токен вручную).", "err");
+    showStatus(
+      isEn()
+        ? "Open this page from the «Sign in with Google» button inside the app or loader (or copy the token manually)."
+        : "Откройте эту страницу из кнопки «Войти через Google» внутри приложения или загрузчика (или скопируйте токен вручную).",
+      "err"
+    );
     return;
   }
-  showStatus(`Отправка авторизации в приложение (127.0.0.1:${portNum})...`, "ok");
+  showStatus(
+    isEn()
+      ? `Sending sign-in to the app (127.0.0.1:${portNum})...`
+      : `Отправка авторизации в приложение (127.0.0.1:${portNum})...`,
+    "ok"
+  );
   const form = document.getElementById("callback-form");
   form.action = `http://127.0.0.1:${portNum}/callback`;
   document.getElementById("cb-state").value = stateVal;
@@ -69,6 +142,7 @@ function sendTokenToDesktop(token) {
 }
 
 function renderUser(user) {
+  lastUser = user;
   viewLoading.className = "loader-status";
   viewGuest.hidden = true;
   viewUser.hidden = false;
@@ -83,15 +157,15 @@ function renderUser(user) {
     av.hidden = true;
   }
 
-  document.getElementById("u-name").textContent = user.name || user.email || "Аккаунт";
+  document.getElementById("u-name").textContent = user.name || user.email || (isEn() ? "Account" : "Аккаунт");
   document.getElementById("u-email").textContent = user.email || "";
 
   const chips = [];
-  if (user.role === "owner") chips.push('<span class="role-chip owner">👑 Владелец</span>');
-  else if (user.role === "admin") chips.push('<span class="role-chip admin">🛡️ Администратор</span>');
-  else chips.push('<span class="role-chip">👤 Пользователь</span>');
+  if (user.role === "owner") chips.push(`<span class="role-chip owner">${isEn() ? "👑 Owner" : "👑 Владелец"}</span>`);
+  else if (user.role === "admin") chips.push(`<span class="role-chip admin">${isEn() ? "🛡️ Admin" : "🛡️ Администратор"}</span>`);
+  else chips.push(`<span class="role-chip">${isEn() ? "👤 User" : "👤 Пользователь"}</span>`);
   if (user.beta_tester || user.role === "owner") {
-    chips.push('<span class="role-chip beta">🧪 Бета-тестер</span>');
+    chips.push(`<span class="role-chip beta">${isEn() ? "🧪 Beta Tester" : "🧪 Бета-тестер"}</span>`);
   }
   document.getElementById("u-badges").innerHTML = chips.join("");
   document.getElementById("u-beta-warning").hidden = Boolean(user.can_download_beta);
@@ -100,7 +174,9 @@ function renderUser(user) {
   sendBtn.hidden = !validCallback;
   if (portHintEl) {
     if (validCallback) {
-      portHintEl.textContent = `Вход будет передан на локальный порт 127.0.0.1:${portNum}.`;
+      portHintEl.textContent = isEn()
+        ? `Sign-in will be sent to local port 127.0.0.1:${portNum}.`
+        : `Вход будет передан на локальный порт 127.0.0.1:${portNum}.`;
       portHintEl.hidden = false;
     } else {
       portHintEl.hidden = true;
@@ -109,6 +185,7 @@ function renderUser(user) {
 }
 
 function renderGuest() {
+  lastUser = null;
   viewLoading.className = "loader-status";
   viewUser.hidden = true;
   viewGuest.hidden = false;
@@ -119,10 +196,10 @@ function renderGuest() {
 async function onGoogleCredential(resp) {
   const credential = resp?.credential;
   if (!credential) {
-    showStatus("Google не вернул токен входа.", "err");
+    showStatus(isEn() ? "Google did not return a sign-in token." : "Google не вернул токен входа.", "err");
     return;
   }
-  showStatus("Проверка Google-аккаунта на сервере...", "");
+  showStatus(isEn() ? "Verifying Google account..." : "Проверка Google-аккаунта на сервере...", "");
   try {
     const res = await fetch(`${base}/api/auth/google`, {
       method: "POST",
@@ -131,7 +208,7 @@ async function onGoogleCredential(resp) {
     });
     const data = await safeReadJson(res);
     if (!res.ok || !data?.ok || !data.token) {
-      showStatus(`Ошибка входа: ${data?.err || res.status}`, "err");
+      showStatus(isEn() ? `Sign-in error: ${data?.err || res.status}` : `Ошибка входа: ${data?.err || res.status}`, "err");
       return;
     }
     currentToken = data.token;
@@ -139,23 +216,32 @@ async function onGoogleCredential(resp) {
     renderUser(data.user);
     if (validCallback) {
       if (data.user?.is_admin) {
-        // Для админов/владельцев требуем явное подтверждение перед передачей токена на localhost
-        showStatus(`Вход выполнен! Подтвердите передачу прав администратора в локальное приложение (127.0.0.1:${portNum}), нажав кнопку выше.`, "ok");
+        showStatus(
+          isEn()
+            ? `Signed in! Confirm sending admin access to the local app (127.0.0.1:${portNum}) by clicking the button above.`
+            : `Вход выполнен! Подтвердите передачу прав администратора в локальное приложение (127.0.0.1:${portNum}), нажав кнопку выше.`,
+          "ok"
+        );
       } else {
         sendTokenToDesktop(currentToken);
       }
     } else {
-      showStatus("Вход выполнен! Скопируйте токен ниже, если открывали страницу вручную.", "ok");
+      showStatus(
+        isEn()
+          ? "Signed in! Copy the token below if you opened this page manually."
+          : "Вход выполнен! Скопируйте токен ниже, если открывали страницу вручную.",
+        "ok"
+      );
     }
   } catch {
-    showStatus("Ошибка связи с сервером авторизации.", "err");
+    showStatus(isEn() ? "Could not reach the authentication server." : "Ошибка связи с сервером авторизации.", "err");
   }
 }
 
 function tryRenderGsi() {
   const box = document.getElementById("google-signin-btn");
   if (!googleClientId) {
-    showStatus("Google Client ID не настроен на сервере.", "err");
+    showStatus(isEn() ? "Google Client ID is not configured on the server." : "Google Client ID не настроен на сервере.", "err");
     return true;
   }
   const gsi = window.google?.accounts?.id;
@@ -174,7 +260,7 @@ function tryRenderGsi() {
     size: "large",
     shape: "pill",
     text: "continue_with",
-    locale: "ru",
+    locale: isEn() ? "en" : "ru",
     width: 310,
   });
   return true;
@@ -193,11 +279,21 @@ function ensureGsiRendered() {
       clearInterval(gsiPollTimer);
       gsiPollTimer = null;
       if (tries >= 25 && !window.google?.accounts?.id) {
-        showStatus("Не удалось загрузить Google Sign-In.", "err");
+        showStatus(isEn() ? "Could not load Google Sign-In." : "Не удалось загрузить Google Sign-In.", "err");
       }
     }
   }, 200);
 }
+
+document.getElementById("da-lang-toggle")?.addEventListener("click", () => {
+  currentLang = isEn() ? "ru" : "en";
+  try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
+  applyLang();
+  if (lastUser) renderUser(lastUser);
+  else if (gsiInited) tryRenderGsi();
+});
+
+applyLang();
 
 document.getElementById("btn-send-to-app").addEventListener("click", () => {
   if (currentToken) sendTokenToDesktop(currentToken);
@@ -210,9 +306,19 @@ document.getElementById("btn-copy-token").addEventListener("click", async () => 
       throw new Error("clipboard_unavailable");
     }
     await navigator.clipboard.writeText(currentToken);
-    showStatus("Токен входа скопирован! Его можно вставить в поле ключа в приложении или загрузчике.", "ok");
+    showStatus(
+      isEn()
+        ? "Sign-in token copied! You can paste it into the key field in the app or loader."
+        : "Токен входа скопирован! Его можно вставить в поле ключа в приложении или загрузчике.",
+      "ok"
+    );
   } catch {
-    showStatus("Не удалось автоматически скопировать токен в буфер обмена.", "err");
+    showStatus(
+      isEn()
+        ? "Could not copy the token to clipboard automatically."
+        : "Не удалось автоматически скопировать токен в буфер обмена.",
+      "err"
+    );
   }
 });
 
@@ -250,11 +356,21 @@ document.getElementById("btn-switch-acc").addEventListener("click", () => {
         currentToken = "";
         localStorage.removeItem(AUTH_KEY);
       } else {
-        showStatus("Временная ошибка сервера. Попробуйте обновить страницу.", "err");
+        showStatus(
+          isEn()
+            ? "Temporary server error. Please try refreshing the page."
+            : "Временная ошибка сервера. Попробуйте обновить страницу.",
+          "err"
+        );
         return;
       }
     } catch {
-      showStatus("Не удалось связаться с сервером для проверки сессии.", "err");
+      showStatus(
+        isEn()
+          ? "Could not reach the server to verify your session."
+          : "Не удалось связаться с сервером для проверки сессии.",
+        "err"
+      );
       return;
     }
   }

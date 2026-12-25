@@ -1,15 +1,68 @@
 import { FEATURES_CATALOG, PROFILES_CATALOG } from "./features_data.js?v=0.7.5-3";
+import { FEATURES_EN } from "./features_en.js?v=0.7.7.5";
 import { SITE_CONFIG } from "./config.js?v=0.7.5-3";
-import { getLang, initLanguageSwitcher, t } from "./i18n.js?v=0.7.7.4";
+import { getLang, initLanguageSwitcher, t } from "./i18n.js?v=0.7.7.5";
 import { PIECE_SVG } from "./chess_pieces.js?v=0.7.7.3";
 
 const isEn = () => getLang() === "en";
 
 const POS_EN = {
-  berlin: { label: "Ruy Lopez · Berlin", eco: "C65 · Berlin Defense", phase: "Middlegame", tactic: "Pressure on f7 & e5" },
-  sicilian: { label: "Sicilian · Najdorf", eco: "B90 · Sicilian Defense", phase: "Middlegame", tactic: "Kingside attack" },
-  fork: { label: "Tactics · Double Attack", eco: "Tactical Radar", phase: "Middlegame", tactic: "Knight fork on c7" },
-  mate: { label: "Attack · Mate in 3", eco: "Mate Radar", phase: "King Attack", tactic: "Sacrifice on h7 · #3" },
+  berlin: {
+    label: "Ruy Lopez · Berlin",
+    eco: "C65 · Berlin Defense",
+    phase: "Middlegame",
+    tactic: "Pressure on f7 & e5",
+    byMode: {
+      stockfish: "Exact calculation: O-O & Bxc6",
+      maia: "Natural development & castling",
+      lc0: "Positional plan & center hold",
+      rodent: "Dynamic piece play",
+      patricia: "Sharp center break & f7 pressure",
+      tri_engine: "3-in-1 blend: tempo & pressure",
+    },
+  },
+  sicilian: {
+    label: "Sicilian · Najdorf",
+    eco: "B90 · Sicilian Defense",
+    phase: "Middlegame",
+    tactic: "Kingside attack",
+    byMode: {
+      stockfish: "Forced kingside pawn storm",
+      maia: "Natural safety & attack",
+      lc0: "Prophylactic Kb1 before the storm",
+      rodent: "Tal-style flank expansion",
+      patricia: "All-out berserk h4–g4 storm",
+      tri_engine: "Mixed style: storm + safety",
+    },
+  },
+  fork: {
+    label: "Tactics · Double Attack",
+    eco: "Tactical Radar",
+    phase: "Middlegame",
+    tactic: "Knight fork on c7",
+    byMode: {
+      stockfish: "Exact tactics on c6",
+      maia: "Human pin & development",
+      lc0: "Central piece concentration",
+      rodent: "Tal-style king pressure",
+      patricia: "Attacking sacrifice on h7",
+      tri_engine: "Tactics + flank pressure",
+    },
+  },
+  mate: {
+    label: "Attack · Mate in 3",
+    eco: "Mate Radar",
+    phase: "King Attack",
+    tactic: "Sacrifice on h7 · #3",
+    byMode: {
+      stockfish: "Forced attack on h7 · #3",
+      maia: "Cautious attack buildup",
+      lc0: "Pressure on the b1–h7 diagonal",
+      rodent: "Tal-style sacrifice on the king",
+      patricia: "Maximum pressure on the king",
+      tri_engine: "3-in-1 attacking branch",
+    },
+  },
 };
 
 const CAT_EN = {
@@ -883,7 +936,9 @@ function syncWorkstations() {
   document.getElementById("demo-eval-lbl").textContent = pos.evalText;
   document.getElementById("demo-best-move").textContent = pos.arrows[0]?.san || "—";
   document.getElementById("demo-alt-move").textContent = pos.arrows[1]?.san || "—";
-  document.getElementById("demo-tactic").textContent = posMetaEn?.tactic || pos.tactic;
+  document.getElementById("demo-tactic").textContent = posMetaEn
+    ? (posMetaEn.byMode && posMetaEn.byMode[state.mode]) || posMetaEn.tactic
+    : pos.tactic;
   const riskLabelEl = document.getElementById("demo-risk-label");
   riskLabelEl.textContent = `${riskWord} (${risk}%)`;
   riskLabelEl.style.color = riskColor;
@@ -1080,13 +1135,17 @@ function initFeaturesExplorer() {
   const countEl = document.getElementById("features-count");
 
   function render() {
+    const en = isEn();
     const q = searchQuery.trim().toLowerCase();
     const list = FEATURES_CATALOG.filter((f) => {
       if (activeCat !== "all" && f.cat !== activeCat) return false;
       if (!q) return true;
+      const fe = FEATURES_EN[f.id];
       return (
         f.title.toLowerCase().includes(q) ||
         f.desc.toLowerCase().includes(q) ||
+        (fe && fe.title.toLowerCase().includes(q)) ||
+        (fe && fe.desc.toLowerCase().includes(q)) ||
         f.catTitle.toLowerCase().includes(q) ||
         (CAT_EN[f.cat] && CAT_EN[f.cat].toLowerCase().includes(q)) ||
         (f.hotkey && f.hotkey.toLowerCase().includes(q)) ||
@@ -1094,25 +1153,26 @@ function initFeaturesExplorer() {
       );
     });
 
-    const modWord = isEn() ? "Module" : "Модуль";
+    const modWord = en ? "Module" : "Модуль";
     countEl.textContent = String(list.length);
     grid.innerHTML = list
-      .map(
-        (f) => `
+      .map((f) => {
+        const fe = en ? FEATURES_EN[f.id] : null;
+        return `
         <article class="f-item">
           <div class="f-head">
             <span class="f-num">#${String(f.num).padStart(3, "0")}</span>
-            <span class="f-cat">${escapeHtml((isEn() && CAT_EN[f.cat]) || f.catTitle)}</span>
+            <span class="f-cat">${escapeHtml((en && CAT_EN[f.cat]) || f.catTitle)}</span>
           </div>
-          <div class="f-title">${escapeHtml(f.title)}</div>
-          <div class="f-desc">${escapeHtml(f.desc)}</div>
+          <div class="f-title">${escapeHtml(fe?.title || f.title)}</div>
+          <div class="f-desc">${escapeHtml(fe?.desc || f.desc)}</div>
           <div class="f-meta">
             <span>${modWord} #${String(f.num).padStart(3, "0")}</span>
             ${f.hotkey ? `<span class="hotkey-badge">${escapeHtml(f.hotkey)}</span>` : ""}
           </div>
         </article>
-      `
-      )
+      `;
+      })
       .join("");
   }
 
@@ -1311,11 +1371,12 @@ function closeAuthModal() {
 
 async function handleGoogleCredentialResponse(response) {
   const credential = response?.credential;
+  const en = isEn();
   if (!credential) {
-    showGoogleAuthHint("Google не вернул токен входа.", "err");
+    showGoogleAuthHint(en ? "Google did not return a sign-in token." : "Google не вернул токен входа.", "err");
     return;
   }
-  showGoogleAuthHint("Проверка Google-аккаунта на сервере...", "");
+  showGoogleAuthHint(en ? "Verifying your Google account..." : "Проверка Google-аккаунта на сервере...", "");
   try {
     const res = await fetch(`${getWorkerBase()}/api/auth/google`, {
       method: "POST",
@@ -1324,23 +1385,36 @@ async function handleGoogleCredentialResponse(response) {
     });
     const data = await safeReadJson(res);
     if (!res.ok || !data?.ok || !data.token) {
-      const errMap = {
-        account_banned: "Этот аккаунт заблокирован администратором.",
-        google_auth_not_configured: "Google OAuth Client ID ещё не настроен администратором.",
-        google_email_not_verified: "Почта Gmail не подтверждена в Google.",
-        google_audience_mismatch: "Несовпадение Google Client ID.",
-        google_token_expired: "Срок действия токена Google истёк. Попробуйте войти снова.",
-        google_certs_unavailable: "Серверы Google временно недоступны. Попробуйте позже.",
-        signing_secret_not_configured: "Сервер авторизации не полностью настроен администратором.",
-      };
-      showGoogleAuthHint(errMap[data?.err] || `Ошибка входа: ${data?.err || res.status}`, "err");
+      const errMap = en
+        ? {
+            account_banned: "This account has been blocked by an administrator.",
+            google_auth_not_configured: "Google OAuth Client ID is not configured by the administrator yet.",
+            google_email_not_verified: "Your Gmail address is not verified in Google.",
+            google_audience_mismatch: "Google Client ID mismatch.",
+            google_token_expired: "Your Google token expired. Please try signing in again.",
+            google_certs_unavailable: "Google servers are temporarily unavailable. Please try again later.",
+            signing_secret_not_configured: "The auth server is not fully configured by the administrator.",
+          }
+        : {
+            account_banned: "Этот аккаунт заблокирован администратором.",
+            google_auth_not_configured: "Google OAuth Client ID ещё не настроен администратором.",
+            google_email_not_verified: "Почта Gmail не подтверждена в Google.",
+            google_audience_mismatch: "Несовпадение Google Client ID.",
+            google_token_expired: "Срок действия токена Google истёк. Попробуйте войти снова.",
+            google_certs_unavailable: "Серверы Google временно недоступны. Попробуйте позже.",
+            signing_secret_not_configured: "Сервер авторизации не полностью настроен администратором.",
+          };
+      showGoogleAuthHint(
+        errMap[data?.err] || (en ? `Sign-in error: ${data?.err || res.status}` : `Ошибка входа: ${data?.err || res.status}`),
+        "err"
+      );
       return;
     }
     setAuthSession(data.token, data.user);
     showGoogleAuthHint("", "");
     updateAuthUI();
   } catch {
-    showGoogleAuthHint("Не удалось связаться с сервером авторизации.", "err");
+    showGoogleAuthHint(en ? "Could not reach the authentication server." : "Не удалось связаться с сервером авторизации.", "err");
   }
 }
 
@@ -1348,7 +1422,12 @@ function tryRenderGsiButton() {
   const btnContainer = document.getElementById("google-signin-btn");
   if (!btnContainer) return false;
   if (!authState.googleClientId) {
-    showGoogleAuthHint("Google Client ID не настроен. Администратор может указать его в Админ-панели → Аккаунты (Google).", "err");
+    showGoogleAuthHint(
+      isEn()
+        ? "Google Client ID is not configured. The administrator can set it in Admin Panel → Accounts (Google)."
+        : "Google Client ID не настроен. Администратор может указать его в Админ-панели → Аккаунты (Google).",
+      "err"
+    );
     return true;
   }
   const gsi = window.google?.accounts?.id;
@@ -1369,7 +1448,7 @@ function tryRenderGsiButton() {
     type: "standard",
     shape: "pill",
     text: "continue_with",
-    locale: "ru",
+    locale: isEn() ? "en" : "ru",
     width: 300,
   });
   return true;
@@ -1381,7 +1460,7 @@ function ensureGoogleSignInRendered() {
     authState.gsiPollTimer = null;
   }
   if (tryRenderGsiButton()) return;
-  showGoogleAuthHint("Загрузка кнопки Google...", "");
+  showGoogleAuthHint(isEn() ? "Loading Google button..." : "Загрузка кнопки Google...", "");
   let tries = 0;
   authState.gsiPollTimer = setInterval(() => {
     tries++;
@@ -1392,7 +1471,12 @@ function ensureGoogleSignInRendered() {
     } else if (tries >= 25) {
       clearInterval(authState.gsiPollTimer);
       authState.gsiPollTimer = null;
-      showGoogleAuthHint("Не удалось загрузить Google Sign-In (accounts.google.com/gsi/client).", "err");
+      showGoogleAuthHint(
+        isEn()
+          ? "Could not load Google Sign-In (accounts.google.com/gsi/client)."
+          : "Не удалось загрузить Google Sign-In (accounts.google.com/gsi/client).",
+        "err"
+      );
     }
   }, 200);
 }
@@ -1442,6 +1526,12 @@ async function initGoogleAuth() {
     // keep SITE_CONFIG.googleClientId fallback
   }
 
+  window.addEventListener("chp-lang-change", () => {
+    if (!authState.user && authState.gsiInitialized) {
+      tryRenderGsiButton();
+    }
+  });
+
   if (authState.token) {
     try {
       const meRes = await fetch(`${base}/api/auth/me`, {
@@ -1490,13 +1580,18 @@ function initLoaderDownload() {
   }
 
   async function requestDownload(endpoint, fallbackName, { isBeta = false, forceAccount = false, statusTarget = statusEl } = {}) {
+    const en = isEn();
     const key = forceAccount ? "" : keyInput.value.trim();
     const canUseBetaAccount = isBeta && Boolean(authState.user?.can_download_beta && getAuthToken());
 
     if (!key && !canUseBetaAccount) {
       showStatus(
         isBeta
-          ? "Введите BETA-ключ (CH-BETA-XXXX-XXXX) или войдите через Google со статусом Бета-тестера."
+          ? en
+            ? "Enter a BETA key (CH-BETA-XXXX-XXXX) or sign in with Google using a Beta Tester account."
+            : "Введите BETA-ключ (CH-BETA-XXXX-XXXX) или войдите через Google со статусом Бета-тестера."
+          : en
+          ? "Enter the license key you received from the FunPay bot or an administrator."
           : "Введите ключ, который вы получили от бота FunPay или администратора.",
         "err",
         statusTarget
@@ -1506,7 +1601,17 @@ function initLoaderDownload() {
     }
 
     allBtns.forEach((b) => (b.disabled = true));
-    showStatus(canUseBetaAccount && !key ? "Проверка статуса Бета-тестера..." : "Проверка ключа на сервере...", "", statusTarget);
+    showStatus(
+      canUseBetaAccount && !key
+        ? en
+          ? "Verifying Beta Tester status..."
+          : "Проверка статуса Бета-тестера..."
+        : en
+        ? "Verifying license key on the server..."
+        : "Проверка ключа на сервере...",
+      "",
+      statusTarget
+    );
 
     try {
       const headers = { "Content-Type": "application/json" };
@@ -1522,34 +1627,60 @@ function initLoaderDownload() {
 
       if (!res.ok || !data?.ok || !data.downloadPath || !String(data.downloadPath).startsWith("/api/")) {
         const errCode = data?.err;
-        const errText =
-          errCode === "revoked_key"
-            ? "Этот ключ отозван администратором."
+        const errText = en
+          ? errCode === "revoked_key"
+            ? "This key has been revoked by an administrator."
             : errCode === "expired_key"
-            ? "Срок действия этого ключа истёк. Обратитесь к администратору для продления."
+            ? "This key has expired. Contact an administrator to renew it."
             : errCode === "beta_access_required"
-            ? "Доступ к бета-версии открыт только по ключам с припиской BETA (CH-BETA-XXXX-XXXX) или для аккаунтов Бета-тестеров."
+            ? "Beta downloads require a BETA key (CH-BETA-XXXX-XXXX) or a Beta Tester Google account."
             : errCode === "beta_access_required_account"
-            ? "У вашего аккаунта нет статуса Бета-тестера. Попросите администратора выдать его или введите BETA-ключ."
+            ? "Your account does not have Beta Tester status. Ask an administrator to grant it or enter a BETA key."
             : errCode === "account_banned"
-            ? "Ваш аккаунт заблокирован администратором."
+            ? "Your account has been blocked by an administrator."
             : errCode === "download_link_expired"
-            ? "Срок действия ссылки на скачивание истёк. Повторите запрос."
+            ? "The download link has expired. Please try again."
             : errCode === "signing_secret_not_configured"
-            ? "Сервер загрузки не полностью настроен. Обратитесь к администратору."
+            ? "The download server is not fully configured. Please contact an administrator."
             : errCode === "loader_not_uploaded" ||
               errCode === "android_ext_not_uploaded" ||
               errCode === "beta_loader_not_uploaded" ||
               errCode === "beta_ext_not_uploaded"
-            ? "Файл ещё загружается на сервер. Попробуйте через минуту."
-            : "Неверный ключ. Убедитесь, что ввели ключ без лишних пробелов.";
+            ? "The file is still uploading to the server. Please try again in a minute."
+            : "Invalid key. Make sure you pasted it without extra spaces."
+          : errCode === "revoked_key"
+          ? "Этот ключ отозван администратором."
+          : errCode === "expired_key"
+          ? "Срок действия этого ключа истёк. Обратитесь к администратору для продления."
+          : errCode === "beta_access_required"
+          ? "Доступ к бета-версии открыт только по ключам с припиской BETA (CH-BETA-XXXX-XXXX) или для аккаунтов Бета-тестеров."
+          : errCode === "beta_access_required_account"
+          ? "У вашего аккаунта нет статуса Бета-тестера. Попросите администратора выдать его или введите BETA-ключ."
+          : errCode === "account_banned"
+          ? "Ваш аккаунт заблокирован администратором."
+          : errCode === "download_link_expired"
+          ? "Срок действия ссылки на скачивание истёк. Повторите запрос."
+          : errCode === "signing_secret_not_configured"
+          ? "Сервер загрузки не полностью настроен. Обратитесь к администратору."
+          : errCode === "loader_not_uploaded" ||
+            errCode === "android_ext_not_uploaded" ||
+            errCode === "beta_loader_not_uploaded" ||
+            errCode === "beta_ext_not_uploaded"
+          ? "Файл ещё загружается на сервер. Попробуйте через минуту."
+          : "Неверный ключ. Убедитесь, что ввели ключ без лишних пробелов.";
         showStatus(errText, "err", statusTarget);
         return;
       }
 
       const fname = data.filename || fallbackName;
       showStatus(
-        data.byAccount ? `Доступ Бета-тестера подтверждён! Загрузка ${fname} началась...` : `Ключ подтверждён! Загрузка ${fname} началась...`,
+        data.byAccount
+          ? en
+            ? `Beta Tester access confirmed! Downloading ${fname}...`
+            : `Доступ Бета-тестера подтверждён! Загрузка ${fname} началась...`
+          : en
+          ? `Key verified! Downloading ${fname}...`
+          : `Ключ подтверждён! Загрузка ${fname} началась...`,
         "ok",
         statusTarget
       );
@@ -1562,7 +1693,13 @@ function initLoaderDownload() {
       a.click();
       a.remove();
     } catch {
-      showStatus("Не удалось связаться с сервером проверки ключей. Попробуйте позже.", "err", statusTarget);
+      showStatus(
+        en
+          ? "Could not reach the key verification server. Please try again later."
+          : "Не удалось связаться с сервером проверки ключей. Попробуйте позже.",
+        "err",
+        statusTarget
+      );
     } finally {
       allBtns.forEach((b) => (b.disabled = false));
     }
@@ -2017,6 +2154,7 @@ function initGuidesAndFaq() {
   const countEl = document.getElementById("guides-count");
   const lb = document.getElementById("guide-lightbox");
   const lbImg = document.getElementById("guide-lightbox-img");
+  const lbStage = document.getElementById("guide-lightbox-stage");
   const lbCap = document.getElementById("guide-lightbox-caption");
   const lbClose = document.getElementById("guide-lightbox-close");
   if (!tabsEl || !listEl) return;
@@ -2027,8 +2165,26 @@ function initGuidesAndFaq() {
     if (!lb || !lbImg) return;
     const safeSrc = safeImageUrl(src);
     if (!safeSrc) return;
+    if (lbStage) {
+      lbStage.innerHTML = "";
+      lbStage.hidden = true;
+    }
+    lbImg.hidden = false;
     lbImg.src = safeSrc;
     lbImg.alt = caption || "";
+    if (lbCap) lbCap.textContent = caption || "";
+    lb.hidden = false;
+    syncBodyScrollLock();
+  }
+
+  function openLightboxMock(guideId, caption) {
+    if (!lb || !lbStage) return;
+    if (lbImg) {
+      lbImg.removeAttribute("src");
+      lbImg.hidden = true;
+    }
+    lbStage.innerHTML = buildGuideMockHtml(guideId);
+    lbStage.hidden = false;
     if (lbCap) lbCap.textContent = caption || "";
     lb.hidden = false;
     syncBodyScrollLock();
@@ -2037,7 +2193,14 @@ function initGuidesAndFaq() {
   function closeLightbox() {
     if (!lb) return;
     lb.hidden = true;
-    if (lbImg) lbImg.removeAttribute("src");
+    if (lbImg) {
+      lbImg.removeAttribute("src");
+      lbImg.hidden = false;
+    }
+    if (lbStage) {
+      lbStage.innerHTML = "";
+      lbStage.hidden = true;
+    }
     syncBodyScrollLock();
   }
 
@@ -2087,7 +2250,8 @@ function initGuidesAndFaq() {
       return;
     }
 
-    const zoomHint = isEn() ? "🔍 Zoom screenshot" : "🔍 Увеличить скриншот";
+    const enMode = isEn();
+    const zoomHint = enMode ? "🔍 Enlarge preview" : "🔍 Увеличить скриншот";
     listEl.innerHTML = items.map((item) => `
       <article class="guide-card${item.featured ? " guide-featured" : ""}">
         <div class="guide-card-head">
@@ -2099,20 +2263,34 @@ function initGuidesAndFaq() {
           <ol class="guide-steps">
             ${item.steps.map((s) => `<li>${s}</li>`).join("")}
           </ol>
-          <div class="guide-shot-wrap" role="button" tabindex="0" data-zoom-src="${escapeHtml(item.image)}" data-zoom-cap="${escapeHtml(item.imageCaption)}">
-            <img class="guide-shot" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" />
-            <span class="guide-shot-hint">${zoomHint}</span>
-          </div>
+          ${
+            enMode
+              ? `<div class="guide-shot-wrap is-mock" role="button" tabindex="0" data-zoom-guide="${escapeHtml(item.id)}" data-zoom-cap="${escapeHtml(item.imageCaption)}">
+                  ${buildGuideMockHtml(item.id)}
+                  <span class="guide-shot-hint">${zoomHint}</span>
+                </div>`
+              : `<div class="guide-shot-wrap" role="button" tabindex="0" data-zoom-src="${escapeHtml(item.image)}" data-zoom-cap="${escapeHtml(item.imageCaption)}">
+                  <img class="guide-shot" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+                  <span class="guide-shot-hint">${zoomHint}</span>
+                </div>`
+          }
         </div>
       </article>
     `).join("");
 
     listEl.querySelectorAll(".guide-shot-wrap").forEach((wrap) => {
-      wrap.addEventListener("click", () => openLightbox(wrap.dataset.zoomSrc, wrap.dataset.zoomCap));
+      const openZoom = () => {
+        if (wrap.dataset.zoomGuide) {
+          openLightboxMock(wrap.dataset.zoomGuide, wrap.dataset.zoomCap);
+        } else {
+          openLightbox(wrap.dataset.zoomSrc, wrap.dataset.zoomCap);
+        }
+      };
+      wrap.addEventListener("click", openZoom);
       wrap.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          openLightbox(wrap.dataset.zoomSrc, wrap.dataset.zoomCap);
+          openZoom();
         }
       });
     });
@@ -2122,6 +2300,7 @@ function initGuidesAndFaq() {
     searchEl.addEventListener("input", renderList);
   }
   window.addEventListener("chp-lang-change", () => {
+    closeLightbox();
     renderTabs();
     renderList();
     updateAuthUI();
@@ -2142,7 +2321,9 @@ function initThemeSwitcher() {
     document.documentElement.setAttribute("data-theme", mode);
     if (btn) {
       btn.textContent = mode === "dark" ? "☀️" : "🌙";
-      btn.title = mode === "dark" ? "Включить светлую тему" : "Включить тёмную тему";
+      const label = mode === "dark" ? t("aria_theme_to_light") : t("aria_theme_to_dark");
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
     }
     if (metaTheme) {
       metaTheme.setAttribute("content", mode === "dark" ? "#111412" : "#f6f3ec");
@@ -2156,6 +2337,9 @@ function initThemeSwitcher() {
   btn?.addEventListener("click", () => {
     const active = document.documentElement.getAttribute("data-theme") || "dark";
     applyTheme(active === "dark" ? "light" : "dark");
+  });
+  window.addEventListener("chp-lang-change", () => {
+    applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
   });
 }
 
@@ -2410,6 +2594,40 @@ function initSupportWidget() {
   if (!modal || !form) return;
 
   let activeTopic = "help";
+  let lastTickets = null;
+
+  function renderTickets(tickets) {
+    if (!histList) return;
+    if (!tickets.length) {
+      histList.innerHTML = `<div style="text-align:center; color:var(--ink-2); padding:22px; font-size:0.88rem;">${
+        isEn() ? "No active tickets found." : "Обращения не найдены."
+      }</div>`;
+      return;
+    }
+    histList.innerHTML = tickets
+      .map((t) => {
+        const repliesHtml = (t.replies || [])
+          .map(
+            (r) => `
+            <div class="support-reply-box">
+              <small>${isEn() ? "Support reply" : "Ответ поддержки"}</small>
+              <div style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(r.text)}</div>
+            </div>`
+          )
+          .join("");
+        return `
+          <div class="support-ticket-card">
+            <div class="support-ticket-head">
+              <span class="mono" style="font-size:0.78rem; font-weight:700; color:var(--brass);">${escapeHtml(t.id)}</span>
+              <span class="support-badge ${escapeHtml(t.status)}">${escapeHtml(formatSupStatusLabel(t.status))}</span>
+            </div>
+            <div style="font-size:0.88rem; color:var(--ink-1); white-space:pre-wrap; word-break:break-word;">${escapeHtml(t.message)}</div>
+            ${repliesHtml}
+          </div>
+        `;
+      })
+      .join("");
+  }
 
   function showSupStatus(msg, kind = "") {
     if (!statusEl) return;
@@ -2497,6 +2715,7 @@ function initSupportWidget() {
         return;
       }
       const tickets = Array.isArray(data.tickets) ? data.tickets : [];
+      lastTickets = tickets;
       let hasUnread = false;
       const updatedSaved = saved.map((s) => {
         const live = tickets.find((x) => x.id === s.id);
@@ -2508,36 +2727,7 @@ function initSupportWidget() {
       if (markSeen) saveTickets(updatedSaved);
       if (fabDot) fabDot.hidden = !hasUnread;
 
-      if (!histList) return;
-      if (!tickets.length) {
-        histList.innerHTML = `<div style="text-align:center; color:var(--ink-2); padding:22px; font-size:0.88rem;">${
-          isEn() ? "No active tickets found." : "Обращения не найдены."
-        }</div>`;
-        return;
-      }
-      histList.innerHTML = tickets
-        .map((t) => {
-          const repliesHtml = (t.replies || [])
-            .map(
-              (r) => `
-              <div class="support-reply-box">
-                <small>${isEn() ? "Support reply" : "Ответ поддержки"}</small>
-                <div style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(r.text)}</div>
-              </div>`
-            )
-            .join("");
-          return `
-            <div class="support-ticket-card">
-              <div class="support-ticket-head">
-                <span class="mono" style="font-size:0.78rem; font-weight:700; color:var(--brass);">${escapeHtml(t.id)}</span>
-                <span class="support-badge ${escapeHtml(t.status)}">${escapeHtml(formatSupStatusLabel(t.status))}</span>
-              </div>
-              <div style="font-size:0.88rem; color:var(--ink-1); white-space:pre-wrap; word-break:break-word;">${escapeHtml(t.message)}</div>
-              ${repliesHtml}
-            </div>
-          `;
-        })
-        .join("");
+      renderTickets(tickets);
     } catch {
       if (histList) {
         histList.innerHTML = `<div style="color:var(--err-ink); padding:14px; font-size:0.86rem;">${
@@ -2548,6 +2738,14 @@ function initSupportWidget() {
   }
 
   document.getElementById("sup-refresh-history")?.addEventListener("click", () => refreshHistory(true));
+  window.addEventListener("chp-lang-change", () => {
+    if (lastTickets) renderTickets(lastTickets);
+    else if (loadSavedTickets().length === 0 && histList) {
+      histList.innerHTML = `<div style="text-align:center; color:var(--ink-2); padding:22px; font-size:0.88rem;">${
+        isEn() ? "No sent messages yet." : "Вы ещё не отправляли сообщений."
+      }</div>`;
+    }
+  });
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();

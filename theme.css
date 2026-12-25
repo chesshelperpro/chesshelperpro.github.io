@@ -1606,7 +1606,10 @@ input[type="range"] { accent-color: var(--forest-hi); }
 }
 .gm-legend-item strong { color: #f7f3eb; }
 
+.guide-shot-wrap.is-mock .guide-mock { padding-bottom: 42px; }
 .guide-lightbox { background: rgba(10, 12, 11, 0.92); }
+.guide-lightbox img[hidden],
+.guide-lightbox-stage[hidden] { display: none; }
 .guide-lightbox-stage {
   width: min(860px, 95vw);
   max-height: 82vh;

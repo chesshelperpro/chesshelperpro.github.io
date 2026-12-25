@@ -21,8 +21,9 @@
         <span class="brand-mark">♞</span>
         <span>ChessHelper Pro</span>
       </a>
-      <div class="nav-actions">
-        <a class="btn btn-secondary btn-sm" href="./">← На главную</a>
+      <div class="nav-actions" style="display:flex; gap:8px; align-items:center;">
+        <button class="btn btn-ghost btn-sm" id="page-lang-toggle" type="button" title="Switch language / Переключить язык" style="font-family:var(--font-mono); font-weight:700;">RU / EN</button>
+        <a class="btn btn-secondary btn-sm" href="./" data-i18n="back_home">← На главную</a>
       </div>
     </div>
   </header>
@@ -31,25 +32,88 @@
     <div class="container" style="max-width:860px;">
       <div class="panel" style="padding:28px;">
         <div class="section-kicker">Terms of Service · ChessHelper Pro</div>
-        <h1 style="margin:0 0 12px;">Условия использования</h1>
-        <p style="color:var(--text-muted); margin-bottom:24px;">Дата обновления: 17 декабря 2026 г.</p>
+        <h1 style="margin:0 0 12px;" data-i18n="title">Условия использования</h1>
+        <p style="color:var(--text-muted); margin-bottom:24px;" data-i18n="updated">Дата обновления: 17 декабря 2026 г.</p>
 
-        <h3>1. Общие положения</h3>
-        <p style="color:var(--text-muted); margin-bottom:18px;">
+        <h3 data-i18n="s1_t">1. Общие положения</h3>
+        <p style="color:var(--text-muted); margin-bottom:18px;" data-i18n-html="s1_p">
           Настоящие условия регулируют использование сайта <strong>ChessHelper Pro</strong> (<code>https://chesshelper-web.pages.dev</code>), учётных записей Google (Gmail) для доступа к загрузкам и панелям управления, а также программного обеспечения ChessHelper Pro.
         </p>
 
-        <h3>2. Учётные записи и роли</h3>
-        <p style="color:var(--text-muted); margin-bottom:18px;">
+        <h3 data-i18n="s2_t">2. Учётные записи и роли</h3>
+        <p style="color:var(--text-muted); margin-bottom:18px;" data-i18n="s2_p">
           Авторизация через Google используется для привязки ролей доступа (Пользователь, Бета-тестер, Администратор, Владелец). Администрация оставляет за собой право изменять роли или ограничивать доступ при нарушении правил сервиса.
         </p>
 
-        <h3>3. Контакты</h3>
-        <p style="color:var(--text-muted); margin:0;">
+        <h3 data-i18n="s3_t">3. Контакты</h3>
+        <p style="color:var(--text-muted); margin:0;" data-i18n-html="s3_p">
           Связь с администрацией: <a href="mailto:asanmakhambet2@gmail.com" style="color:#67e8f9;">asanmakhambet2@gmail.com</a>.
         </p>
       </div>
     </div>
   </main>
+
+  <script>
+    (function () {
+      const KEY = "chp_site_lang";
+      const STR = {
+        ru: {
+          page_title: "Условия использования (Terms of Service) — ChessHelper Pro",
+          back_home: "← На главную",
+          title: "Условия использования",
+          updated: "Дата обновления: 17 декабря 2026 г.",
+          s1_t: "1. Общие положения",
+          s1_p: 'Настоящие условия регулируют использование сайта <strong>ChessHelper Pro</strong> (<code>https://chesshelper-web.pages.dev</code>), учётных записей Google (Gmail) для доступа к загрузкам и панелям управления, а также программного обеспечения ChessHelper Pro.',
+          s2_t: "2. Учётные записи и роли",
+          s2_p: "Авторизация через Google используется для привязки ролей доступа (Пользователь, Бета-тестер, Администратор, Владелец). Администрация оставляет за собой право изменять роли или ограничивать доступ при нарушении правил сервиса.",
+          s3_t: "3. Контакты",
+          s3_p: 'Связь с администрацией: <a href="mailto:asanmakhambet2@gmail.com" style="color:#67e8f9;">asanmakhambet2@gmail.com</a>.',
+        },
+        en: {
+          page_title: "Terms of Service — ChessHelper Pro",
+          back_home: "← Back to Home",
+          title: "Terms of Service",
+          updated: "Last updated: December 17, 2026",
+          s1_t: "1. General Terms",
+          s1_p: 'These terms govern your use of the <strong>ChessHelper Pro</strong> website (<code>https://chesshelper-web.pages.dev</code>), Google (Gmail) sign-in for accessing downloads and dashboards, and the ChessHelper Pro software.',
+          s2_t: "2. Accounts & Roles",
+          s2_p: "Google sign-in is used to assign access roles (User, Beta Tester, Admin, Owner). Administration reserves the right to modify roles or restrict access if service rules are violated.",
+          s3_t: "3. Contact",
+          s3_p: 'Contact administration: <a href="mailto:asanmakhambet2@gmail.com" style="color:#67e8f9;">asanmakhambet2@gmail.com</a>.',
+        },
+      };
+      function detect() {
+        try {
+          const q = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+          if (q === "en" || q === "ru") return q;
+        } catch {}
+        try {
+          const s = (localStorage.getItem(KEY) || "").toLowerCase();
+          if (s === "en" || s === "ru") return s;
+        } catch {}
+        try {
+          return /^(ru|be|uk|kk)\b/.test((navigator.language || "ru").toLowerCase()) ? "ru" : "en";
+        } catch {
+          return "ru";
+        }
+      }
+      let lang = detect();
+      function apply() {
+        const d = STR[lang] || STR.ru;
+        document.documentElement.lang = lang;
+        document.title = d.page_title;
+        document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = d[el.getAttribute("data-i18n")] || ""; });
+        document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = d[el.getAttribute("data-i18n-html")] || ""; });
+        const b = document.getElementById("page-lang-toggle");
+        if (b) b.textContent = lang === "en" ? "EN / ru" : "RU / en";
+      }
+      document.getElementById("page-lang-toggle")?.addEventListener("click", () => {
+        lang = lang === "ru" ? "en" : "ru";
+        try { localStorage.setItem(KEY, lang); } catch {}
+        apply();
+      });
+      apply();
+    })();
+  </script>
 </body>
 </html>

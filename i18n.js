@@ -150,6 +150,42 @@ export const STATIC_STRINGS = {
     updates_desc:
       "Мы убрали всё, что могло мешать во время игры: починили автопартию и автосдачу, сделали нажатия кнопок похожими на живого человека, улучшили стрелки и укрепили невидимость на записи экрана.",
 
+    upd_1_tag: "0.7.7.1 · Главное в этом обновлении",
+    upd_1_title: "Надёжная автопартия, реальный клик мышью и стабильная невидимость",
+    upd_1_desc: "Исправлены все причины случайных остановок и промахов по кнопкам — можно спокойно оставить серию партий или стримить без лишних переживаний.",
+    upd_1_li1_html: "<strong>Нажатия реальной мышью</strong> — новый переключатель плавно подводит курсор и нажимает «Новая игра», «Реванш» и «Сдаться» как обычный пользователь",
+    upd_1_li2_html: "<strong>Надёжная автосдача</strong> — программа корректно подтверждает сдачу в любых окнах подтверждения на Chess.com, Lichess и StepChess.ru",
+    upd_1_li3_html: "<strong>Автопартия больше не отключается сама</strong> — убраны лишние остановки и двойной подсчёт игр, лобби больше не путается с концом партии",
+    upd_1_li4_html: "<strong>Гарантированная невидимость (Anti-OBS)</strong> — скрытие подсказок и панели от OBS, Discord и скриншотов перепроверяется сразу после открытия окна",
+
+    upd_2_tag: "0.7.6 · Аккуратные стрелки и оценки",
+    upd_2_title: "Ровные стрелки без стыков и 6 понятных значков оценки",
+    upd_2_desc: "Каждая стрелка теперь рисуется целиком, включая ход конём буквой «Г», а рядом сразу видно, насколько хорош или опасен ход.",
+    upd_2_li1_html: "<strong>Чистый стиль Chess.com по умолчанию</strong> — спокойная полупрозрачная стрелка без лишних кругов и визуального шума",
+    upd_2_li2_html: "<strong>6 значков оценки ходов</strong> — блестящий (<code>!!</code>), отличный (<code>!</code>), лучший (<code>★</code>), неточность (<code>?</code>), упущение (<code>×</code>) и зевок (<code>??</code>)",
+    upd_2_li3_html: "<strong>Режим 3 стрелок сразу</strong> — зелёная (лучший ход), жёлтая (средний) и красная (опасная ошибка)",
+    upd_2_li4_html: "<strong>Шансы на победу и язык RU / EN</strong> — наглядная полоса вероятностей и переключение интерфейса на русский или английский",
+
+    upd_3_tag: "0.7.6 · Премувы и контроль угроз",
+    upd_3_title: "Гибкие премувы, радар мата и 90+ дебютных гамбитов",
+    upd_3_desc: "Больше контроля над темпом игры и мгновенные предупреждения, когда на доске появляется скрытый мат.",
+    upd_3_li1_html: "<strong>Настройка частоты премувов (0–100%)</strong> — можно выбрать, как часто программа делает быстрый предход, или полностью выключить его",
+    upd_3_li2_html: "<strong>Радар мата (от 1 до 8 ходов)</strong> — заранее предупреждает, если мат грозит вам или вы сами можете заматовать соперника",
+    upd_3_li3_html: "<strong>База из 90+ гамбитов и ловушек</strong> — аккуратная плашка в углу доски подскажет, какой дебют сейчас разыгран",
+    upd_3_li4_html: "<strong>Чистая работа на всех трёх сайтах</strong> — Chess.com, Lichess.org и StepChess.ru без срабатываний в задачах и анализе",
+
+    upd_4_tag: "Удобство и скорость",
+    upd_4_title: "Быстрые профили в 1 клик и режим для слабых ноутбуков",
+    upd_4_desc: "Не нужно разбираться в десятках ползунков — выберите готовый сценарий под свой компьютер и стиль игры.",
+    upd_4_li1_html: "<strong>4 быстрые кнопки настройки</strong> — «Слабый ноутбук», «Ультрапуля», «Максимальная защита» и «Включить лучшее»",
+    upd_4_li2_html: "<strong>Бережный режим для ноутбука</strong> — снижает нагрузку на процессор и отключает лишние анимации в один клик",
+    upd_4_li3_html: "<strong>Поддержка всех версий Windows</strong> — работает на Windows 7, 8, 8.1, 10 и 11 с браузерами Chrome, Edge и Firefox",
+
+    aria_close: "Закрыть",
+    aria_support: "Поддержка",
+    aria_theme_to_light: "Включить светлую тему",
+    aria_theme_to_dark: "Включить тёмную тему",
+
     features_kicker: "Полный список возможностей",
     features_title: "Все 123 функции — найдите нужную за секунду",
     features_desc: "Выбирайте раздел или просто напишите в поиске, что вам нужно — например, «зевки», «автоход», «OBS» или горячую клавишу.",
@@ -346,6 +382,42 @@ export const STATIC_STRINGS = {
     updates_desc:
       "We ironed out everything that could interrupt a game: fixed auto-game and auto-resign, added natural mouse clicks for buttons, refined arrows, and strengthened screen-capture hiding.",
 
+    upd_1_tag: "0.7.7.1 · Highlights in this update",
+    upd_1_title: "Reliable auto-game, real mouse clicks & rock-solid stealth",
+    upd_1_desc: "Fixed every cause of unexpected stops and missed button clicks — leave a streak of games running or stream worry-free.",
+    upd_1_li1_html: "<strong>Real mouse clicks</strong> — a new toggle smoothly moves the cursor and clicks «New Game», «Rematch», and «Resign» just like a human user",
+    upd_1_li2_html: "<strong>Reliable auto-resign</strong> — properly confirms resigning across all confirmation dialogs on Chess.com, Lichess, and StepChess.ru",
+    upd_1_li3_html: "<strong>Auto-game no longer stops itself</strong> — removed false pauses and double game counting; lobbies are no longer confused with game-over screens",
+    upd_1_li4_html: "<strong>Guaranteed invisibility (Anti-OBS)</strong> — hiding hints and the panel from OBS, Discord, and screenshots is re-verified right after the window opens",
+
+    upd_2_tag: "0.7.6 · Seamless arrows & ratings",
+    upd_2_title: "Smooth seamless arrows & 6 clear move-quality badges",
+    upd_2_desc: "Every arrow is now drawn as one seamless shape — including L-shaped knight moves — with instant feedback on how strong or risky a move is.",
+    upd_2_li1_html: "<strong>Clean Chess.com style by default</strong> — calm translucent arrows with no extra circles or visual clutter",
+    upd_2_li2_html: "<strong>6 move-quality badges</strong> — brilliant (<code>!!</code>), great (<code>!</code>), best (<code>★</code>), inaccuracy (<code>?</code>), miss (<code>×</code>), and blunder (<code>??</code>)",
+    upd_2_li3_html: "<strong>3-arrow mode at once</strong> — green (best move), yellow (average), and red (dangerous mistake)",
+    upd_2_li4_html: "<strong>Win chances & RU / EN interface</strong> — clear probability bar plus instant switching between Russian and English",
+
+    upd_3_tag: "0.7.6 · Premoves & threat control",
+    upd_3_title: "Flexible premoves, mate radar & 90+ opening gambits",
+    upd_3_desc: "More control over game tempo and instant alerts whenever a hidden checkmate appears on the board.",
+    upd_3_li1_html: "<strong>Premove frequency (0–100%)</strong> — choose how often quick premoves are played, or turn them off completely",
+    upd_3_li2_html: "<strong>Mate radar (1 to 8 moves)</strong> — warns in advance when you face mate or have a forced mate yourself",
+    upd_3_li3_html: "<strong>90+ gambits & traps database</strong> — a neat corner pill tells you which opening is currently on the board",
+    upd_3_li4_html: "<strong>Clean operation across all 3 sites</strong> — Chess.com, Lichess.org, and StepChess.ru with zero false triggers in puzzles or analysis",
+
+    upd_4_tag: "Ease & speed",
+    upd_4_title: "One-click quick presets & low-spec laptop mode",
+    upd_4_desc: "No need to tweak dozens of sliders — pick a ready-made setup tailored to your PC and playstyle.",
+    upd_4_li1_html: "<strong>4 quick setup buttons</strong> — «Low-Spec Laptop», «UltraBullet», «Maximum Safety», and «Enable Best»",
+    upd_4_li2_html: "<strong>Laptop-friendly mode</strong> — lowers CPU load and turns off extra animations in one click",
+    upd_4_li3_html: "<strong>Full Windows support</strong> — works on Windows 7, 8, 8.1, 10, and 11 with Chrome, Edge, and Firefox",
+
+    aria_close: "Close",
+    aria_support: "Support",
+    aria_theme_to_light: "Switch to light theme",
+    aria_theme_to_dark: "Switch to dark theme",
+
     features_kicker: "Full Feature List",
     features_title: "All 123 features — find what you need in a second",
     features_desc: "Filter by category or search in plain words — like blunders, automove, OBS, or a hotkey.",
@@ -453,6 +525,11 @@ export function applyStaticTranslations() {
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
     const k = el.getAttribute("data-i18n-placeholder");
     if (k) el.setAttribute("placeholder", t(k));
+  });
+
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+    const k = el.getAttribute("data-i18n-aria-label");
+    if (k) el.setAttribute("aria-label", t(k));
   });
 
   const langBtn = document.getElementById("nav-lang-toggle");

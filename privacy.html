@@ -21,8 +21,9 @@
         <span class="brand-mark">♞</span>
         <span>ChessHelper Pro</span>
       </a>
-      <div class="nav-actions">
-        <a class="btn btn-secondary btn-sm" href="./">← На главную</a>
+      <div class="nav-actions" style="display:flex; gap:8px; align-items:center;">
+        <button class="btn btn-ghost btn-sm" id="page-lang-toggle" type="button" title="Switch language / Переключить язык" style="font-family:var(--font-mono); font-weight:700;">RU / EN</button>
+        <a class="btn btn-secondary btn-sm" href="./" data-i18n="back_home">← На главную</a>
       </div>
     </div>
   </header>
@@ -31,35 +32,108 @@
     <div class="container" style="max-width:860px;">
       <div class="panel" style="padding:28px;">
         <div class="section-kicker">Privacy Policy · ChessHelper Pro</div>
-        <h1 style="margin:0 0 12px;">Политика конфиденциальности</h1>
-        <p style="color:var(--text-muted); margin-bottom:24px;">Дата обновления: 17 декабря 2026 г.</p>
+        <h1 style="margin:0 0 12px;" data-i18n="title">Политика конфиденциальности</h1>
+        <p style="color:var(--text-muted); margin-bottom:24px;" data-i18n="updated">Дата обновления: 17 декабря 2026 г.</p>
 
-        <h3>1. Какие данные мы получаем при входе через Google</h3>
-        <p style="color:var(--text-muted);">
+        <h3 data-i18n="s1_t">1. Какие данные мы получаем при входе через Google</h3>
+        <p style="color:var(--text-muted);" data-i18n-html="s1_p">
           При авторизации через Google (Gmail) на сайте <strong>ChessHelper Pro</strong> (<code>https://chesshelper-web.pages.dev</code>) мы запрашиваем только базовые данные профиля (scopes: <code>openid</code>, <code>email</code>, <code>profile</code>):
         </p>
         <ul class="check-list" style="margin-bottom:18px;">
-          <li>Уникальный идентификатор аккаунта Google (<code>sub</code>)</li>
-          <li>Адрес электронной почты (<code>email</code>)</li>
-          <li>Отображаемое имя и ссылка на аватар (<code>name</code>, <code>picture</code>)</li>
+          <li data-i18n-html="s1_l1">Уникальный идентификатор аккаунта Google (<code>sub</code>)</li>
+          <li data-i18n-html="s1_l2">Адрес электронной почты (<code>email</code>)</li>
+          <li data-i18n-html="s1_l3">Отображаемое имя и ссылка на аватар (<code>name</code>, <code>picture</code>)</li>
         </ul>
 
-        <h3>2. Как используются эти данные</h3>
-        <p style="color:var(--text-muted); margin-bottom:18px;">
+        <h3 data-i18n="s2_t">2. Как используются эти данные</h3>
+        <p style="color:var(--text-muted); margin-bottom:18px;" data-i18n="s2_p">
           Данные используются исключительно для идентификации вашего аккаунта на сайте, управления ролями доступа (пользователь, бета-тестер, администратор, владелец) и предоставления доступа к загрузке бета-версий программного обеспечения без лицензионного ключа для пользователей со статусом Бета-тестера. Мы не получаем доступ к вашим письмам Gmail, файлам Google Диска или контактам, а также не передаём и не продаём персональные данные третьим лицам.
         </p>
 
-        <h3>3. Хранение и удаление данных</h3>
-        <p style="color:var(--text-muted); margin-bottom:18px;">
+        <h3 data-i18n="s3_t">3. Хранение и удаление данных</h3>
+        <p style="color:var(--text-muted); margin-bottom:18px;" data-i18n-html="s3_p">
           Профиль аккаунта хранится в защищённом хранилище Cloudflare Workers KV, а сессия входа — в локальном хранилище вашего браузера (<code>localStorage</code>). Вы можете выйти из аккаунта в любой момент в окне профиля или запросить удаление аккаунта у администратора.
         </p>
 
-        <h3>4. Контакты</h3>
-        <p style="color:var(--text-muted); margin:0;">
+        <h3 data-i18n="s4_t">4. Контакты</h3>
+        <p style="color:var(--text-muted); margin:0;" data-i18n-html="s4_p">
           По вопросам конфиденциальности и удаления данных обращайтесь: <a href="mailto:asanmakhambet2@gmail.com" style="color:#67e8f9;">asanmakhambet2@gmail.com</a>.
         </p>
       </div>
     </div>
   </main>
+
+  <script>
+    (function () {
+      const KEY = "chp_site_lang";
+      const STR = {
+        ru: {
+          page_title: "Политика конфиденциальности (Privacy Policy) — ChessHelper Pro",
+          back_home: "← На главную",
+          title: "Политика конфиденциальности",
+          updated: "Дата обновления: 17 декабря 2026 г.",
+          s1_t: "1. Какие данные мы получаем при входе через Google",
+          s1_p: 'При авторизации через Google (Gmail) на сайте <strong>ChessHelper Pro</strong> (<code>https://chesshelper-web.pages.dev</code>) мы запрашиваем только базовые данные профиля (scopes: <code>openid</code>, <code>email</code>, <code>profile</code>):',
+          s1_l1: 'Уникальный идентификатор аккаунта Google (<code>sub</code>)',
+          s1_l2: 'Адрес электронной почты (<code>email</code>)',
+          s1_l3: 'Отображаемое имя и ссылка на аватар (<code>name</code>, <code>picture</code>)',
+          s2_t: "2. Как используются эти данные",
+          s2_p: "Данные используются исключительно для идентификации вашего аккаунта на сайте, управления ролями доступа (пользователь, бета-тестер, администратор, владелец) и предоставления доступа к загрузке бета-версий программного обеспечения без лицензионного ключа для пользователей со статусом Бета-тестера. Мы не получаем доступ к вашим письмам Gmail, файлам Google Диска или контактам, а также не передаём и не продаём персональные данные третьим лицам.",
+          s3_t: "3. Хранение и удаление данных",
+          s3_p: 'Профиль аккаунта хранится в защищённом хранилище Cloudflare Workers KV, а сессия входа — в локальном хранилище вашего браузера (<code>localStorage</code>). Вы можете выйти из аккаунта в любой момент в окне профиля или запросить удаление аккаунта у администратора.',
+          s4_t: "4. Контакты",
+          s4_p: 'По вопросам конфиденциальности и удаления данных обращайтесь: <a href="mailto:asanmakhambet2@gmail.com" style="color:#67e8f9;">asanmakhambet2@gmail.com</a>.',
+        },
+        en: {
+          page_title: "Privacy Policy — ChessHelper Pro",
+          back_home: "← Back to Home",
+          title: "Privacy Policy",
+          updated: "Last updated: December 17, 2026",
+          s1_t: "1. Data we receive when signing in with Google",
+          s1_p: 'When you sign in with Google (Gmail) on <strong>ChessHelper Pro</strong> (<code>https://chesshelper-web.pages.dev</code>), we request only basic profile information (scopes: <code>openid</code>, <code>email</code>, <code>profile</code>):',
+          s1_l1: 'Unique Google account ID (<code>sub</code>)',
+          s1_l2: 'Email address (<code>email</code>)',
+          s1_l3: 'Display name and avatar URL (<code>name</code>, <code>picture</code>)',
+          s2_t: "2. How this data is used",
+          s2_p: "This data is used solely to identify your account on the site, manage access roles (user, beta tester, admin, owner), and grant Beta Tester accounts access to download beta builds without a license key. We never access your Gmail messages, Google Drive files, or contacts, and we do not share or sell personal data to third parties.",
+          s3_t: "3. Data storage and deletion",
+          s3_p: 'Your account profile is stored securely in Cloudflare Workers KV, and your sign-in session is stored in your browser (<code>localStorage</code>). You can sign out anytime from your profile dialog or ask an administrator to delete your account.',
+          s4_t: "4. Contact",
+          s4_p: 'For privacy questions or data deletion requests, contact: <a href="mailto:asanmakhambet2@gmail.com" style="color:#67e8f9;">asanmakhambet2@gmail.com</a>.',
+        },
+      };
+      function detect() {
+        try {
+          const q = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+          if (q === "en" || q === "ru") return q;
+        } catch {}
+        try {
+          const s = (localStorage.getItem(KEY) || "").toLowerCase();
+          if (s === "en" || s === "ru") return s;
+        } catch {}
+        try {
+          return /^(ru|be|uk|kk)\b/.test((navigator.language || "ru").toLowerCase()) ? "ru" : "en";
+        } catch {
+          return "ru";
+        }
+      }
+      let lang = detect();
+      function apply() {
+        const d = STR[lang] || STR.ru;
+        document.documentElement.lang = lang;
+        document.title = d.page_title;
+        document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = d[el.getAttribute("data-i18n")] || ""; });
+        document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = d[el.getAttribute("data-i18n-html")] || ""; });
+        const b = document.getElementById("page-lang-toggle");
+        if (b) b.textContent = lang === "en" ? "EN / ru" : "RU / en";
+      }
+      document.getElementById("page-lang-toggle")?.addEventListener("click", () => {
+        lang = lang === "ru" ? "en" : "ru";
+        try { localStorage.setItem(KEY, lang); } catch {}
+        apply();
+      });
+      apply();
+    })();
+  </script>
 </body>
 </html>

@@ -103,7 +103,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css?v=0.7.7.3" />
-  <link rel="stylesheet" href="./theme.css?v=2.0.2" />
+  <link rel="stylesheet" href="./theme.css?v=2.0.3" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="intro-active">
@@ -195,7 +195,7 @@
       </nav>
 
       <div class="nav-actions">
-        <button class="icon-toggle-btn" id="nav-theme-toggle" type="button" title="Переключить тему / Switch theme" aria-label="Переключить тему">☀️</button>
+        <button class="icon-toggle-btn" id="nav-theme-toggle" type="button" title="Переключить тему / Switch theme" aria-label="Переключить тему" data-i18n-aria-label="aria_theme_to_light">☀️</button>
         <button class="lang-switch-btn" id="nav-lang-toggle" type="button" title="Switch language / Переключить язык">
           <span data-lang-opt="ru" class="active">RU</span>
           <span style="opacity:0.35;">/</span>
@@ -534,49 +534,49 @@
 
         <div class="updates-grid">
           <article class="feature-card update-card update-card-accent">
-            <div class="update-tag update-tag-accent">0.7.7.1 · Главное в этом обновлении</div>
-            <h3>Надёжная автопартия, реальный клик мышью и стабильная невидимость</h3>
-            <p>Исправлены все причины случайных остановок и промахов по кнопкам — можно спокойно оставить серию партий или стримить без лишних переживаний.</p>
+            <div class="update-tag update-tag-accent" data-i18n="upd_1_tag">0.7.7.1 · Главное в этом обновлении</div>
+            <h3 data-i18n="upd_1_title">Надёжная автопартия, реальный клик мышью и стабильная невидимость</h3>
+            <p data-i18n="upd_1_desc">Исправлены все причины случайных остановок и промахов по кнопкам — можно спокойно оставить серию партий или стримить без лишних переживаний.</p>
             <ul class="check-list">
-              <li><strong>Нажатия реальной мышью</strong> — новый переключатель плавно подводит курсор и нажимает «Новая игра», «Реванш» и «Сдаться» как обычный пользователь</li>
-              <li><strong>Надёжная автосдача</strong> — программа корректно подтверждает сдачу в любых окнах подтверждения на Chess.com, Lichess и StepChess.ru</li>
-              <li><strong>Автопартия больше не отключается сама</strong> — убраны лишние остановки и двойной подсчёт игр, лобби больше не путается с концом партии</li>
-              <li><strong>Гарантированная невидимость (Anti-OBS)</strong> — скрытие подсказок и панели от OBS, Discord и скриншотов перепроверяется сразу после открытия окна</li>
+              <li data-i18n-html="upd_1_li1_html"><strong>Нажатия реальной мышью</strong> — новый переключатель плавно подводит курсор и нажимает «Новая игра», «Реванш» и «Сдаться» как обычный пользователь</li>
+              <li data-i18n-html="upd_1_li2_html"><strong>Надёжная автосдача</strong> — программа корректно подтверждает сдачу в любых окнах подтверждения на Chess.com, Lichess и StepChess.ru</li>
+              <li data-i18n-html="upd_1_li3_html"><strong>Автопартия больше не отключается сама</strong> — убраны лишние остановки и двойной подсчёт игр, лобби больше не путается с концом партии</li>
+              <li data-i18n-html="upd_1_li4_html"><strong>Гарантированная невидимость (Anti-OBS)</strong> — скрытие подсказок и панели от OBS, Discord и скриншотов перепроверяется сразу после открытия окна</li>
             </ul>
           </article>
 
           <article class="feature-card update-card update-card-accent">
-            <div class="update-tag update-tag-accent">0.7.6 · Аккуратные стрелки и оценки</div>
-            <h3>Ровные стрелки без стыков и 6 понятных значков оценки</h3>
-            <p>Каждая стрелка теперь рисуется целиком, включая ход конём буквой «Г», а рядом сразу видно, насколько хорош или опасен ход.</p>
+            <div class="update-tag update-tag-accent" data-i18n="upd_2_tag">0.7.6 · Аккуратные стрелки и оценки</div>
+            <h3 data-i18n="upd_2_title">Ровные стрелки без стыков и 6 понятных значков оценки</h3>
+            <p data-i18n="upd_2_desc">Каждая стрелка теперь рисуется целиком, включая ход конём буквой «Г», а рядом сразу видно, насколько хорош или опасен ход.</p>
             <ul class="check-list">
-              <li><strong>Чистый стиль Chess.com по умолчанию</strong> — спокойная полупрозрачная стрелка без лишних кругов и визуального шума</li>
-              <li><strong>6 значков оценки ходов</strong> — блестящий (<code>!!</code>), отличный (<code>!</code>), лучший (<code>★</code>), неточность (<code>?</code>), упущение (<code>×</code>) и зевок (<code>??</code>)</li>
-              <li><strong>Режим 3 стрелок сразу</strong> — зелёная (лучший ход), жёлтая (средний) и красная (опасная ошибка)</li>
-              <li><strong>Шансы на победу и язык RU / EN</strong> — наглядная полоса вероятностей и переключение интерфейса на русский или английский</li>
+              <li data-i18n-html="upd_2_li1_html"><strong>Чистый стиль Chess.com по умолчанию</strong> — спокойная полупрозрачная стрелка без лишних кругов и визуального шума</li>
+              <li data-i18n-html="upd_2_li2_html"><strong>6 значков оценки ходов</strong> — блестящий (<code>!!</code>), отличный (<code>!</code>), лучший (<code>★</code>), неточность (<code>?</code>), упущение (<code>×</code>) и зевок (<code>??</code>)</li>
+              <li data-i18n-html="upd_2_li3_html"><strong>Режим 3 стрелок сразу</strong> — зелёная (лучший ход), жёлтая (средний) и красная (опасная ошибка)</li>
+              <li data-i18n-html="upd_2_li4_html"><strong>Шансы на победу и язык RU / EN</strong> — наглядная полоса вероятностей и переключение интерфейса на русский или английский</li>
             </ul>
           </article>
 
           <article class="feature-card update-card update-card-accent">
-            <div class="update-tag update-tag-accent">0.7.6 · Премувы и контроль угроз</div>
-            <h3>Гибкие премувы, радар мата и 90+ дебютных гамбитов</h3>
-            <p>Больше контроля над темпом игры и мгновенные предупреждения, когда на доске появляется скрытый мат.</p>
+            <div class="update-tag update-tag-accent" data-i18n="upd_3_tag">0.7.6 · Премувы и контроль угроз</div>
+            <h3 data-i18n="upd_3_title">Гибкие премувы, радар мата и 90+ дебютных гамбитов</h3>
+            <p data-i18n="upd_3_desc">Больше контроля над темпом игры и мгновенные предупреждения, когда на доске появляется скрытый мат.</p>
             <ul class="check-list">
-              <li><strong>Настройка частоты премувов (0–100%)</strong> — можно выбрать, как часто программа делает быстрый предход, или полностью выключить его</li>
-              <li><strong>Радар мата (от 1 до 8 ходов)</strong> — заранее предупреждает, если мат грозит вам или вы сами можете заматовать соперника</li>
-              <li><strong>База из 90+ гамбитов и ловушек</strong> — аккуратная плашка в углу доски подскажет, какой дебют сейчас разыгран</li>
-              <li><strong>Чистая работа на всех трёх сайтах</strong> — Chess.com, Lichess.org и StepChess.ru без срабатываний в задачах и анализе</li>
+              <li data-i18n-html="upd_3_li1_html"><strong>Настройка частоты премувов (0–100%)</strong> — можно выбрать, как часто программа делает быстрый предход, или полностью выключить его</li>
+              <li data-i18n-html="upd_3_li2_html"><strong>Радар мата (от 1 до 8 ходов)</strong> — заранее предупреждает, если мат грозит вам или вы сами можете заматовать соперника</li>
+              <li data-i18n-html="upd_3_li3_html"><strong>База из 90+ гамбитов и ловушек</strong> — аккуратная плашка в углу доски подскажет, какой дебют сейчас разыгран</li>
+              <li data-i18n-html="upd_3_li4_html"><strong>Чистая работа на всех трёх сайтах</strong> — Chess.com, Lichess.org и StepChess.ru без срабатываний в задачах и анализе</li>
             </ul>
           </article>
 
           <article class="feature-card update-card">
-            <div class="update-tag">Удобство и скорость</div>
-            <h3>Быстрые профили в 1 клик и режим для слабых ноутбуков</h3>
-            <p>Не нужно разбираться в десятках ползунков — выберите готовый сценарий под свой компьютер и стиль игры.</p>
+            <div class="update-tag" data-i18n="upd_4_tag">Удобство и скорость</div>
+            <h3 data-i18n="upd_4_title">Быстрые профили в 1 клик и режим для слабых ноутбуков</h3>
+            <p data-i18n="upd_4_desc">Не нужно разбираться в десятках ползунков — выберите готовый сценарий под свой компьютер и стиль игры.</p>
             <ul class="check-list">
-              <li><strong>4 быстрые кнопки настройки</strong> — «Слабый ноутбук», «Ультрапуля», «Максимальная защита» и «Включить лучшее»</li>
-              <li><strong>Бережный режим для ноутбука</strong> — снижает нагрузку на процессор и отключает лишние анимации в один клик</li>
-              <li><strong>Поддержка всех версий Windows</strong> — работает на Windows 7, 8, 8.1, 10 и 11 с браузерами Chrome, Edge и Firefox</li>
+              <li data-i18n-html="upd_4_li1_html"><strong>4 быстрые кнопки настройки</strong> — «Слабый ноутбук», «Ультрапуля», «Максимальная защита» и «Включить лучшее»</li>
+              <li data-i18n-html="upd_4_li2_html"><strong>Бережный режим для ноутбука</strong> — снижает нагрузку на процессор и отключает лишние анимации в один клик</li>
+              <li data-i18n-html="upd_4_li3_html"><strong>Поддержка всех версий Windows</strong> — работает на Windows 7, 8, 8.1, 10 и 11 с браузерами Chrome, Edge и Firefox</li>
             </ul>
           </article>
         </div>
@@ -720,8 +720,9 @@
     </section>
 
     <div class="guide-lightbox" id="guide-lightbox" hidden>
-      <button class="guide-lightbox-close" id="guide-lightbox-close" type="button" aria-label="Закрыть">✕</button>
+      <button class="guide-lightbox-close" id="guide-lightbox-close" type="button" aria-label="Закрыть" data-i18n-aria-label="aria_close">✕</button>
       <img id="guide-lightbox-img" alt="" />
+      <div class="guide-lightbox-stage" id="guide-lightbox-stage" hidden></div>
       <div class="guide-lightbox-caption" id="guide-lightbox-caption"></div>
     </div>
 
@@ -733,7 +734,7 @@
             <div class="section-kicker" style="margin-bottom:2px;" data-i18n="auth_kicker">Вход через Google</div>
             <h3 id="auth-modal-title" style="margin:0; font-family:var(--font-display);" data-i18n="auth_title_guest">Ваш аккаунт</h3>
           </div>
-          <button class="btn btn-ghost btn-sm" id="auth-modal-close" type="button" aria-label="Закрыть">✕</button>
+          <button class="btn btn-ghost btn-sm" id="auth-modal-close" type="button" aria-label="Закрыть" data-i18n-aria-label="aria_close">✕</button>
         </div>
 
         <div id="auth-guest-view">
@@ -776,7 +777,7 @@
       </div>
     </div>
     <!-- FLOATING SUPPORT BUTTON -->
-    <button class="support-fab" id="support-fab" type="button" data-open-support aria-label="Поддержка">
+    <button class="support-fab" id="support-fab" type="button" data-open-support aria-label="Поддержка" data-i18n-aria-label="aria_support">
       <span>💬</span>
       <span data-i18n="support_fab">Поддержка</span>
       <span class="support-fab-dot" id="support-fab-dot" hidden></span>
@@ -790,7 +791,7 @@
             <div class="section-kicker" style="margin-bottom:2px;" data-i18n="support_kicker">Мы на связи</div>
             <h3 id="support-modal-title" style="margin:0; font-family:var(--font-display);" data-i18n="support_title">Написать в поддержку</h3>
           </div>
-          <button class="btn btn-ghost btn-sm" id="support-modal-close" type="button" aria-label="Закрыть">✕</button>
+          <button class="btn btn-ghost btn-sm" id="support-modal-close" type="button" aria-label="Закрыть" data-i18n-aria-label="aria_close">✕</button>
         </div>
 
         <div class="support-tabs" role="tablist">
@@ -869,6 +870,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=0.7.7.7"></script>
+  <script type="module" src="./app.js?v=0.7.7.9"></script>
 </body>
 </html>
