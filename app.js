@@ -1,5 +1,42 @@
 import { FEATURES_CATALOG, PROFILES_CATALOG } from "./features_data.js?v=0.7.5-3";
 import { SITE_CONFIG } from "./config.js?v=0.7.5-3";
+import { getLang, initLanguageSwitcher, t } from "./i18n.js?v=0.7.7.1";
+
+const isEn = () => getLang() === "en";
+
+const POS_EN = {
+  berlin: { label: "Ruy Lopez · Berlin", eco: "C65 · Berlin Defense", phase: "Middlegame", tactic: "Pressure on f7 & e5" },
+  sicilian: { label: "Sicilian · Najdorf", eco: "B90 · Sicilian Defense", phase: "Middlegame", tactic: "Kingside attack" },
+  fork: { label: "Tactics · Double Attack", eco: "Tactical Radar", phase: "Middlegame", tactic: "Knight fork on c7" },
+  mate: { label: "Attack · Mate in 3", eco: "Mate Radar", phase: "King Attack", tactic: "Sacrifice on h7 · #3" },
+};
+
+const CAT_EN = {
+  engine: "Engine",
+  tactics: "Tactics",
+  openings: "Openings",
+  visuals: "Visuals",
+  automove: "Auto-Move",
+  antiban: "Anti-Ban",
+  scout: "Scout",
+  audio: "Audio",
+  training: "Training",
+  system: "System",
+};
+
+const PROFILE_EN = {
+  stealth: { name: "Stealth Ninja", desc: "Dot instead of arrows, Maia-1600, 78% accuracy, Anti-Capture, dynamic risk brake." },
+  balanced: { name: "Balanced", desc: "Optimal SF16 + Maia hybrid (85%), 2 arrows, full tactical radar without blunders." },
+  bullet: { name: "Bullet / Hyper", desc: "Fast depth 11, book openings, Bullet auto-move, clock-aware speed & fast recapture." },
+  coach: { name: "Coach & Review", desc: "5 Multi-PV lines, move explanations, threat heatmap, voice coach & game plan." },
+  gm: { name: "GM Maximum", desc: "Stockfish 16 Pro at 100%, depth 18, 4 threads, 256 MB hash, 7-piece Syzygy tablebase." },
+  ultrasafe: { name: "Ultra-Safe", desc: "Opponent-matched accuracy, 74% base, 2nd line when risk >35%, Auto-Brake." },
+  lc0_intuition: { name: "Lc0: Intuition", desc: "Lc0 neural net + SF-Guard. Deep positional maneuvers." },
+  rodent_aggressive: { name: "Rodent: Aggressor", desc: "Rodent IV (Tal style) + SF-Guard. Attacking sacrifices without blunders." },
+  rodent_positional: { name: "Rodent: Positional", desc: "Rodent IV (Karpov style) + SF-Guard. Positional squeeze and prophylaxis." },
+  patricia_berserk: { name: "Patricia: Berserk", desc: "Patricia + SF-Guard. Initiative, open files, and relentless pressure." },
+  hybrid_tri_engine: { name: "Hybrid: 3-in-1 Blend", desc: "Smart Maia/Lc0 + Patricia + Rodent IV mixer by game phase + SF-Guard." },
+};
 
 function escapeHtml(str) {
   return String(str ?? "")
@@ -543,12 +580,37 @@ function computeRisk(acc, mode, stealthDot) {
 }
 
 function getTensionMeta(score) {
-  if (score >= 70) return { level: "critical", label: "КРИТИЧНО", color: "#f43f5e" };
-  if (score >= 35) return { level: "medium", label: "СРЕДНЯЯ", color: "#facc15" };
-  return { level: "normal", label: "НОРМ", color: "#22c55e" };
+  if (score >= 70) return { level: "critical", label: isEn() ? "CRITICAL" : "КРИТИЧНО", color: "#f43f5e" };
+  if (score >= 35) return { level: "medium", label: isEn() ? "MEDIUM" : "СРЕДНЯЯ", color: "#facc15" };
+  return { level: "normal", label: isEn() ? "NORMAL" : "НОРМ", color: "#22c55e" };
 }
 
 function formatThinkingAdvice(score, speed) {
+  if (isEn()) {
+    if (speed === "rapid") {
+      if (score >= 70) return "🚨 Think 15+ sec — critical position, avoid rushing!";
+      if (score >= 35) return "Advice: think 6–12 sec — complex position";
+      return "Advice: think 2–5 sec — calm position";
+    }
+    if (speed === "blitz") {
+      if (score >= 70) return "Advice: think 6–12 sec — critical moment";
+      if (score >= 35) return "Advice: think 3–6 sec — medium complexity";
+      return "Advice: think 1–3 sec — standard move";
+    }
+    if (speed === "bullet") {
+      if (score >= 70) return "Advice: think 2.5–4.5 sec — key tactics";
+      if (score >= 35) return "Advice: think 1–2.5 sec — careful move";
+      return "Advice: think 0.3–1.0 sec — fast move";
+    }
+    if (speed === "ultrabullet") {
+      if (score >= 70) return "Advice: pause 1–2 sec — sharp moment";
+      if (score >= 35) return "Advice: 0.4–1.0 sec — control position";
+      return "Advice: 0.1–0.4 sec — instant pace";
+    }
+    if (score >= 70) return "Advice: think 10–15+ sec — critical position";
+    if (score >= 35) return "Advice: think 4–8 sec — medium complexity";
+    return "Advice: think 2–4 sec — calm position";
+  }
   if (speed === "rapid") {
     if (score >= 70) return "🚨 Думай больше 15 секунд, критическая позиция, иначе можно улететь в бан!";
     if (score >= 35) return "Рекомендация: думай 6–12 сек — сложная позиция";
@@ -721,14 +783,17 @@ function syncWorkstations() {
   let engineLabel = `Hybrid (SF16 + Maia-${maiaElo})`;
   if (state.mode === "stockfish") engineLabel = "Stockfish 16 Pro";
   if (state.mode === "maia") engineLabel = `Maia-${maiaElo} (Human)`;
-  if (state.mode === "lc0") engineLabel = "Lc0 (Интуиция · Нейросеть)";
-  if (state.mode === "rodent") engineLabel = "Rodent IV (Персоналии Таля/Карпова)";
-  if (state.mode === "patricia") engineLabel = "Patricia (Агрессивная атака)";
-  if (state.mode === "tri_engine") engineLabel = "3-в-1 (Maia/Lc0 + Patricia + Rodent)";
+  if (state.mode === "lc0") engineLabel = isEn() ? "Lc0 (Intuition · Neural Net)" : "Lc0 (Интуиция · Нейросеть)";
+  if (state.mode === "rodent") engineLabel = isEn() ? "Rodent IV (Tal / Karpov Styles)" : "Rodent IV (Персоналии Таля/Карпова)";
+  if (state.mode === "patricia") engineLabel = isEn() ? "Patricia (Aggressive Attack)" : "Patricia (Агрессивная атака)";
+  if (state.mode === "tri_engine") engineLabel = "3-in-1 (Maia/Lc0 + Patricia + Rodent)";
 
   const evalPct = Math.max(12, Math.min(92, Math.round(50 + pos.eval * 8)));
   const riskColor = risk <= 35 ? "#34d399" : risk <= 65 ? "#fbbf24" : "#f87171";
-  const riskWord = risk <= 35 ? "Низкий" : risk <= 65 ? "Средний" : "Высокий";
+  const riskWord = isEn()
+    ? (risk <= 35 ? "Low" : risk <= 65 ? "Medium" : "High")
+    : (risk <= 35 ? "Низкий" : risk <= 65 ? "Средний" : "Высокий");
+  const posMetaEn = isEn() ? POS_EN[pos.id] : null;
 
   const heroHud = document.getElementById("hero-hud-bar");
   if (heroHud) {
@@ -751,7 +816,7 @@ function syncWorkstations() {
   document.getElementById("hero-eval-lbl").textContent = pos.evalText;
   document.getElementById("hero-best-move").textContent = pos.arrows[0]?.san || "—";
   document.getElementById("hero-alt-move").textContent = pos.arrows[1]?.san || "—";
-  document.getElementById("hero-phase").textContent = pos.phase;
+  document.getElementById("hero-phase").textContent = posMetaEn?.phase || pos.phase;
 
   document.getElementById("demo-engine-lbl").textContent = engineLabel;
   document.getElementById("demo-theme-chip").textContent = themeCfg.name;
@@ -761,7 +826,7 @@ function syncWorkstations() {
   document.getElementById("demo-eval-lbl").textContent = pos.evalText;
   document.getElementById("demo-best-move").textContent = pos.arrows[0]?.san || "—";
   document.getElementById("demo-alt-move").textContent = pos.arrows[1]?.san || "—";
-  document.getElementById("demo-tactic").textContent = pos.tactic;
+  document.getElementById("demo-tactic").textContent = posMetaEn?.tactic || pos.tactic;
   const riskLabelEl = document.getElementById("demo-risk-label");
   riskLabelEl.textContent = `${riskWord} (${risk}%)`;
   riskLabelEl.style.color = riskColor;
@@ -784,9 +849,11 @@ function syncWorkstations() {
     tAdv.textContent = formatThinkingAdvice(tScore, state.speed);
   }
 
-  document.getElementById("pos-eco").textContent = pos.eco;
+  document.getElementById("pos-eco").textContent = posMetaEn?.eco || pos.eco;
   document.getElementById("acc-val-label").textContent = `${state.accuracy}% (~${approxElo} Elo)`;
-  document.getElementById("arrows-val-label").textContent = `${state.arrows} ${state.arrows === 1 ? "линия" : "линии"}`;
+  document.getElementById("arrows-val-label").textContent = isEn()
+    ? `${state.arrows} ${state.arrows === 1 ? "line" : "lines"}`
+    : `${state.arrows} ${state.arrows === 1 ? "линия" : "линии"}`;
 
   renderBoardStage("hero-board-stage", pos, themeCfg, "hero");
   renderBoardStage("demo-board-stage", pos, themeCfg, "demo");
@@ -799,9 +866,26 @@ function initSandboxControls() {
     state.activeProfile = "";
     profGrid.querySelectorAll(".profile-card").forEach((el) => el.classList.remove("active"));
   };
-  posRow.innerHTML = POSITIONS.map(
-    (p) => `<button class="pill ${p.id === state.posId ? "active" : ""}" data-pos="${escapeHtml(p.id)}" type="button">${escapeHtml(p.label)}</button>`
-  ).join("");
+  const renderPosAndProfiles = () => {
+    posRow.innerHTML = POSITIONS.map((p) => {
+      const lbl = (isEn() && POS_EN[p.id]?.label) || p.label;
+      return `<button class="pill ${p.id === state.posId ? "active" : ""}" data-pos="${escapeHtml(p.id)}" type="button">${escapeHtml(lbl)}</button>`;
+    }).join("");
+    profGrid.innerHTML = PROFILES_CATALOG.map((pr) => {
+      const enPr = isEn() ? PROFILE_EN[pr.id] : null;
+      return `
+        <button class="profile-card ${pr.id === state.activeProfile ? "active" : ""}" data-profile="${escapeHtml(pr.id)}" type="button">
+          <strong>${escapeHtml(enPr?.name || pr.name)}</strong>
+          <small>${escapeHtml(enPr?.desc || pr.desc)}</small>
+        </button>
+      `;
+    }).join("");
+  };
+  renderPosAndProfiles();
+  window.addEventListener("chp-lang-change", () => {
+    renderPosAndProfiles();
+    syncWorkstations();
+  });
 
   posRow.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-pos]");
@@ -871,15 +955,6 @@ function initSandboxControls() {
   bindToggle("tog-threat", "showThreat");
   bindToggle("tog-coords", "showCoords");
 
-  profGrid.innerHTML = PROFILES_CATALOG.map(
-    (pr) => `
-      <button class="profile-card ${pr.id === state.activeProfile ? "active" : ""}" data-profile="${escapeHtml(pr.id)}" type="button">
-        <strong>${escapeHtml(pr.name)}</strong>
-        <small>${escapeHtml(pr.desc)}</small>
-      </button>
-    `
-  ).join("");
-
   profGrid.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-profile]");
     if (!btn) return;
@@ -917,12 +992,21 @@ function initFeaturesExplorer() {
 
   const catRow = document.getElementById("category-pills");
   const cats = ["all", ...Object.keys(catCounts)];
-  catRow.innerHTML = cats
-    .map((c) => {
-      const count = c === "all" ? FEATURES_CATALOG.length : catCounts[c];
-      return `<button class="pill ${c === "all" ? "active" : ""}" data-cat="${escapeHtml(c)}" type="button">${escapeHtml(catNames[c])} (${count})</button>`;
-    })
-    .join("");
+  function renderCatPills() {
+    catRow.innerHTML = cats
+      .map((c) => {
+        const count = c === "all" ? FEATURES_CATALOG.length : catCounts[c];
+        const label =
+          c === "all"
+            ? isEn()
+              ? `All ${FEATURES_CATALOG.length}`
+              : `Все ${FEATURES_CATALOG.length}`
+            : (isEn() && CAT_EN[c]) || catNames[c];
+        return `<button class="pill ${c === activeCat ? "active" : ""}" data-cat="${escapeHtml(c)}" type="button">${escapeHtml(label)} (${count})</button>`;
+      })
+      .join("");
+  }
+  renderCatPills();
 
   const grid = document.getElementById("features-grid");
   const countEl = document.getElementById("features-count");
@@ -936,11 +1020,13 @@ function initFeaturesExplorer() {
         f.title.toLowerCase().includes(q) ||
         f.desc.toLowerCase().includes(q) ||
         f.catTitle.toLowerCase().includes(q) ||
+        (CAT_EN[f.cat] && CAT_EN[f.cat].toLowerCase().includes(q)) ||
         (f.hotkey && f.hotkey.toLowerCase().includes(q)) ||
         f.key.toLowerCase().includes(q)
       );
     });
 
+    const modWord = isEn() ? "Module" : "Модуль";
     countEl.textContent = String(list.length);
     grid.innerHTML = list
       .map(
@@ -948,12 +1034,12 @@ function initFeaturesExplorer() {
         <article class="f-item">
           <div class="f-head">
             <span class="f-num">#${String(f.num).padStart(3, "0")}</span>
-            <span class="f-cat">${escapeHtml(f.catTitle)}</span>
+            <span class="f-cat">${escapeHtml((isEn() && CAT_EN[f.cat]) || f.catTitle)}</span>
           </div>
           <div class="f-title">${escapeHtml(f.title)}</div>
           <div class="f-desc">${escapeHtml(f.desc)}</div>
           <div class="f-meta">
-            <span>Модуль #${String(f.num).padStart(3, "0")}</span>
+            <span>${modWord} #${String(f.num).padStart(3, "0")}</span>
             ${f.hotkey ? `<span class="hotkey-badge">${escapeHtml(f.hotkey)}</span>` : ""}
           </div>
         </article>
@@ -961,6 +1047,11 @@ function initFeaturesExplorer() {
       )
       .join("");
   }
+
+  window.addEventListener("chp-lang-change", () => {
+    renderCatPills();
+    render();
+  });
 
   catRow.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-cat]");
@@ -1103,7 +1194,9 @@ function updateAuthUI() {
     if (modalTitle) modalTitle.textContent = "Вход и регистрация";
     if (betaBanner) {
       betaBanner.className = "beta-account-banner muted";
-      betaBanner.innerHTML = '<span>Есть статус Бета-тестера? <button class="inline-link-btn" id="btn-open-auth-inline" type="button">Войдите через Google (Gmail)</button>, чтобы скачивать BETA без ключа.</span>';
+      betaBanner.innerHTML = isEn()
+        ? '<span>Have Beta Tester status? <button class="inline-link-btn" id="btn-open-auth-inline" type="button">Sign in with Google (Gmail)</button> to download BETA without a key.</span>'
+        : '<span>Есть статус Бета-тестера? <button class="inline-link-btn" id="btn-open-auth-inline" type="button">Войдите через Google (Gmail)</button>, чтобы скачивать BETA без ключа.</span>';
       document.getElementById("btn-open-auth-inline")?.addEventListener("click", () => openAuthModal());
     }
   }
@@ -1437,14 +1530,85 @@ function initLoaderDownload() {
 }
 
 const GUIDE_CATEGORIES = [
-  { id: "all", label: "Все разделы" },
-  { id: "overlay", label: "Оверлей и Паника" },
-  { id: "bridge", label: "Мост браузера" },
-  { id: "engine", label: "Движок и Точность" },
-  { id: "automove", label: "Автоход" },
-  { id: "stealth", label: "Скрытие (Anti-OBS)" },
-  { id: "system", label: "Обновления и Ключ" }
+  { id: "all", label: "Все разделы", labelEn: "All Sections" },
+  { id: "overlay", label: "Оверлей и Паника", labelEn: "Overlay & Panic" },
+  { id: "bridge", label: "Мост браузера", labelEn: "Browser Bridge" },
+  { id: "engine", label: "Движок и Точность", labelEn: "Engine & Accuracy" },
+  { id: "automove", label: "Автоход", labelEn: "Auto-Move" },
+  { id: "stealth", label: "Скрытие (Anti-OBS)", labelEn: "Anti-OBS Stealth" },
+  { id: "system", label: "Обновления и Ключ", labelEn: "Updates & Key" }
 ];
+
+const GUIDES_EN_MAP = {
+  "overlay-not-working": {
+    badge: "Common Issue",
+    title: "How to enable the overlay? What if arrows and overlay don't appear?",
+    summary: "In 90% of cases the overlay is hidden by Panic Mode (Alt+H), the 'Overlay: ON' button is off, or the browser hasn't connected to the :8765 bridge yet.",
+    imageCaption: "Check 3 indicators in the ChessHelper Pro header: 1) Panic (Alt+H), 2) Overlay: ON, 3) Bridge :8765 status",
+    steps: [
+      "<strong>Check Panic Mode (arrow 1):</strong> if the yellow button <code>Show (Alt+H)</code> is highlighted, Panic Mode is active. Click it or press <code>Alt+H</code>.",
+      "<strong>Turn on Overlay (arrow 2):</strong> the <code>Overlay: ON</code> button should be green. Click it once if it says OFF.",
+      "<strong>Check browser bridge (arrow 3):</strong> open a game on Chess.com or Lichess in Chrome/Edge/Firefox with the extension loaded — status changes to green Connected.",
+      "If arrows are misaligned, open <strong>Overlay & Styles</strong> and enable <code>Auto Browser Frame</code> or select the board manually."
+    ],
+  },
+  "browser-bridge-only": {
+    badge: "PC + Extension",
+    title: "How does the Chrome / Edge / Firefox bridge extension work with the PC app?",
+    summary: "Currently ChessHelper Pro works on PC (Windows) + browser extension (Chrome, Edge, Firefox), plus a separate test Android .zip extension.",
+    imageCaption: "System & Logs tab — restart port :8765 and verify the browser bridge connection",
+    steps: [
+      "<strong>PC + Extension pair:</strong> the lightweight extension reads board coordinates & FEN and sends them instantly to <code>ChessHelperPro.exe</code>.",
+      "<strong>All features run in the PC app:</strong> overlay arrows, 5 engines, Anti-OBS, and Auto-Move are controlled directly from ChessHelper Pro.",
+      "<strong>After an update, reload the extension:</strong> open <code>chrome://extensions</code> (or <code>edge://extensions</code> / <code>about:debugging</code>) and click Reload.",
+      "If the bridge won't connect, open <strong>System & Logs</strong> and click <code>Restart :8765</code>."
+    ],
+  },
+  "engine-accuracy": {
+    badge: "Game Setup",
+    title: "Which engine and accuracy should I pick for natural, safe play?",
+    summary: "For most players, Hybrid: SF16 + Maia with 75–88% target accuracy and Anti-Blunder enabled gives the most human-like play.",
+    imageCaption: "Engine tab — engine selector, accuracy slider, and Anti-Blunder protection",
+    steps: [
+      "<strong>Pick an engine (arrow 1):</strong> <code>Hybrid: SF16 + Maia</code> combines Maia's human neural style with Stockfish 16 tactical safety.",
+      "<strong>Set target accuracy (arrow 2):</strong> keep <code>75–88%</code> for 1200–2000 Elo. Avoid leaving 100% on constantly.",
+      "<strong>Keep Anti-Blunder ON (arrow 3):</strong> even at lower accuracy, it prevents hanging your queen or missing mate in 1–2."
+    ],
+  },
+  "automove-setup": {
+    badge: "Auto-Move",
+    title: "How to enable Auto-Move and configure safe move speed?",
+    summary: "Auto-Move moves pieces using native Windows Bezier mouse trajectories without touching website code.",
+    imageCaption: "Auto-Move tab — toggle (Alt+A), speed presets, input mode, and Risk Auto-Brake",
+    steps: [
+      "<strong>Enable (arrow 1):</strong> click <code>ON (Alt+A)</code> or press <code>Alt+A</code>. Use <code>Alt+X</code> for a single move, <code>Esc</code> for emergency stop.",
+      "<strong>Speed (arrow 2):</strong> pick <code>Human</code> (0.75–2.6s) or <code>Blitz</code> (0.28–0.95s). Use <code>UltraBullet</code> only for 1+0 bullet.",
+      "<strong>Safety (arrow 3):</strong> keep <code>Risk Auto-Brake</code> enabled so Auto-Move pauses automatically if match risk rises."
+    ],
+  },
+  "antiobs-styles": {
+    badge: "Streams & OBS",
+    title: "How to hide the overlay from OBS, Discord & screen recording (Anti-OBS)?",
+    summary: "Native Windows WDA_EXCLUDEFROMCAPTURE completely hides the overlay and app window from screen capture.",
+    imageCaption: "Overlay & Styles tab — Anti-OBS toggle, Panic switch, and board frame calibration",
+    steps: [
+      "<strong>Enable Anti-OBS (arrow 1):</strong> turn on <code>Hide from OBS / Discord (Anti-Capture)</code> — recordings and streams show only the clean board.",
+      "<strong>1-click Panic (arrow 2):</strong> press <code>Alt+H</code> anytime to hide arrows from your own screen instantly.",
+      "<strong>Misaligned arrows (arrow 3):</strong> make sure <code>Auto Browser Frame: ON</code> is enabled, or click <code>Select Board Manually</code>."
+    ],
+  },
+  "updates-and-key": {
+    badge: "Purchase & Updates",
+    title: "How to buy a key on FunPay and update ChessHelper Pro?",
+    summary: "The FunPay bot automatically delivers your key 24/7 right after payment, and updates install in 1 click via the built-in updater.",
+    imageCaption: "Check for Updates launches ChessHelperUpdate.exe and updates all files automatically",
+    steps: [
+      "<strong>Buy a key:</strong> complete your order on <a href='https://funpay.com/lots/offer?id=84319718' target='_blank' rel='noopener noreferrer'>FunPay</a> — the bot sends your key in chat within seconds 24/7 (in English or Russian).",
+      "<strong>Download:</strong> paste your key in the <a href='#downloads'>Download section</a> above and run <code>ChessHelper_Loader.exe</code>.",
+      "<strong>Updates (arrow 1):</strong> open <strong>System & Logs</strong> and click <code>Check for Updates</code> — the updater handles everything automatically."
+    ],
+  },
+};
 
 const GUIDES_FAQ_DATA = [
   {
@@ -1588,7 +1752,8 @@ function initGuidesAndFaq() {
   function renderTabs() {
     tabsEl.innerHTML = GUIDE_CATEGORIES.map((c) => {
       const cls = c.id === activeCat ? "pill active" : "pill";
-      return `<button type="button" class="${cls}" data-guide-cat="${escapeHtml(c.id)}">${escapeHtml(c.label)}</button>`;
+      const lbl = (isEn() && c.labelEn) || c.label;
+      return `<button type="button" class="${cls}" data-guide-cat="${escapeHtml(c.id)}">${escapeHtml(lbl)}</button>`;
     }).join("");
     tabsEl.querySelectorAll("[data-guide-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1601,7 +1766,10 @@ function initGuidesAndFaq() {
 
   function renderList() {
     const q = (searchEl?.value || "").trim().toLowerCase();
-    const items = GUIDES_FAQ_DATA.filter((item) => {
+    const items = GUIDES_FAQ_DATA.map((item) => {
+      const en = isEn() ? GUIDES_EN_MAP[item.id] : null;
+      return en ? { ...item, ...en } : item;
+    }).filter((item) => {
       if (activeCat !== "all" && item.category !== activeCat) return false;
       if (!q) return true;
       const hay = `${item.title} ${item.summary} ${item.keywords} ${item.steps.join(" ")}`.toLowerCase();
@@ -1611,10 +1779,13 @@ function initGuidesAndFaq() {
     if (countEl) countEl.textContent = String(items.length);
 
     if (items.length === 0) {
-      listEl.innerHTML = `<div class="guide-empty">По запросу «${escapeHtml(q)}» ничего не найдено. Попробуйте слова: <strong>оверлей</strong>, <strong>паника</strong>, <strong>мост</strong>, <strong>автоход</strong>, <strong>OBS</strong>.</div>`;
+      listEl.innerHTML = isEn()
+        ? `<div class="guide-empty">Nothing found for «${escapeHtml(q)}». Try: <strong>overlay</strong>, <strong>panic</strong>, <strong>bridge</strong>, <strong>automove</strong>, <strong>OBS</strong>.</div>`
+        : `<div class="guide-empty">По запросу «${escapeHtml(q)}» ничего не найдено. Попробуйте слова: <strong>оверлей</strong>, <strong>паника</strong>, <strong>мост</strong>, <strong>автоход</strong>, <strong>OBS</strong>.</div>`;
       return;
     }
 
+    const zoomHint = isEn() ? "🔍 Zoom screenshot" : "🔍 Увеличить скриншот";
     listEl.innerHTML = items.map((item) => `
       <article class="guide-card${item.featured ? " guide-featured" : ""}">
         <div class="guide-card-head">
@@ -1628,7 +1799,7 @@ function initGuidesAndFaq() {
           </ol>
           <div class="guide-shot-wrap" role="button" tabindex="0" data-zoom-src="${escapeHtml(item.image)}" data-zoom-cap="${escapeHtml(item.imageCaption)}">
             <img class="guide-shot" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" />
-            <span class="guide-shot-hint">🔍 Увеличить скриншот</span>
+            <span class="guide-shot-hint">${zoomHint}</span>
           </div>
         </div>
       </article>
@@ -1648,10 +1819,16 @@ function initGuidesAndFaq() {
   if (searchEl) {
     searchEl.addEventListener("input", renderList);
   }
+  window.addEventListener("chp-lang-change", () => {
+    renderTabs();
+    renderList();
+    updateAuthUI();
+  });
   renderTabs();
   renderList();
 }
 
+initLanguageSwitcher();
 initSandboxControls();
 initFeaturesExplorer();
 initGuidesAndFaq();

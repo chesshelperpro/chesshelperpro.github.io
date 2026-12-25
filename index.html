@@ -415,6 +415,58 @@ input[type="range"] { accent-color: var(--cyan); }
   .features-grid { max-height: 70vh; }
   .nav-actions .btn-sm { padding: 7px 11px; }
 }
+/* ---------- Переключатель языка и баннер платформ ---------- */
+.lang-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line-2);
+  background: var(--g3);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.lang-switch-btn:hover { border-color: var(--cyan-line); background: var(--g4); }
+.lang-switch-btn [data-lang-opt] { opacity: 0.5; transition: opacity .15s, color .15s; }
+.lang-switch-btn [data-lang-opt].active { opacity: 1; color: var(--cyan-hi); }
+
+.platform-notice-bar {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(34, 211, 238, 0.10));
+  border-bottom: 1px solid rgba(245, 158, 11, 0.38);
+  padding: 11px 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+.platform-notice-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+.platform-notice-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.22);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #fde68a;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -435,22 +487,27 @@ input[type="range"] { accent-color: var(--cyan); }
       </a>
 
       <nav class="nav-links">
-        <a href="#demo">Песочница</a>
-        <a href="#platforms">Платформы</a>
-        <a href="#whats-new">Обновления</a>
-        <a href="#features">123 функции</a>
-        <a href="#demo-version">Демо</a>
-        <a href="#downloads">Скачать</a>
-        <a href="#guides">FAQ</a>
+        <a href="#demo" data-i18n="nav_demo">Песочница</a>
+        <a href="#platforms" data-i18n="nav_platforms">Платформы</a>
+        <a href="#whats-new" data-i18n="nav_updates">Обновления</a>
+        <a href="#features" data-i18n="nav_features">123 функции</a>
+        <a href="#demo-version" data-i18n="nav_free_demo">Демо</a>
+        <a href="#downloads" data-i18n="nav_download">Скачать</a>
+        <a href="#guides" data-i18n="nav_faq">FAQ</a>
         <a href="https://t.me/+7M68UG9wMeM3YjFi" target="_blank" rel="noopener noreferrer">Telegram</a>
       </nav>
 
       <div class="nav-actions">
-        <a class="btn btn-secondary btn-sm" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer">Купить на FunPay</a>
-        <a class="btn btn-primary btn-sm" href="#downloads">Скачать лоадер</a>
+        <button class="lang-switch-btn" id="nav-lang-toggle" type="button" title="Switch language / Переключить язык">
+          <span data-lang-opt="ru" class="active">RU</span>
+          <span style="opacity:0.35;">/</span>
+          <span data-lang-opt="en">EN</span>
+        </button>
+        <a class="btn btn-secondary btn-sm" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer" data-i18n="nav_buy_funpay">Купить на FunPay</a>
+        <a class="btn btn-primary btn-sm" href="#downloads" data-i18n="nav_download_loader">Скачать лоадер</a>
         <button class="btn btn-secondary btn-sm auth-login-btn" id="nav-auth-login" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-2H12z"/></svg>
-          <span>Войти</span>
+          <span data-i18n="nav_login">Войти</span>
         </button>
         <button class="auth-user-pill" id="nav-auth-user" type="button" hidden>
           <img class="auth-avatar" id="nav-user-avatar" alt="" referrerpolicy="no-referrer" hidden />
@@ -461,6 +518,13 @@ input[type="range"] { accent-color: var(--cyan); }
     </div>
   </header>
 
+  <div class="platform-notice-bar" role="note" id="platform-notice">
+    <div class="container platform-notice-inner">
+      <span class="platform-notice-pill">⚠ <span data-i18n="platform_notice_badge">ВАЖНО</span></span>
+      <span data-i18n-html="platform_notice_html">На данный момент <strong>ChessHelper Pro</strong> работает <strong>ТОЛЬКО на ПК (Windows) + расширение для браузера</strong> (Chrome / Edge / Firefox). Для Android доступна <strong>тестовая версия в формате .zip расширения</strong> (для Kiwi / Mises / Lemur Browser).</span>
+    </div>
+  </div>
+
   <main>
     <!-- HERO -->
     <section class="hero">
@@ -468,37 +532,37 @@ input[type="range"] { accent-color: var(--cyan); }
         <div>
           <div class="eyebrow">
             <span class="pulse-dot"></span>
-            <span>Windows · Chrome, Edge и Firefox · Android · Невидим на записи экрана</span>
+            <span data-i18n="hero_eyebrow">ТОЛЬКО ПК (Windows) + расширение (Chrome, Edge, Firefox) · Тестовая Android .zip · Невидим на записи экрана</span>
           </div>
-          <h1>
+          <h1 data-i18n-html="hero_h1_html">
             Умный шахматный<br />
             <span class="grad-text">помощник поверх доски</span><br />
             с живой игрой
           </h1>
-          <p class="hero-sub">
+          <p class="hero-sub" data-i18n="hero_sub">
             Показывает подсказки прямо поверх доски на Chess.com, Lichess и StepChess.ru, играет естественно под ваш уровень,
             страхует от грубых зевков, выглядит красиво с 11 стилями оформления и остаётся полностью невидимым при записи экрана и стримах.
           </p>
 
           <div class="hero-cta">
-            <a class="btn btn-primary btn-lg" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer">Купить ключ на FunPay</a>
-            <a class="btn btn-secondary btn-lg" href="#demo-version">Демо версия (Бесплатно)</a>
-            <a class="btn btn-secondary btn-lg" href="#downloads">Скачать · 0.7.7.1</a>
-            <a class="btn btn-secondary btn-lg" href="#demo">Попробовать на сайте</a>
+            <a class="btn btn-primary btn-lg" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer" data-i18n="hero_cta_buy">Купить ключ на FunPay</a>
+            <a class="btn btn-secondary btn-lg" href="#demo-version" data-i18n="hero_cta_demo">Демо версия (Бесплатно)</a>
+            <a class="btn btn-secondary btn-lg" href="#downloads" data-i18n="hero_cta_download">Скачать · 0.7.7.1</a>
+            <a class="btn btn-secondary btn-lg" href="#demo" data-i18n="hero_cta_try">Попробовать на сайте</a>
           </div>
 
           <div class="hero-metrics">
             <div class="metric-card">
-              <div class="metric-val">123</div>
-              <div class="metric-lbl">полезные функции для игры и анализа</div>
+              <div class="metric-val" data-i18n="metric_1_val">123</div>
+              <div class="metric-lbl" data-i18n="metric_1_lbl">полезные функции для игры и анализа</div>
             </div>
             <div class="metric-card">
-              <div class="metric-val">11 стилей</div>
-              <div class="metric-lbl">оформления с плавными анимациями</div>
+              <div class="metric-val" data-i18n="metric_2_val">11 стилей</div>
+              <div class="metric-lbl" data-i18n="metric_2_lbl">оформления с плавными анимациями</div>
             </div>
             <div class="metric-card">
-              <div class="metric-val">Невидим</div>
-              <div class="metric-lbl">для OBS, Discord и записи экрана</div>
+              <div class="metric-val" data-i18n="metric_3_val">Невидим</div>
+              <div class="metric-lbl" data-i18n="metric_3_lbl">для OBS, Discord и записи экрана</div>
             </div>
           </div>
         </div>
@@ -525,20 +589,20 @@ input[type="range"] { accent-color: var(--cyan); }
 
           <div class="ws-hud-footer">
             <div class="hud-stat">
-              <span>Лучший ход</span>
+              <span data-i18n="hud_best_move">Лучший ход</span>
               <strong id="hero-best-move">Nf3 → g5</strong>
             </div>
             <div class="hud-stat">
-              <span>2-я линия</span>
+              <span data-i18n="hud_alt_move">2-я линия</span>
               <strong id="hero-alt-move">Bc4 → b3</strong>
             </div>
             <div class="hud-stat">
-              <span>Дебют / Фаза</span>
+              <span data-i18n="hud_phase">Дебют / Фаза</span>
               <strong id="hero-phase">Миттельшпиль</strong>
             </div>
             <div class="hud-stat">
-              <span>Выдача</span>
-              <strong>FunPay Бот</strong>
+              <span data-i18n="hud_delivery">Выдача</span>
+              <strong data-i18n="hud_delivery_val">FunPay Бот</strong>
             </div>
           </div>
         </div>
@@ -549,9 +613,9 @@ input[type="range"] { accent-color: var(--cyan); }
     <section class="section" id="demo">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">Интерактивная демонстрация</div>
-          <h2 class="section-title">Настрой оверлей и проверь в реальном времени</h2>
-          <p class="section-desc">
+          <div class="section-kicker" data-i18n="sandbox_kicker">Интерактивная демонстрация</div>
+          <h2 class="section-title" data-i18n="sandbox_title">Настрой оверлей и проверь в реальном времени</h2>
+          <p class="section-desc" data-i18n="sandbox_desc">
             Выбирай готовые профили, переключай позиции на доске, контроль времени, точность, число стрелок,
             тему HUD и режим скрытной точки — все изменения и шкала напряжённости мгновенно обновляются на доске.
           </p>
@@ -560,37 +624,37 @@ input[type="range"] { accent-color: var(--cyan); }
         <div class="sandbox-layout">
           <div class="panel">
             <div class="control-group">
-              <div class="control-label"><span>Позиция на доске</span><span id="pos-eco" style="font-family:var(--font-mono);color:var(--accent-2);font-size:0.78rem;">C65 · Берлин</span></div>
+              <div class="control-label"><span data-i18n="ctrl_position">Позиция на доске</span><span id="pos-eco" style="font-family:var(--font-mono);color:var(--accent-2);font-size:0.78rem;">C65 · Берлин</span></div>
               <div class="pill-row" id="position-pills"></div>
             </div>
 
             <div class="control-group">
-              <div class="control-label"><span>Режим движка (5 движков + гибриды)</span></div>
+              <div class="control-label"><span data-i18n="ctrl_mode">Режим движка (5 движков + гибриды)</span></div>
               <div class="pill-row" id="mode-pills">
-                <button class="pill active" data-mode="hybrid">Гибрид (SF16 + Maia)</button>
-                <button class="pill" data-mode="stockfish">Stockfish 16 Pro</button>
-                <button class="pill" data-mode="maia">Maia (Человек)</button>
-                <button class="pill" data-mode="lc0">Lc0 (Нейросеть)</button>
-                <button class="pill" data-mode="rodent">Rodent IV (Персоналии)</button>
-                <button class="pill" data-mode="patricia">Patricia (Атака)</button>
-                <button class="pill" data-mode="tri_engine">3-в-1 Контент</button>
+                <button class="pill active" data-mode="hybrid" data-i18n="mode_hybrid">Гибрид (SF16 + Maia)</button>
+                <button class="pill" data-mode="stockfish" data-i18n="mode_stockfish">Stockfish 16 Pro</button>
+                <button class="pill" data-mode="maia" data-i18n="mode_maia">Maia (Человек)</button>
+                <button class="pill" data-mode="lc0" data-i18n="mode_lc0">Lc0 (Нейросеть)</button>
+                <button class="pill" data-mode="rodent" data-i18n="mode_rodent">Rodent IV (Персоналии)</button>
+                <button class="pill" data-mode="patricia" data-i18n="mode_patricia">Patricia (Атака)</button>
+                <button class="pill" data-mode="tri_engine" data-i18n="mode_tri_engine">3-в-1 Контент</button>
               </div>
             </div>
 
             <div class="control-group">
-              <div class="control-label"><span>Контроль времени (Советник задержки)</span></div>
+              <div class="control-label"><span data-i18n="ctrl_speed">Контроль времени (Советник задержки)</span></div>
               <div class="pill-row" id="speed-pills">
-                <button class="pill active" data-speed="rapid">Рапид</button>
-                <button class="pill" data-speed="blitz">Блиц</button>
-                <button class="pill" data-speed="bullet">Пуля</button>
-                <button class="pill" data-speed="ultrabullet">Ультрапуля</button>
-                <button class="pill" data-speed="human">Человек</button>
+                <button class="pill active" data-speed="rapid" data-i18n="speed_rapid">Рапид</button>
+                <button class="pill" data-speed="blitz" data-i18n="speed_blitz">Блиц</button>
+                <button class="pill" data-speed="bullet" data-i18n="speed_bullet">Пуля</button>
+                <button class="pill" data-speed="ultrabullet" data-i18n="speed_ultrabullet">Ультрапуля</button>
+                <button class="pill" data-speed="human" data-i18n="speed_human">Человек</button>
               </div>
             </div>
 
             <div class="control-group">
               <div class="control-label">
-                <span>Целевая точность</span>
+                <span data-i18n="ctrl_accuracy">Целевая точность</span>
                 <span id="acc-val-label" style="font-family:var(--font-mono);color:#34d399;">85% (~2150 Elo)</span>
               </div>
               <input type="range" id="acc-slider" min="40" max="100" value="85" />
@@ -598,14 +662,14 @@ input[type="range"] { accent-color: var(--cyan); }
 
             <div class="control-group">
               <div class="control-label">
-                <span>Количество стрелок</span>
+                <span data-i18n="ctrl_arrows">Количество стрелок</span>
                 <span id="arrows-val-label" style="font-family:var(--font-mono);">2 линии</span>
               </div>
               <input type="range" id="arrows-slider" min="1" max="4" value="2" />
             </div>
 
             <div class="control-group">
-              <div class="control-label"><span>Стиль оформления</span></div>
+              <div class="control-label"><span data-i18n="ctrl_theme">Стиль оформления</span></div>
               <div class="pill-row" id="theme-pills">
                 <button class="pill active" data-theme="cyberpunk" type="button">Cyberpunk</button>
                 <button class="pill" data-theme="material3" type="button">Material You</button>
@@ -622,25 +686,25 @@ input[type="range"] { accent-color: var(--cyan); }
             </div>
 
             <div class="control-group">
-              <div class="control-label"><span>Опции отображения</span></div>
+              <div class="control-label"><span data-i18n="ctrl_display">Опции отображения</span></div>
               <div class="toggle-grid">
                 <button class="toggle-btn" id="tog-stealth-dot" type="button">
-                  <span>Stealth Dot (точка)</span><span class="dot-ind"></span>
+                  <span data-i18n="tog_stealth">Stealth Dot (точка)</span><span class="dot-ind"></span>
                 </button>
                 <button class="toggle-btn on" id="tog-ponder" type="button">
-                  <span>Стрелка ответа (Ponder)</span><span class="dot-ind"></span>
+                  <span data-i18n="tog_ponder">Стрелка ответа (Ponder)</span><span class="dot-ind"></span>
                 </button>
                 <button class="toggle-btn on" id="tog-threat" type="button">
-                  <span>Угроза врага (Threat)</span><span class="dot-ind"></span>
+                  <span data-i18n="tog_threat">Угроза врага (Threat)</span><span class="dot-ind"></span>
                 </button>
                 <button class="toggle-btn on" id="tog-coords" type="button">
-                  <span>Координаты a–h / 1–8</span><span class="dot-ind"></span>
+                  <span data-i18n="tog_coords">Координаты a–h / 1–8</span><span class="dot-ind"></span>
                 </button>
               </div>
             </div>
 
             <div class="control-group">
-              <div class="control-label"><span>11 готовых профилей (классические + мульти-движковые)</span></div>
+              <div class="control-label"><span data-i18n="ctrl_profiles">11 готовых профилей (классические + мульти-движковые)</span></div>
               <div class="profiles-grid" id="profiles-grid"></div>
             </div>
           </div>
@@ -678,19 +742,19 @@ input[type="range"] { accent-color: var(--cyan); }
 
             <div class="ws-hud-footer">
               <div class="hud-stat">
-                <span>Топ-1 (Основной)</span>
+                <span data-i18n="demo_top1">Топ-1 (Основной)</span>
                 <strong id="demo-best-move">Nf3 → g5</strong>
               </div>
               <div class="hud-stat">
-                <span>Топ-2 (Анти-бан)</span>
+                <span data-i18n="demo_top2">Топ-2 (Анти-бан)</span>
                 <strong id="demo-alt-move">Bc4 → b3</strong>
               </div>
               <div class="hud-stat">
-                <span>Оценка / Мотив</span>
+                <span data-i18n="demo_eval_motif">Оценка / Мотив</span>
                 <strong id="demo-tactic">Атака на f7</strong>
               </div>
               <div class="hud-stat">
-                <span>Риск-профиль</span>
+                <span data-i18n="demo_risk_profile">Риск-профиль</span>
                 <strong id="demo-risk-label" style="color:#34d399;">Низкий (18%)</strong>
               </div>
             </div>
@@ -703,52 +767,52 @@ input[type="range"] { accent-color: var(--cyan); }
     <section class="section" id="platforms">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">Состав пакета</div>
-          <h2 class="section-title">Настольный оверлей + расширение Chrome, Edge и Firefox</h2>
-          <p class="section-desc">
-            Приложение и браузерное расширение работают в единой связке с мгновенной двусторонней синхронизацией.
-            Для ПК поддерживаются браузеры <strong>Google Chrome</strong>, <strong>Microsoft Edge</strong> и <strong>Mozilla Firefox</strong>.
+          <div class="section-kicker" data-i18n="platforms_kicker">Состав пакета · Пока только ПК + расширение (+ тест Android .zip)</div>
+          <h2 class="section-title" data-i18n="platforms_title">Настольный оверлей (ПК) + расширение Chrome, Edge и Firefox</h2>
+          <p class="section-desc" data-i18n-html="platforms_desc_html">
+            Сейчас основная версия работает <strong>только на ПК (Windows) в связке с браузерным расширением</strong>
+            (<strong>Google Chrome</strong>, <strong>Microsoft Edge</strong> и <strong>Mozilla Firefox</strong>). Для Android отдельно доступна <strong>тестовая .zip версия</strong> расширения.
           </p>
         </div>
 
         <div class="cards-3">
           <article class="feature-card">
             <div class="card-icon">🖥</div>
-            <h3>Программа для Windows</h3>
-            <p>Аккуратные подсказки поверх доски без задержек — вы видите их на экране, а зрители и запись экрана нет.</p>
+            <h3 data-i18n="plat_win_title">Программа для ПК (Windows)</h3>
+            <p data-i18n="plat_win_desc">Основная платформа. Аккуратные подсказки поверх доски без задержек — вы видите их на экране, а зрители и запись экрана нет.</p>
             <ul class="check-list">
-              <li>5 стилей игры на выбор: от спокойного человеческого до острой атаки и гроссмейстера</li>
-              <li>Умная страховка от случайных зевков и уверенный дожим выигранных партий</li>
-              <li>11 стилей оформления окна и оверлея с плавными анимациями</li>
-              <li>Полная невидимость в OBS, Discord и при записи экрана</li>
-              <li>Естественный автоход с паузами под сложность позиции и учётом времени</li>
-              <li>Голосовые подсказки и гибкий режим планового проигрыша каждые 1–12 партий</li>
+              <li data-i18n="plat_win_li1">5 стилей игры на выбор: от спокойного человеческого до острой атаки и гроссмейстера</li>
+              <li data-i18n="plat_win_li2">Умная страховка от случайных зевков и уверенный дожим выигранных партий</li>
+              <li data-i18n="plat_win_li3">11 стилей оформления окна и оверлея с плавными анимациями</li>
+              <li data-i18n="plat_win_li4">Полная невидимость в OBS, Discord и при записи экрана</li>
+              <li data-i18n="plat_win_li5">Естественный автоход с паузами под сложность позиции и учётом времени</li>
+              <li data-i18n="plat_win_li6">Голосовые подсказки и гибкий режим планового проигрыша каждые 1–12 партий</li>
             </ul>
           </article>
 
           <article class="feature-card">
             <div class="card-icon">🧩</div>
-            <h3>Расширение (Chrome, Edge и Firefox)</h3>
-            <p>Мгновенно связывается с программой на Chess.com и Lichess.org — ничего не нужно настраивать вручную.</p>
+            <h3 data-i18n="plat_ext_title">Расширение для ПК (Chrome, Edge, Firefox)</h3>
+            <p data-i18n="plat_ext_desc">Обязательная часть связки с ПК-программой. Мгновенно подключается к Chess.com, Lichess.org и StepChess.ru.</p>
             <ul class="check-list">
-              <li>Работает в Google Chrome, Microsoft Edge и Mozilla Firefox (и браузерах на их основе)</li>
-              <li>Все настройки, стили и профили сразу синхронизируются между браузером и программой</li>
-              <li>Быстрая проверка соперника и оценка безопасности вашей игры</li>
-              <li>Удобная боковая панель с графиком партии, списком ходов и отключаемой оценкой качества</li>
-              <li>Подсказки по дебютам, ловушкам и окончаниям прямо во время партии</li>
-              <li>Точное выравнивание подсказок поверх доски при любом масштабе страницы</li>
+              <li data-i18n="plat_ext_li1">Работает в Google Chrome, Microsoft Edge и Mozilla Firefox (и браузерах на их основе)</li>
+              <li data-i18n="plat_ext_li2">Все настройки, стили и профили сразу синхронизируются между браузером и программой</li>
+              <li data-i18n="plat_ext_li3">Быстрая проверка соперника и оценка безопасности вашей игры</li>
+              <li data-i18n="plat_ext_li4">Удобная боковая панель с графиком партии, списком ходов и отключаемой оценкой качества</li>
+              <li data-i18n="plat_ext_li5">Подсказки по дебютам, ловушкам и окончаниям прямо во время партии</li>
+              <li data-i18n="plat_ext_li6">Точное выравнивание подсказок поверх доски при любом масштабе страницы</li>
             </ul>
           </article>
 
-          <article class="feature-card">
-            <div class="card-icon">📱</div>
-            <h3>Версия для Android</h3>
-            <p>Полноценный помощник на телефоне — работает самостоятельно без компьютера.</p>
+          <article class="feature-card" style="border-color: rgba(245, 158, 11, 0.32);">
+            <div class="card-icon">🧪📱</div>
+            <h3 data-i18n="plat_and_title">Android (Тестовая .zip версия)</h3>
+            <p data-i18n="plat_and_desc">Экспериментальная / тестовая сборка в виде .zip-расширения для мобильных браузеров (Kiwi, Mises, Lemur). Нативного APK-приложения пока нет.</p>
             <ul class="check-list">
-              <li>Все основные функции и готовые профили прямо в мобильном браузере</li>
-              <li>Компактный интерфейс, удобный для экрана телефона</li>
-              <li>Поддержка Chess.com и Lichess.org с автоходом</li>
-              <li>Простая установка за пару минут</li>
+              <li data-i18n="plat_and_li1">Статус: тестовая сборка (.zip расширение для мобильного браузера)</li>
+              <li data-i18n="plat_and_li2">Компактный интерфейс, адаптированный под экран телефона</li>
+              <li data-i18n="plat_and_li3">Поддержка Chess.com и Lichess.org прямо в браузере</li>
+              <li data-i18n="plat_and_li4">Для полного функционала, 5 движков и Anti-OBS используйте ПК + расширение</li>
             </ul>
           </article>
         </div>
@@ -759,9 +823,9 @@ input[type="range"] { accent-color: var(--cyan); }
     <section class="section" id="whats-new">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">Обновление 0.7.7.1</div>
-          <h2 class="section-title">Идеальная Автопартия, Автосдача с подтверждением, клик реальной мышью и фикс Anti-OBS</h2>
-          <p class="section-desc">
+          <div class="section-kicker" data-i18n="updates_kicker">Обновление 0.7.7.1</div>
+          <h2 class="section-title" data-i18n="updates_title">Идеальная Автопартия, Автосдача с подтверждением, клик реальной мышью и фикс Anti-OBS</h2>
+          <p class="section-desc" data-i18n="updates_desc">
             В версии 0.7.7.1 устранено самопроизвольное отключение Автопартии, починено подтверждение Автосдачи на Chess.com, Lichess и StepChess.ru, добавлен человечный клик реальной мышью по кнопкам, а также восстановлена гарантированная работа скрытия от записи экрана (Anti-OBS).
           </p>
         </div>
@@ -832,9 +896,9 @@ input[type="range"] { accent-color: var(--cyan); }
     <section class="section" id="features">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">Полный каталог</div>
-          <h2 class="section-title">Все 123 функции в одном окне</h2>
-          <p class="section-desc">
+          <div class="section-kicker" data-i18n="features_kicker">Полный каталог</div>
+          <h2 class="section-title" data-i18n="features_title">Все 123 функции в одном окне</h2>
+          <p class="section-desc" data-i18n="features_desc">
             Фильтруй модули по категориям или ищи нужную функцию по названию и горячей клавише.
           </p>
         </div>
@@ -842,13 +906,13 @@ input[type="range"] { accent-color: var(--cyan); }
         <div class="explorer-toolbar">
           <div class="search-box">
             <span class="search-icon">⌕</span>
-            <input type="search" id="feature-search" placeholder="Поиск среди 123 функций (например: анти-бан, Maia, проигрывать, Alt+H)..." />
+            <input type="search" id="feature-search" data-i18n-placeholder="features_search_ph" placeholder="Поиск среди 123 функций (например: анти-бан, Maia, проигрывать, Alt+H)..." />
           </div>
           <div class="pill-row" id="category-pills"></div>
         </div>
 
         <div style="margin-bottom:14px; font-family:var(--font-mono); font-size:0.82rem; color:var(--text-muted);">
-          Показано модулей: <strong id="features-count" style="color:var(--text);">123</strong>
+          <span data-i18n="features_shown_lbl">Показано модулей:</span> <strong id="features-count" style="color:var(--text);">123</strong>
         </div>
 
         <div class="features-grid" id="features-grid"></div>
@@ -859,24 +923,24 @@ input[type="range"] { accent-color: var(--cyan); }
     <section class="section" id="downloads">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">Загрузка · 0.7.7.1</div>
-          <h2 class="section-title">Скачать установщик ChessHelper Pro</h2>
-          <p class="section-desc">
-            Введите ваш ключ от бота FunPay — после проверки сразу начнётся загрузка программы для Windows или версии для Android.
+          <div class="section-kicker" data-i18n="dl_kicker">Загрузка · 0.7.7.1</div>
+          <h2 class="section-title" data-i18n="dl_title">Скачать установщик ChessHelper Pro</h2>
+          <p class="section-desc" data-i18n="dl_desc">
+            Введите ваш ключ от бота FunPay — после проверки сразу начнётся загрузка программы для ПК (Windows + расширение) или тестовой .zip версии для Android.
           </p>
         </div>
 
         <div class="panel loader-gate">
           <div>
             <div class="card-icon" style="margin-bottom:14px;">⚡</div>
-            <h3 style="margin:0 0 8px; font-size:1.25rem;">Скачать программу или версию для Android</h3>
-            <p style="margin:0 0 18px; color:var(--text-muted); font-size:0.93rem;">
-              Введите лицензионный ключ ниже, чтобы загрузить установщик версии <strong>0.7.7.1</strong> (Windows 7 / 8 / 8.1 / 10 / 11).
+            <h3 style="margin:0 0 8px; font-size:1.25rem;" data-i18n="dl_box_title">Скачать для ПК (Windows + расширение) или тест Android (.zip)</h3>
+            <p style="margin:0 0 18px; color:var(--text-muted); font-size:0.93rem;" data-i18n-html="dl_box_desc_html">
+              Введите лицензионный ключ ниже, чтобы загрузить установщик версии <strong>0.7.7.1</strong> (только ПК Windows 7 / 8 / 8.1 / 10 / 11 + расширение Chrome/Edge/Firefox; также доступна тестовая Android .zip).
             </p>
 
             <div class="form-row">
               <div class="field">
-                <label for="loader-key">Лицензионный ключ (FunPay)</label>
+                <label for="loader-key" data-i18n="dl_key_label">Лицензионный ключ (FunPay)</label>
                 <input id="loader-key" type="text" placeholder="CH-KEY-XXXX-XXXX" autocomplete="off" spellcheck="false" />
               </div>
             </div>
@@ -886,23 +950,23 @@ input[type="range"] { accent-color: var(--cyan); }
             </div>
 
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <button class="btn btn-primary" id="btn-download-loader" type="button">Скачать для Windows (0.7.7.1)</button>
-              <button class="btn btn-secondary" id="btn-download-beta-loader" type="button" style="border-color:rgba(168,85,247,0.55); color:#e9d5ff;">🧪 Скачать BETA Loader</button>
-              <button class="btn btn-secondary" id="btn-download-beta-ext" type="button" style="border-color:rgba(168,85,247,0.4); color:#d8b4fe;">🧩 BETA Расширение (.zip)</button>
-              <button class="btn btn-secondary" id="btn-download-android" type="button">Скачать для Android (.zip)</button>
-              <a class="btn btn-secondary" id="btn-buy-funpay" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer">Купить на FunPay</a>
+              <button class="btn btn-primary" id="btn-download-loader" type="button" data-i18n="dl_btn_win">Скачать для ПК Windows (0.7.7.1)</button>
+              <button class="btn btn-secondary" id="btn-download-beta-loader" type="button" style="border-color:rgba(168,85,247,0.55); color:#e9d5ff;" data-i18n="dl_btn_beta_loader">🧪 Скачать BETA Loader</button>
+              <button class="btn btn-secondary" id="btn-download-beta-ext" type="button" style="border-color:rgba(168,85,247,0.4); color:#d8b4fe;" data-i18n="dl_btn_beta_ext">🧩 BETA Расширение (.zip)</button>
+              <button class="btn btn-secondary" id="btn-download-android" type="button" data-i18n="dl_btn_android">🧪 Тест Android (.zip)</button>
+              <a class="btn btn-secondary" id="btn-buy-funpay" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer" data-i18n="dl_btn_buy">Купить на FunPay</a>
             </div>
 
             <div class="loader-status" id="loader-status"></div>
           </div>
 
             <div class="feature-card" style="background:rgba(7,10,18,0.65);">
-            <h3 style="margin:0 0 12px;">Как установить за 3 шага</h3>
+            <h3 style="margin:0 0 12px;" data-i18n="dl_steps_title">Как установить за 3 шага</h3>
             <ul class="check-list">
-              <li>Оплатите заказ на FunPay — бот сразу пришлёт ваш личный ключ в чат.</li>
-              <li>Вставьте ключ слева и нажмите «Скачать для Windows (0.7.7.1)».</li>
-              <li>Запустите скачанный файл — установщик сам поставит программу и подскажет, как подключить расширение в Chrome, Edge или Firefox.</li>
-              <li>Для телефона выберите версию для Android (.zip) — архив для мобильного браузера.</li>
+              <li data-i18n="dl_step_1">Оплатите заказ на FunPay — бот сразу пришлёт ваш личный ключ в чат.</li>
+              <li data-i18n="dl_step_2">Вставьте ключ слева и нажмите «Скачать для ПК Windows (0.7.7.1)».</li>
+              <li data-i18n="dl_step_3">Запустите скачанный файл — установщик сам поставит программу и подскажет, как подключить расширение в Chrome, Edge или Firefox.</li>
+              <li data-i18n="dl_step_4">Для телефона доступна только тестовая версия Android (.zip) — архив расширения для Kiwi / Mises / Lemur Browser.</li>
             </ul>
           </div>
         </div>
@@ -910,28 +974,28 @@ input[type="range"] { accent-color: var(--cyan); }
         <!-- FREE DEMO VERSION (CHROME / EDGE EXTENSION) -->
         <div class="panel loader-gate" id="demo-version" style="margin-top:22px; border-color:rgba(56,189,248,0.45);">
           <div>
-            <div class="update-tag update-tag-accent" style="margin-bottom:10px;">Бесплатно · Без ключа · Скоро в Chrome Web Store</div>
-            <h3 style="margin:0 0 8px; font-size:1.3rem;">Демо версия — Расширение для ПК (Chrome / Edge)</h3>
-            <p style="margin:0 0 14px; color:var(--text-muted); font-size:0.93rem;">
-              Облегчённая бесплатная версия в виде браузерного расширения для <strong>Chess.com</strong> и <strong>Lichess.org</strong>.
+            <div class="update-tag update-tag-accent" style="margin-bottom:10px;" data-i18n="demo_tag">Бесплатно · Без ключа · Скоро в Chrome Web Store</div>
+            <h3 style="margin:0 0 8px; font-size:1.3rem;" data-i18n="demo_title">Демо версия — Расширение для ПК (Chrome / Edge)</h3>
+            <p style="margin:0 0 14px; color:var(--text-muted); font-size:0.93rem;" data-i18n-html="demo_desc_html">
+              Облегчённая бесплатная версия в виде браузерного расширения для ПК на <strong>Chess.com</strong> и <strong>Lichess.org</strong>.
               Оставлены только движки <strong>Stockfish 16</strong> и <strong>Maia</strong> и все <strong>10 дизайнов + 5 стилей стрелок</strong>.
               Обратите внимание: демо-версия рисуется прямо в браузере (более заметна, без Anti-OBS, без Автохода, без Антибана и без движков Lc0 / Rodent IV / Patricia).
             </p>
 
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <a class="btn btn-primary" href="./downloads/ChessHelper_Free_Demo_Ext.zip" download="ChessHelper_Free_Demo_Ext.zip">⬇ Скачать Демо версию (.zip)</a>
-              <a class="btn btn-secondary" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer" style="border-color:rgba(245,158,11,0.65); color:#fde68a;">🔓 РАЗБЛОКИРОВАТЬ ВСЕ ФУНКЦИИ</a>
-              <a class="btn btn-secondary" href="https://t.me/+7M68UG9wMeM3YjFi" target="_blank" rel="noopener noreferrer" style="border-color:rgba(56,189,248,0.55); color:#7dd3fc;">✈ Присоединиться в Telegram канал</a>
+              <a class="btn btn-primary" href="./downloads/ChessHelper_Free_Demo_Ext.zip" download="ChessHelper_Free_Demo_Ext.zip" data-i18n="demo_btn_dl">⬇ Скачать Демо версию (.zip)</a>
+              <a class="btn btn-secondary" href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer" style="border-color:rgba(245,158,11,0.65); color:#fde68a;" data-i18n="demo_btn_unlock">🔓 РАЗБЛОКИРОВАТЬ ВСЕ ФУНКЦИИ</a>
+              <a class="btn btn-secondary" href="https://t.me/+7M68UG9wMeM3YjFi" target="_blank" rel="noopener noreferrer" style="border-color:rgba(56,189,248,0.55); color:#7dd3fc;" data-i18n="demo_btn_tg">✈ Присоединиться в Telegram канал</a>
             </div>
           </div>
 
           <div class="feature-card" style="background:rgba(7,10,18,0.65);">
-            <h3 style="margin:0 0 12px;">Установка Демо версии (до выхода в Chrome Web Store)</h3>
+            <h3 style="margin:0 0 12px;" data-i18n="demo_steps_title">Установка Демо версии (до выхода в Chrome Web Store)</h3>
             <ul class="check-list">
-              <li>Скачайте и распакуйте архив <strong>ChessHelper_Free_Demo_Ext.zip</strong> в любую папку.</li>
-              <li>Откройте в браузере <code>chrome://extensions</code> (или <code>edge://extensions</code>) и включите <strong>Режим разработчика</strong>.</li>
-              <li>Нажмите <strong>«Загрузить распакованное расширение»</strong> и выберите распакованную папку.</li>
-              <li>Откройте Chess.com или Lichess — выберите движок (Stockfish / Maia) и любимый дизайн в окне расширения.</li>
+              <li data-i18n-html="demo_step_1_html">Скачайте и распакуйте архив <strong>ChessHelper_Free_Demo_Ext.zip</strong> в любую папку.</li>
+              <li data-i18n-html="demo_step_2_html">Откройте в браузере <code>chrome://extensions</code> (или <code>edge://extensions</code>) и включите <strong>Режим разработчика</strong>.</li>
+              <li data-i18n-html="demo_step_3_html">Нажмите <strong>«Загрузить распакованное расширение»</strong> и выберите распакованную папку.</li>
+              <li data-i18n-html="demo_step_4_html">Откройте Chess.com или Lichess — выберите движок (Stockfish / Maia) и любимый дизайн в окне расширения.</li>
             </ul>
           </div>
         </div>
@@ -943,9 +1007,9 @@ input[type="range"] { accent-color: var(--cyan); }
       <div id="faq" style="position:relative; top:-80px;"></div>
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">База знаний · Скриншоты со стрелками</div>
-          <h2 class="section-title">Инструкции и частые вопросы</h2>
-          <p class="section-desc">
+          <div class="section-kicker" data-i18n="guides_kicker">База знаний · Скриншоты со стрелками</div>
+          <h2 class="section-title" data-i18n="guides_title">Инструкции и частые вопросы</h2>
+          <p class="section-desc" data-i18n="guides_desc">
             Пошаговые инструкции с реальными скриншотами ChessHelper Pro, быстрый поиск по проблеме и ответы на частые вопросы. Нажмите на любой скриншот, чтобы увеличить его.
           </p>
         </div>
@@ -953,13 +1017,13 @@ input[type="range"] { accent-color: var(--cyan); }
         <div class="explorer-toolbar guides-toolbar">
           <div class="search-box">
             <span class="search-icon">⌕</span>
-            <input type="search" id="guide-search" placeholder="Поиск по инструкциям и FAQ (например: оверлей, паника, Alt+H, мост, OBS, автоход, ключ)..." />
+            <input type="search" id="guide-search" data-i18n-placeholder="guides_search_ph" placeholder="Поиск по инструкциям и FAQ (например: оверлей, паника, Alt+H, мост, OBS, автоход, ключ)..." />
           </div>
           <div class="pill-row guides-tabs" id="guide-tabs"></div>
         </div>
 
         <div style="margin-bottom:14px; font-family:var(--font-mono); font-size:0.82rem; color:var(--text-muted);">
-          Найдено инструкций и ответов: <strong id="guides-count" style="color:var(--text);">0</strong>
+          <span data-i18n="guides_found_lbl">Найдено инструкций и ответов:</span> <strong id="guides-count" style="color:var(--text);">0</strong>
         </div>
 
         <div class="guides-grid" id="guides-list"></div>
@@ -977,14 +1041,14 @@ input[type="range"] { accent-color: var(--cyan); }
       <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
         <div class="auth-modal-head">
           <div>
-            <div class="section-kicker" style="margin-bottom:2px;">Аккаунт Google (Gmail)</div>
-            <h3 id="auth-modal-title" style="margin:0;">Вход и регистрация</h3>
+            <div class="section-kicker" style="margin-bottom:2px;" data-i18n="auth_kicker">Аккаунт Google (Gmail)</div>
+            <h3 id="auth-modal-title" style="margin:0;" data-i18n="auth_title_guest">Вход и регистрация</h3>
           </div>
           <button class="btn btn-ghost btn-sm" id="auth-modal-close" type="button" aria-label="Закрыть">✕</button>
         </div>
 
         <div id="auth-guest-view">
-          <p style="margin:0 0 16px; color:var(--text-muted); font-size:0.92rem;">
+          <p style="margin:0 0 16px; color:var(--text-muted); font-size:0.92rem;" data-i18n-html="auth_guest_desc_html">
             Войдите или зарегистрируйтесь в 1 клик через ваш Google (Gmail) аккаунт.
             Пользователи со статусом <strong>Бета-тестер</strong> могут скачивать BETA-версии без лицензионного ключа, а <strong>Администраторы</strong> получают доступ к панели управления.
           </p>
@@ -1006,19 +1070,19 @@ input[type="range"] { accent-color: var(--cyan); }
 
           <div id="modal-beta-box" class="beta-account-banner ok" style="margin-top:14px;" hidden>
             <div style="margin-bottom:10px;">
-              <strong>🧪 Доступ Бета-тестера активен</strong><br />
-              <span style="font-size:0.84rem; color:var(--text-muted);">Вы можете скачивать BETA Loader и BETA Расширение без ввода ключа.</span>
+              <strong data-i18n="auth_beta_active">🧪 Доступ Бета-тестера активен</strong><br />
+              <span style="font-size:0.84rem; color:var(--text-muted);" data-i18n="auth_beta_active_sub">Вы можете скачивать BETA Loader и BETA Расширение без ввода ключа.</span>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button class="btn btn-secondary btn-sm" id="modal-dl-beta-loader" type="button" style="border-color:rgba(168,85,247,0.55); color:#e9d5ff;">🧪 Скачать BETA Loader</button>
-              <button class="btn btn-secondary btn-sm" id="modal-dl-beta-ext" type="button" style="border-color:rgba(168,85,247,0.4); color:#d8b4fe;">🧩 BETA Расширение (.zip)</button>
+              <button class="btn btn-secondary btn-sm" id="modal-dl-beta-loader" type="button" style="border-color:rgba(168,85,247,0.55); color:#e9d5ff;" data-i18n="dl_btn_beta_loader">🧪 Скачать BETA Loader</button>
+              <button class="btn btn-secondary btn-sm" id="modal-dl-beta-ext" type="button" style="border-color:rgba(168,85,247,0.4); color:#d8b4fe;" data-i18n="dl_btn_beta_ext">🧩 BETA Расширение (.zip)</button>
             </div>
             <div class="loader-status" id="modal-beta-status" style="margin-top:10px;"></div>
           </div>
 
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-top:18px;">
-            <a class="btn btn-primary btn-sm" id="modal-admin-link" href="./admin.html" hidden>🛡️ Открыть админ-панель</a>
-            <button class="btn btn-ghost btn-sm" id="btn-auth-logout" type="button" style="margin-left:auto; color:#fca5a5;">Выйти</button>
+            <a class="btn btn-primary btn-sm" id="modal-admin-link" href="./admin.html" hidden data-i18n="auth_admin_btn">🛡️ Открыть админ-панель</a>
+            <button class="btn btn-ghost btn-sm" id="btn-auth-logout" type="button" style="margin-left:auto; color:#fca5a5;" data-i18n="auth_logout">Выйти</button>
           </div>
         </div>
       </div>
@@ -1028,18 +1092,18 @@ input[type="range"] { accent-color: var(--cyan); }
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <strong>ChessHelper Pro 0.7.7.1</strong> · Умный шахматный помощник (Windows 7 / 8 / 8.1 / 10 / 11)
+        <strong>ChessHelper Pro 0.7.7.1</strong> · <span data-i18n="footer_sub">Умный шахматный помощник (ПК Windows + расширение · тест Android .zip)</span>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:16px;">
-        <a href="#demo">Песочница</a>
-        <a href="#whats-new">Новые функции</a>
-        <a href="#features">123 функции</a>
-        <a href="#demo-version">Демо версия</a>
-        <a href="#downloads">Скачать</a>
-        <a href="#guides">Инструкции и FAQ</a>
+        <a href="#demo" data-i18n="nav_demo">Песочница</a>
+        <a href="#whats-new" data-i18n="footer_new">Новые функции</a>
+        <a href="#features" data-i18n="nav_features">123 функции</a>
+        <a href="#demo-version" data-i18n="footer_demo">Демо версия</a>
+        <a href="#downloads" data-i18n="nav_download">Скачать</a>
+        <a href="#guides" data-i18n="footer_guides">Инструкции и FAQ</a>
         <a href="./privacy.html">Privacy Policy</a>
         <a href="./terms.html">Terms of Service</a>
-        <a href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer">Купить на FunPay</a>
+        <a href="https://funpay.com/lots/offer?id=84319718" target="_blank" rel="noopener noreferrer" data-i18n="nav_buy_funpay">Купить на FunPay</a>
       </div>
     </div>
   </footer>
