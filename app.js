@@ -1,7 +1,7 @@
 import { FEATURES_CATALOG, PROFILES_CATALOG } from "./features_data.js?v=0.7.5-3";
 import { FEATURES_EN } from "./features_en.js?v=0.7.7.5";
 import { SITE_CONFIG } from "./config.js?v=0.7.5-3";
-import { getLang, initLanguageSwitcher, t } from "./i18n.js?v=0.7.7.5";
+import { getLang, initLanguageSwitcher, t } from "./i18n.js?v=0.7.7.6";
 import { PIECE_SVG } from "./chess_pieces.js?v=0.7.7.3";
 
 const isEn = () => getLang() === "en";
@@ -1706,7 +1706,7 @@ function initLoaderDownload() {
   }
 
   if (btn) {
-    btn.addEventListener("click", () => requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.7.1.exe"));
+    btn.addEventListener("click", () => requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.7.2.exe"));
   }
   if (btnBetaLoader) {
     btnBetaLoader.addEventListener("click", () =>
@@ -1737,10 +1737,10 @@ function initLoaderDownload() {
     );
   }
   if (btnAndroid) {
-    btnAndroid.addEventListener("click", () => requestDownload("/api/download-android-ext", "ChessHelper_Android_Ext_v0.7.7.1.zip"));
+    btnAndroid.addEventListener("click", () => requestDownload("/api/download-android-ext", "ChessHelper_Android_Ext_v0.7.7.2.zip"));
   }
   keyInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && btn) requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.7.1.exe");
+    if (e.key === "Enter" && btn) requestDownload("/api/download-loader", "ChessHelper_Loader_v0.7.7.2.exe");
   });
 }
 
@@ -1850,7 +1850,7 @@ const GUIDES_FAQ_DATA = [
     badge: "ПК + расширение",
     hot: true,
     title: "Как расширение Chrome / Edge / Firefox работает в связке с программой?",
-    summary: "В версии 0.7.7.1 основная версия работает на Windows в паре с лёгким расширением-мостом (Chrome, Edge или Firefox). Для Android есть отдельная тестовая .zip сборка.",
+    summary: "В версии 0.7.7.2 основная версия работает на Windows в паре с лёгким расширением-мостом (Chrome, Edge или Firefox). Для Android есть отдельная тестовая .zip сборка.",
     image: "./guides/guide_system.png",
     imageCaption: "Вкладка «Система и Логи» — здесь можно перезапустить порт :8765 и проверить подключение браузерного моста",
     steps: [
@@ -1859,7 +1859,7 @@ const GUIDES_FAQ_DATA = [
       "<strong>После обновления перезагрузите расширение:</strong> откройте <code>chrome://extensions</code> (или <code>edge://extensions</code> / <code>about:debugging</code> в Firefox) и нажмите «Обновить».",
       "Если мост не подключается — откройте вкладку <strong>«Система и Логи»</strong> и нажмите <code>Перезапуск :8765</code>."
     ],
-    keywords: "расширение мост chrome edge firefox доработка только как мост 8765 не подключается браузер 0.7.7.1"
+    keywords: "расширение мост chrome edge firefox доработка только как мост 8765 не подключается браузер 0.7.7.2"
   },
   {
     id: "engine-accuracy",
@@ -1919,7 +1919,7 @@ const GUIDES_FAQ_DATA = [
       "<strong>Загрузка:</strong> вставьте ключ в разделе <a href='#downloads'>«Скачать установщик»</a> выше на этой странице и запустите <code>ChessHelper_Loader.exe</code>.",
       "<strong>Обновления (стрелка 1 на скриншоте):</strong> откройте вкладку <strong>«Система и Логи»</strong> и нажмите <code>Проверить обновления</code> — апдейтер сам скачает свежую версию, очистит старые файлы расширений и перезапустит программу."
     ],
-    keywords: "купить ключ funpay скачать лоадер обновить апдейтер ChessHelperUpdate 0.7.7.1 лицензия"
+    keywords: "купить ключ funpay скачать лоадер обновить апдейтер ChessHelperUpdate 0.7.7.2 лицензия"
   }
 ];
 
@@ -1927,7 +1927,7 @@ function buildGuideMockHtml(guideId) {
   const en = isEn();
   const winTop = (activePill, hl = {}) => `
     <div class="gm-topbar">
-      <div class="gm-brand">♞ ChessHelper Pro <span class="gm-ver">0.7.7.1</span></div>
+      <div class="gm-brand">♞ ChessHelper Pro <span class="gm-ver">0.7.7.2</span></div>
       <div class="gm-top-actions">
         <span class="gm-pill ${hl.bridge ? "gm-hl-3 cyan" : ""}">${en ? "● Bridge :8765" : "● Мост :8765"}${hl.bridge ? ` <span class="gm-pin p3" style="margin:0 0 0 4px;">3</span>` : ""}</span>
         <span class="gm-pill on ${hl.overlay ? "gm-hl-2" : ""}">${en ? "Overlay: ON" : "Оверлей: ВКЛ"}${hl.overlay ? ` <span class="gm-pin p2" style="margin:0 0 0 4px;">2</span>` : ""}</span>
@@ -2127,7 +2127,7 @@ function buildGuideMockHtml(guideId) {
           </div>
           <div class="gm-card gm-hl-3" style="padding:0;">
             <div class="gm-log">
-              <span class="gm-pin p3">3</span><strong>[14:33:12]</strong> ${en ? "ChessHelper Pro 0.7.7.1 started" : "Запуск ChessHelper Pro 0.7.7.1"}<br/>
+              <span class="gm-pin p3">3</span><strong>[14:33:12]</strong> ${en ? "ChessHelper Pro 0.7.7.2 started" : "Запуск ChessHelper Pro 0.7.7.2"}<br/>
               <strong>[14:33:12]</strong> ${en ? "Bridge running on http://127.0.0.1:8765" : "Мост запущен: http://127.0.0.1:8765"}<br/>
               <strong>[14:33:15]</strong> ${en ? "✓ Browser connected (Chrome / Edge / Firefox)" : "✓ Браузер подключён (Chrome / Edge / Firefox)"}
             </div>
@@ -2781,7 +2781,7 @@ function initSupportWidget() {
           topic: activeTopic,
           message,
           website,
-          meta: `v0.7.7.1 · ${getLang().toUpperCase()}`,
+          meta: `v0.7.7.2 · ${getLang().toUpperCase()}`,
         }),
       });
       const data = await safeReadJson(res);
