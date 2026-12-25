@@ -1710,19 +1710,19 @@ const GUIDES_FAQ_DATA = [
   {
     id: "browser-bridge-only",
     category: "bridge",
-    badge: "Важно в 0.7.1",
+    badge: "ПК + расширение",
     hot: true,
-    title: "Почему в расширении Chrome / Edge / Firefox написано «ТОЛЬКО КАК МОСТ»?",
-    summary: "В версии 0.7.1 браузерные расширения временно отправлены на доработку и переведены в облегчённый режим чистого моста к ChessHelperPro.exe.",
+    title: "Как расширение Chrome / Edge / Firefox работает в связке с программой?",
+    summary: "В версии 0.7.7.1 основная версия работает на Windows в паре с лёгким расширением-мостом (Chrome, Edge или Firefox). Для Android есть отдельная тестовая .zip сборка.",
     image: "./guides/guide_system.png",
     imageCaption: "Вкладка «Система и Логи» — здесь можно перезапустить порт :8765 и проверить подключение браузерного моста",
     steps: [
-      "<strong>Это нормальное поведение версии 0.7.1:</strong> расширение больше не рисует лишние панели в браузере, а мгновенно передаёт позицию доски и координаты в <code>ChessHelperPro.exe</code>.",
+      "<strong>Связка ПК + расширение:</strong> расширение мгновенно передаёт позицию доски и координаты в <code>ChessHelperPro.exe</code> без лишней нагрузки на браузер.",
       "<strong>Все функции работают через программу:</strong> оверлей, стрелки, 5 движков, Anti-OBS и автоход управляются напрямую в окне ChessHelper Pro.",
-      "<strong>После обновления перезагрузите расширение:</strong> откройте <code>chrome://extensions</code> (или <code>edge://extensions</code> / <code>about:debugging</code> в Firefox) и нажмите «Обновить» на расширении из папки <code>chrome_extension</code> / <code>edge_extension</code> / <code>firefox_extension</code>.",
+      "<strong>После обновления перезагрузите расширение:</strong> откройте <code>chrome://extensions</code> (или <code>edge://extensions</code> / <code>about:debugging</code> в Firefox) и нажмите «Обновить».",
       "Если мост не подключается — откройте вкладку <strong>«Система и Логи»</strong> и нажмите <code>Перезапуск :8765</code>."
     ],
-    keywords: "расширение мост chrome edge firefox доработка только как мост 8765 не подключается браузер"
+    keywords: "расширение мост chrome edge firefox доработка только как мост 8765 не подключается браузер 0.7.7.1"
   },
   {
     id: "engine-accuracy",
@@ -1782,9 +1782,233 @@ const GUIDES_FAQ_DATA = [
       "<strong>Загрузка:</strong> вставьте ключ в разделе <a href='#downloads'>«Скачать установщик»</a> выше на этой странице и запустите <code>ChessHelper_Loader.exe</code>.",
       "<strong>Обновления (стрелка 1 на скриншоте):</strong> откройте вкладку <strong>«Система и Логи»</strong> и нажмите <code>Проверить обновления</code> — апдейтер сам скачает свежую версию, очистит старые файлы расширений и перезапустит программу."
     ],
-    keywords: "купить ключ funpay скачать лоадер обновить апдейтер ChessHelperUpdate 0.7.1 лицензия"
+    keywords: "купить ключ funpay скачать лоадер обновить апдейтер ChessHelperUpdate 0.7.7.1 лицензия"
   }
 ];
+
+function buildGuideMockHtml(guideId) {
+  const en = isEn();
+  const winTop = (activePill, hl = {}) => `
+    <div class="gm-topbar">
+      <div class="gm-brand">♞ ChessHelper Pro <span class="gm-ver">0.7.7.1</span></div>
+      <div class="gm-top-actions">
+        <span class="gm-pill ${hl.bridge ? "gm-hl-3 cyan" : ""}">${en ? "● Bridge :8765" : "● Мост :8765"}${hl.bridge ? ` <span class="gm-pin p3" style="margin:0 0 0 4px;">3</span>` : ""}</span>
+        <span class="gm-pill on ${hl.overlay ? "gm-hl-2" : ""}">${en ? "Overlay: ON" : "Оверлей: ВКЛ"}${hl.overlay ? ` <span class="gm-pin p2" style="margin:0 0 0 4px;">2</span>` : ""}</span>
+        <span class="gm-pill ${hl.panic ? "warn gm-hl-1" : "warn"}">${hl.panic ? (en ? "Show (Alt+H)" : "Показать (Alt+H)") : (en ? "Panic (Alt+H)" : "Паника (Alt+H)")}${hl.panic ? ` <span class="gm-pin p1" style="margin:0 0 0 4px;">1</span>` : ""}</span>
+      </div>
+    </div>`;
+
+  const side = (activeId) => {
+    const items = en
+      ? [["live", "Live"], ["engine", "Engine"], ["auto", "Auto-Move"], ["styles", "Overlay"], ["anti", "Anti-Ban"], ["feat", "123 Features"], ["sys", "System"]]
+      : [["live", "Обзор"], ["engine", "Движок"], ["auto", "Автоход"], ["styles", "Оверлей"], ["anti", "Антибан"], ["feat", "123 функции"], ["sys", "Система"]];
+    return `<div class="gm-side">${items.map(([k, lbl]) => `<div class="gm-nav-item ${k === activeId ? "active" : ""}">${lbl}</div>`).join("")}</div>`;
+  };
+
+  const legend = (rows) => `
+    <div class="gm-legend">
+      ${rows.map(([n, text]) => `<div class="gm-legend-item"><span class="gm-pin p${n}">${n}</span><span>${text}</span></div>`).join("")}
+    </div>`;
+
+  if (guideId === "overlay-not-working") {
+    return `<div class="guide-mock">
+      <div class="gm-window">
+        ${winTop("live", { panic: true, overlay: true, bridge: true })}
+        <div class="gm-body">
+          ${side("live")}
+          <div class="gm-main">
+            <div class="gm-card">
+              <div class="gm-card-title">${en ? "MULTI-PV ENGINE LINES" : "ЛИНИИ ДВИЖКА MULTI-PV"}</div>
+              <div class="gm-pills">
+                <span class="gm-pill on">1. Bxc6 (+1.35)</span>
+                <span class="gm-pill">2. d4 (+1.02)</span>
+                <span class="gm-pill">3. Nc3 (+0.88)</span>
+              </div>
+            </div>
+            <div class="gm-card">
+              <div class="gm-card-title">${en ? "MATCH STATUS" : "СТАТУС ПАРТИИ"}</div>
+              <div style="color:#9ef0ec;">${en ? "Active: Hybrid (SF16 + Maia) · Risk 18%" : "Активен: Гибрид (SF16 + Maia) · Риск 18%"}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      ${legend(en ? [
+        [1, "<strong>Panic (Alt+H):</strong> if yellow <em>Show (Alt+H)</em> is lit, press it or <strong>Alt+H</strong>."],
+        [2, "<strong>Overlay: ON:</strong> must be green — click once if it says OFF."],
+        [3, "<strong>Bridge :8765:</strong> open Chess.com or Lichess with the extension enabled."],
+      ] : [
+        [1, "<strong>Паника (Alt+H):</strong> если горит жёлтая кнопка <em>Показать (Alt+H)</em> — нажмите её или клавишу <strong>Alt+H</strong>."],
+        [2, "<strong>Оверлей: ВКЛ:</strong> кнопка должна быть зелёной (если ВЫКЛ — нажмите)."],
+        [3, "<strong>Мост :8765:</strong> откройте партию на Chess.com или Lichess с включённым расширением."],
+      ])}
+    </div>`;
+  }
+
+  if (guideId === "engine-accuracy") {
+    return `<div class="guide-mock">
+      <div class="gm-window">
+        ${winTop("engine")}
+        <div class="gm-body">
+          ${side("engine")}
+          <div class="gm-main">
+            <div class="gm-card gm-hl-1">
+              <div class="gm-card-title" style="display:flex;align-items:center;gap:4px;"><span class="gm-pin p1">1</span>${en ? "ENGINE MODE (ALT+M)" : "РЕЖИМ ДВИЖКА (ALT+M)"}</div>
+              <div class="gm-pills">
+                <span class="gm-pill on">${en ? "Hybrid: SF16 + Maia" : "Гибрид: SF16 + Maia"}</span>
+                <span class="gm-pill">Stockfish 16</span>
+                <span class="gm-pill">Maia</span>
+                <span class="gm-pill">Lc0</span>
+                <span class="gm-pill">Rodent IV</span>
+                <span class="gm-pill">Patricia</span>
+              </div>
+            </div>
+            <div class="gm-card gm-hl-2">
+              <div class="gm-slider-row">
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span class="gm-pin p2">2</span>${en ? "Target accuracy" : "Точность (40–100%)"}</span>
+                <span class="gm-pill on">82% (Maia-1700)</span>
+              </div>
+              <div class="gm-slider"><i style="width:70%;"></i></div>
+            </div>
+            <div class="gm-card gm-hl-3">
+              <div class="gm-toggle-row">
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span class="gm-pin p3">3</span><strong>Anti-Blunder</strong> (${en ? "SF16 guard" : "страховка от зевков"})</span>
+                <span class="gm-switch"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      ${legend(en ? [
+        [1, "<strong>Hybrid (SF16 + Maia)</strong> blends human moves with tactical accuracy."],
+        [2, "Keep <strong>75–88%</strong> accuracy for natural 1200–2000 Elo play."],
+        [3, "Keep <strong>Anti-Blunder ON</strong> so you never hang a queen or mate."],
+      ] : [
+        [1, "<strong>Гибрид: SF16 + Maia</strong> — живые человеческие ходы без глупых ошибок."],
+        [2, "Держите точность <strong>75–88%</strong> для естественной игры и защиты от античита."],
+        [3, "<strong>Anti-Blunder</strong> страхует от грубых зевков даже в режиме Maia / Lc0."],
+      ])}
+    </div>`;
+  }
+
+  if (guideId === "automove-setup") {
+    return `<div class="guide-mock">
+      <div class="gm-window">
+        ${winTop("auto")}
+        <div class="gm-body">
+          ${side("auto")}
+          <div class="gm-main">
+            <div class="gm-card gm-hl-1">
+              <div class="gm-toggle-row">
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span class="gm-pin p1">1</span><strong>${en ? "Auto-Move (Alt+A)" : "Автоход (Alt+A)"}</strong></span>
+                <div class="gm-pills"><span class="gm-pill on">${en ? "ON (Alt+A)" : "ВКЛ (Alt+A)"}</span><span class="gm-pill">${en ? "1 Move" : "1 Ход (Alt+X)"}</span></div>
+              </div>
+            </div>
+            <div class="gm-card gm-hl-2">
+              <div class="gm-card-title" style="display:flex;align-items:center;gap:4px;"><span class="gm-pin p2">2</span>${en ? "SPEED PRESETS" : "СКОРОСТЬ И ЗАДЕРЖКА"}</div>
+              <div class="gm-pills">
+                <span class="gm-pill">UltraBullet</span>
+                <span class="gm-pill">Bullet</span>
+                <span class="gm-pill on">Blitz (0.28–0.95s)</span>
+                <span class="gm-pill on">Human (0.75–2.6s)</span>
+              </div>
+            </div>
+            <div class="gm-card gm-hl-3">
+              <div class="gm-toggle-row">
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span class="gm-pin p3">3</span><strong>Risk Auto-Brake</strong></span>
+                <span class="gm-switch"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      ${legend(en ? [
+        [1, "<strong>Alt+A</strong> toggles Auto-Move, <strong>Alt+X</strong> plays 1 move, <strong>Esc</strong> stops immediately."],
+        [2, "<strong>Human / Blitz</strong> are the safest natural-delay presets."],
+        [3, "<strong>Risk Auto-Brake</strong> pauses Auto-Move automatically if risk spikes."],
+      ] : [
+        [1, "<strong>Alt+A</strong> включает автоход, <strong>Alt+X</strong> — один ход, <strong>Esc</strong> — мгновенный стоп."],
+        [2, "<strong>Human / Blitz</strong> — самые естественные и безопасные задержки."],
+        [3, "<strong>Risk Auto-Brake</strong> сам поставит автоход на паузу при росте риска."],
+      ])}
+    </div>`;
+  }
+
+  if (guideId === "antiobs-styles") {
+    return `<div class="guide-mock">
+      <div class="gm-window">
+        ${winTop("styles")}
+        <div class="gm-body">
+          ${side("styles")}
+          <div class="gm-main">
+            <div class="gm-card gm-hl-1">
+              <div class="gm-toggle-row">
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span class="gm-pin p1">1</span><strong>${en ? "Hide from OBS / Discord (Anti-OBS)" : "Скрыть от OBS / Discord (Anti-OBS)"}</strong></span>
+                <span class="gm-switch"></span>
+              </div>
+            </div>
+            <div class="gm-card gm-hl-2">
+              <div class="gm-toggle-row">
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span class="gm-pin p2">2</span><strong>${en ? "Panic: hide overlay (Alt+H)" : "Паника: скрыть весь оверлей (Alt+H)"}</strong></span>
+                <span class="gm-pill warn">${en ? "OFF" : "ВЫКЛ"}</span>
+              </div>
+            </div>
+            <div class="gm-card gm-hl-3">
+              <div class="gm-card-title" style="display:flex;align-items:center;gap:4px;"><span class="gm-pin p3">3</span>${en ? "BOARD ALIGNMENT" : "ГЕОМЕТРИЯ ДОСКИ"}</div>
+              <div class="gm-pills">
+                <span class="gm-pill on">${en ? "Auto Browser Frame: ON" : "Авто-рамка браузера: ВКЛ"}</span>
+                <span class="gm-pill">${en ? "Select manually" : "Выделить мышью"}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      ${legend(en ? [
+        [1, "<strong>Anti-OBS</strong> keeps recordings & streams showing only the clean board."],
+        [2, "<strong>Panic (Alt+H)</strong> hides arrows from your own screen in 1 click."],
+        [3, "If arrows are shifted, keep <strong>Auto Browser Frame</strong> ON or select manually."],
+      ] : [
+        [1, "<strong>Anti-OBS</strong> — на записи, стриме и в Discord видна только чистая доска."],
+        [2, "<strong>Паника (Alt+H)</strong> — мгновенно прячет подсказки и с вашего экрана."],
+        [3, "Если стрелки съехали — включите <strong>Авто-рамка браузера</strong> или обведите доску вручную."],
+      ])}
+    </div>`;
+  }
+
+  // browser-bridge-only & updates-and-key (System & Logs tab)
+  return `<div class="guide-mock">
+    <div class="gm-window">
+      ${winTop("sys")}
+      <div class="gm-body">
+        ${side("sys")}
+        <div class="gm-main">
+          <div class="gm-card">
+            <div class="gm-pills">
+              <span class="gm-pill cyan gm-hl-2"><span class="gm-pin p2">2</span>${en ? "Restart :8765" : "Перезапуск :8765"}</span>
+              <span class="gm-pill on gm-hl-1"><span class="gm-pin p1">1</span>${en ? "Check for Updates" : "Проверить обновления"}</span>
+              <span class="gm-pill">${en ? "Reset" : "Сброс"}</span>
+            </div>
+          </div>
+          <div class="gm-card gm-hl-3" style="padding:0;">
+            <div class="gm-log">
+              <span class="gm-pin p3">3</span><strong>[14:33:12]</strong> ${en ? "ChessHelper Pro 0.7.7.1 started" : "Запуск ChessHelper Pro 0.7.7.1"}<br/>
+              <strong>[14:33:12]</strong> ${en ? "Bridge running on http://127.0.0.1:8765" : "Мост запущен: http://127.0.0.1:8765"}<br/>
+              <strong>[14:33:15]</strong> ${en ? "✓ Browser connected (Chrome / Edge / Firefox)" : "✓ Браузер подключён (Chrome / Edge / Firefox)"}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${legend(en ? [
+      [1, "<strong>Check for Updates</strong> launches the built-in updater in 1 click."],
+      [2, "If the extension won't connect, click <strong>Restart :8765</strong>."],
+      [3, "<strong>Live log</strong> shows bridge connection status and active engines."],
+    ] : [
+      [1, "<strong>Проверить обновления</strong> — автоматически обновит программу в 1 клик."],
+      [2, "Если браузер не подключается — нажмите <strong>Перезапуск :8765</strong>."],
+      [3, "<strong>Живой лог</strong> показывает подключение расширения и статус движков."],
+    ])}
+  </div>`;
+}
 
 function initGuidesAndFaq() {
   const tabsEl = document.getElementById("guide-tabs");
@@ -1793,18 +2017,23 @@ function initGuidesAndFaq() {
   const countEl = document.getElementById("guides-count");
   const lb = document.getElementById("guide-lightbox");
   const lbImg = document.getElementById("guide-lightbox-img");
+  const lbStage = document.getElementById("guide-lightbox-stage");
   const lbCap = document.getElementById("guide-lightbox-caption");
   const lbClose = document.getElementById("guide-lightbox-close");
   if (!tabsEl || !listEl) return;
 
   let activeCat = "all";
 
-  function openLightbox(src, caption) {
-    if (!lb || !lbImg) return;
-    const safeSrc = safeImageUrl(src);
-    if (!safeSrc) return;
-    lbImg.src = safeSrc;
-    lbImg.alt = caption || "";
+  function openLightbox(guideId, caption) {
+    if (!lb) return;
+    if (lbStage) {
+      lbStage.innerHTML = buildGuideMockHtml(guideId);
+      lbStage.hidden = false;
+    }
+    if (lbImg) {
+      lbImg.removeAttribute("src");
+      lbImg.hidden = true;
+    }
     if (lbCap) lbCap.textContent = caption || "";
     lb.hidden = false;
     syncBodyScrollLock();
@@ -1813,6 +2042,7 @@ function initGuidesAndFaq() {
   function closeLightbox() {
     if (!lb) return;
     lb.hidden = true;
+    if (lbStage) lbStage.innerHTML = "";
     if (lbImg) lbImg.removeAttribute("src");
     syncBodyScrollLock();
   }
@@ -1863,7 +2093,7 @@ function initGuidesAndFaq() {
       return;
     }
 
-    const zoomHint = isEn() ? "🔍 Zoom screenshot" : "🔍 Увеличить скриншот";
+    const zoomHint = isEn() ? "🔍 Zoom preview" : "🔍 Увеличить схему";
     listEl.innerHTML = items.map((item) => `
       <article class="guide-card${item.featured ? " guide-featured" : ""}">
         <div class="guide-card-head">
@@ -1875,8 +2105,8 @@ function initGuidesAndFaq() {
           <ol class="guide-steps">
             ${item.steps.map((s) => `<li>${s}</li>`).join("")}
           </ol>
-          <div class="guide-shot-wrap" role="button" tabindex="0" data-zoom-src="${escapeHtml(item.image)}" data-zoom-cap="${escapeHtml(item.imageCaption)}">
-            <img class="guide-shot" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+          <div class="guide-shot-wrap" role="button" tabindex="0" data-zoom-guide="${escapeHtml(item.id)}" data-zoom-cap="${escapeHtml(item.imageCaption)}">
+            ${buildGuideMockHtml(item.id)}
             <span class="guide-shot-hint">${zoomHint}</span>
           </div>
         </div>
@@ -1884,11 +2114,11 @@ function initGuidesAndFaq() {
     `).join("");
 
     listEl.querySelectorAll(".guide-shot-wrap").forEach((wrap) => {
-      wrap.addEventListener("click", () => openLightbox(wrap.dataset.zoomSrc, wrap.dataset.zoomCap));
+      wrap.addEventListener("click", () => openLightbox(wrap.dataset.zoomGuide, wrap.dataset.zoomCap));
       wrap.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          openLightbox(wrap.dataset.zoomSrc, wrap.dataset.zoomCap);
+          openLightbox(wrap.dataset.zoomGuide, wrap.dataset.zoomCap);
         }
       });
     });
