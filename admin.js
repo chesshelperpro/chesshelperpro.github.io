@@ -167,7 +167,7 @@ function fireConfetti() {
   if (!ctx) return;
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
-  const colors = ["#10b981", "#06b6d4", "#fbbf24", "#a78bfa", "#34d399"];
+  const colors = ["#3b8b6c", "#2bbab4", "#d4a65e", "#4aa381", "#f0cfa0"];
   const parts = Array.from({ length: 70 }, () => ({
     x: canvas.width * (0.3 + Math.random() * 0.4),
     y: canvas.height * 0.35,
@@ -247,7 +247,7 @@ function addLog(action, detail) {
 
 function setStatus(text, isErr = false) {
   statusEl.textContent = text;
-  statusEl.style.color = isErr ? "#f87171" : "#34d399";
+  statusEl.style.color = isErr ? "var(--err-ink)" : "var(--forest-hi)";
 }
 
 function fmtDate(iso) {
@@ -320,6 +320,26 @@ btnOverdrive.addEventListener("click", () => {
   const on = document.body.classList.toggle("overdrive");
   btnOverdrive.classList.toggle("active", on);
   localStorage.setItem("ch_admin_overdrive", on ? "1" : "0");
+  playTone("click");
+});
+
+const navThemeToggle = document.getElementById("nav-theme-toggle");
+function syncAdminThemeUI() {
+  const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  if (navThemeToggle) {
+    navThemeToggle.textContent = isLight ? "🌙" : "☀️";
+    navThemeToggle.title = isLight ? "Переключить на тёмную тему" : "Переключить на светлую тему";
+    navThemeToggle.setAttribute("aria-label", navThemeToggle.title);
+  }
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute("content", isLight ? "#f6f3ec" : "#111412");
+}
+syncAdminThemeUI();
+navThemeToggle?.addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("chp_site_theme", next); } catch {}
+  syncAdminThemeUI();
   playTone("click");
 });
 
@@ -524,7 +544,7 @@ function renderTable() {
               <button class="btn btn-ghost btn-sm" data-act="${item.revoked ? "restore" : "revoke"}" data-key="${escapeHtml(item.key)}" type="button">
                 ${item.revoked ? "Разбан" : "Бан"}
               </button>
-              <button class="btn btn-ghost btn-sm" style="color:#f87171;" data-act="delete" data-key="${escapeHtml(item.key)}" type="button">✕</button>
+              <button class="btn btn-ghost btn-sm btn-adm-danger" data-act="delete" data-key="${escapeHtml(item.key)}" type="button">✕</button>
             </div>
           </td>
         </tr>
@@ -858,7 +878,7 @@ function openModal(key) {
   document.getElementById("mdl-expires-dt").value = isoToLocalDatetimeInput(item.expires_at);
   const expEl = document.getElementById("mdl-expiry-info");
   expEl.textContent = formatExpiryLong(item);
-  expEl.style.color = isItemExpired(item) ? "#f87171" : item.expires_at ? "#fcd34d" : "#34d399";
+  expEl.style.color = isItemExpired(item) ? "var(--err-ink)" : item.expires_at ? "var(--brass)" : "var(--forest-hi)";
   document.getElementById("mdl-json").textContent = JSON.stringify(item, null, 2);
   modal.classList.add("open");
   playTone("click");
@@ -1305,17 +1325,17 @@ function updateAuthStatusUI(meUser = null) {
   if (adminContext.authenticated) {
     if (adminContext.authType === "master_token") {
       admAuthText.textContent = "🔑 ADMIN_TOKEN (Owner)";
-      admAuthText.style.color = "#fde68a";
+      admAuthText.style.color = "var(--brass-ink)";
     } else if (adminContext.isOwner) {
       admAuthText.textContent = `👑 ${adminContext.actor}`;
-      admAuthText.style.color = "#fde68a";
+      admAuthText.style.color = "var(--brass-ink)";
     } else {
       admAuthText.textContent = `🛡️ ${adminContext.actor}`;
-      admAuthText.style.color = "#67e8f9";
+      admAuthText.style.color = "var(--adm-teal-ink)";
     }
   } else {
     admAuthText.textContent = meUser ? `👤 ${meUser.email} (нет прав)` : "Не авторизован";
-    admAuthText.style.color = meUser ? "#fca5a5" : "var(--text-muted)";
+    admAuthText.style.color = meUser ? "var(--err-ink)" : "var(--text-muted)";
   }
 
   const canEditOauth = adminContext.authenticated && adminContext.isOwner;
@@ -1576,11 +1596,11 @@ function renderUsersTable() {
         : "";
 
       const betaBtn = !isOwnerRow
-        ? `<button class="btn btn-secondary btn-sm" data-uact="toggle-beta" data-beta="${u.beta_tester ? "0" : "1"}" data-sub="${escapeHtml(u.sub)}" type="button" style="border-color:rgba(168,85,247,0.45); color:#e9d5ff;">${u.beta_tester ? "Убрать бету" : "🧪 Бета-тестер"}</button>`
+        ? `<button class="btn btn-secondary btn-sm btn-adm-beta" data-uact="toggle-beta" data-beta="${u.beta_tester ? "0" : "1"}" data-sub="${escapeHtml(u.sub)}" type="button">${u.beta_tester ? "Убрать бету" : "🧪 Бета-тестер"}</button>`
         : "";
 
       const ownerBtn = !isOwnerRow && canManageRoles && !u.banned
-        ? `<button class="btn btn-secondary btn-sm" data-uact="transfer-owner" data-sub="${escapeHtml(u.sub)}" type="button" style="border-color:rgba(245,158,11,0.5); color:#fde68a;">👑 Передать владельца</button>`
+        ? `<button class="btn btn-secondary btn-sm btn-adm-owner" data-uact="transfer-owner" data-sub="${escapeHtml(u.sub)}" type="button">👑 Передать владельца</button>`
         : "";
 
       const banBtn = !isOwnerRow && (canManageRoles || u.role !== "admin")
@@ -1588,7 +1608,7 @@ function renderUsersTable() {
         : "";
 
       const delBtn = !isOwnerRow && canManageRoles
-        ? `<button class="btn btn-ghost btn-sm" style="color:#f87171;" data-uact="delete-user" data-sub="${escapeHtml(u.sub)}" type="button" title="Удалить аккаунт">✕</button>`
+        ? `<button class="btn btn-ghost btn-sm btn-adm-danger" data-uact="delete-user" data-sub="${escapeHtml(u.sub)}" type="button" title="Удалить аккаунт">✕</button>`
         : "";
 
       return `
@@ -1932,18 +1952,18 @@ function renderSupportList() {
       const repliesHtml = (t.replies || [])
         .map(
           (r) => `
-          <div style="padding:8px 10px; border-radius:8px; background:rgba(16,185,129,0.09); border:1px solid rgba(16,185,129,0.28); font-size:0.82rem;">
-            <div class="mono" style="font-size:0.7rem; color:#34d399; margin-bottom:2px;">Ответ (${escapeHtml(r.author || "admin")}) · ${escapeHtml(fmtDate(r.at))}</div>
+          <div class="adm-ticket-reply">
+            <div class="mono adm-ticket-reply-head">Ответ (${escapeHtml(r.author || "admin")}) · ${escapeHtml(fmtDate(r.at))}</div>
             <div style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(r.text)}</div>
           </div>`
         )
         .join("");
 
       return `
-        <article class="panel" style="padding:16px; background:rgba(255,255,255,0.025);" data-ticket-card="${escapeHtml(t.id)}">
+        <article class="adm-ticket-card" data-ticket-card="${escapeHtml(t.id)}">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="mono" style="font-weight:700; color:#38bdf8;">${escapeHtml(t.id)}</span>
+              <span class="mono adm-ticket-id">${escapeHtml(t.id)}</span>
               <span class="badge ${st.cls}">${escapeHtml(st.label)}</span>
               <span class="badge badge-tier" style="margin-left:0;">${escapeHtml(topicLbl)}</span>
               ${t.telegram_notified ? `<span class="badge badge-free" title="Ушло в Telegram">✈️ TG</span>` : ""}
@@ -1957,17 +1977,17 @@ function renderSupportList() {
             ${t.meta ? ` · <span style="opacity:0.7;">${escapeHtml(t.meta)}</span>` : ""}
           </div>
 
-          <div style="padding:10px 12px; border-radius:9px; background:rgba(0,0,0,0.28); border:1px solid var(--border); font-size:0.88rem; line-height:1.5; white-space:pre-wrap; word-break:break-word; margin-bottom:10px;">${escapeHtml(t.message)}</div>
+          <div class="adm-ticket-msg">${escapeHtml(t.message)}</div>
 
           ${repliesHtml ? `<div style="display:grid; gap:6px; margin-bottom:10px;">${repliesHtml}</div>` : ""}
 
           <div style="display:grid; gap:8px;">
-            <textarea class="support-reply-input" data-tid="${escapeHtml(t.id)}" rows="2" placeholder="Написать ответ (пользователь увидит его в «Мои обращения»)…" style="width:100%; font-family:inherit; font-size:0.84rem; background:rgba(0,0,0,0.32); color:var(--text); border:1px solid var(--border-strong); border-radius:9px; padding:8px 10px; resize:vertical;"></textarea>
+            <textarea class="support-reply-input adm-reply-input" data-tid="${escapeHtml(t.id)}" rows="2" placeholder="Написать ответ (пользователь увидит его в «Мои обращения»)…"></textarea>
             <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
               <button class="btn btn-primary btn-sm" data-sact="reply" data-tid="${escapeHtml(t.id)}" type="button">✉️ Отправить ответ</button>
               ${t.status !== "in_progress" ? `<button class="btn btn-secondary btn-sm" data-sact="status" data-status="in_progress" data-tid="${escapeHtml(t.id)}" type="button">🟡 В работу</button>` : ""}
               ${t.status !== "closed" ? `<button class="btn btn-secondary btn-sm" data-sact="status" data-status="closed" data-tid="${escapeHtml(t.id)}" type="button">✅ Решено</button>` : `<button class="btn btn-secondary btn-sm" data-sact="status" data-status="open" data-tid="${escapeHtml(t.id)}" type="button">↩️ Открыть</button>`}
-              <button class="btn btn-ghost btn-sm" data-sact="delete" data-tid="${escapeHtml(t.id)}" type="button" style="margin-left:auto; color:#f87171;">🗑️ Удалить</button>
+              <button class="btn btn-ghost btn-sm btn-adm-danger" data-sact="delete" data-tid="${escapeHtml(t.id)}" type="button" style="margin-left:auto;">🗑️ Удалить</button>
             </div>
           </div>
         </article>
@@ -2000,7 +2020,7 @@ async function loadSupportTickets() {
         tgCfgStatus.textContent = cfg.configured
           ? `Telegram подключён (${cfg.source}, токен ${cfg.bot_token_masked || "задан"})`
           : "Telegram не подключён — сообщения сохраняются только здесь";
-        tgCfgStatus.style.color = cfg.configured ? "#34d399" : "var(--text-muted)";
+        tgCfgStatus.style.color = cfg.configured ? "var(--forest-hi)" : "var(--text-muted)";
       }
     }
   } catch (err) {
